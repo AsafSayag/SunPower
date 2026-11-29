@@ -111,9 +111,15 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section surface-navy">
+      <section className="section">
         <div className="container-x">
-          <CoverageMap />
+          <CoverageMap
+            regionList={false}
+            photos={[
+              { name: "crew-washing", alt: "שני אנשי צוות סאן פאוור שוטפים פאנלים סולאריים על גג, צילום אווירי" },
+              { name: "crew-rooftop", alt: "צוות סאן פאוור על גג תעשייתי מכוסה פאנלים סולאריים" },
+            ]}
+          />
         </div>
       </section>
 

@@ -151,6 +151,13 @@
         "",
         "All projects are now shown on this page (requested 2026-11-29), so the link to the separate projects page is dropped."
       ]
+    ],
+    "תחזוקה-כוללת1": [
+      [
+        "<h4><strong>תחזוקת שבר</strong></h4><p>טיפול מהיר ומקצועי בתקלות בלתי צפויות, תוך צמצום זמני השבתה ושמירה על רציפות תפעולית.</p>",
+        "<h4><strong>תחזוקת שבר</strong></h4><p>טיפול מהיר ומקצועי בתקלות בלתי צפויות, תוך צמצום זמני השבתה ושמירה על רציפות תפעולית.</p> <img src=\"/media/icons/vegetation-trim.svg\" alt=\"\" width=\"50\" height=\"50\" loading=\"lazy\"> <h4><strong>גיזום שדות קרקעיים ומאגרי מים</strong></h4><p>גיזום צמחייה בין שורות הפאנלים ובשולי המאגר, שמונע הצללה ומפחית סכנת שריפה.</p> <img src=\"/media/icons/thermal-scan.svg\" alt=\"\" width=\"50\" height=\"50\" loading=\"lazy\"> <h4><strong>איתור תקלות בצילום תרמי</strong></h4><p>סריקה תרמית שמאתרת נקודות חמות ופאנלים פגומים לפני שהם פוגעים בתפוקה.</p> <img src=\"/media/icons/safety-fix.svg\" alt=\"\" width=\"50\" height=\"50\" loading=\"lazy\"> <h4><strong>תיקון ליקויי בטיחות</strong></h4><p>טיפול בליקויים שעלו בבדיקות הבטיחות, כדי שהמערכת תפעל בבטחה ותעמוד בדרישות.</p>",
+        "Three more maintenance services, text written for the new site at the business's request (2026-11-29): vegetation trimming, thermal fault finding, safety repairs."
+      ]
     ]
   },
   "business": {
