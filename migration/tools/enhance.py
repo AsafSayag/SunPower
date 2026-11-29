@@ -222,6 +222,8 @@ hdr_src = home_src[home_src.find('data-elementor-type="header"'):home_src.find('
 contact = []
 for href in dict.fromkeys(re.findall(r'<a[^>]*href="((?:tel:|https://wa\.me/)[^"]*)"', hdr_src)):
     if href.startswith("tel:"):
+        # The phone shown in the header can be set in overrides.json ("header_phone"); the rest of the site keeps its own.
+        if OV.get("header_phone", {}).get("tel"): href = "tel:" + OV["header_phone"]["tel"]
         n = href[4:].replace("+972", "0"); label = f"{n[:3]}-{n[3:]}"
         contact.append(f'<li><a href="{href}" aria-label="טלפון {label}">{label}</a></li>')
     else:

@@ -194,5 +194,9 @@
         "/wp-content/uploads/2026/05/4-00.webp": "שטיפת מאגר ענות"
       }
     }
+  },
+  "header_phone": {
+    "_note": "The phone number in the site header (navbar) only. Requested 2026-11-29; other places keep 054-5622992.",
+    "tel": "+972535554638"
   }
 }
