@@ -83,7 +83,7 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
           )}
         </div>
         <div className="contact-intro">
-          <Breadcrumbs trail={[{ name: breadcrumbName(page) }]} />
+          <Breadcrumbs trail={[{ name: page.crumb }]} />
           <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: titleHtml }} />
         </div>
         {blocks.map((block, i) => {
@@ -102,7 +102,7 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
     </main>
   );
 }
-const FORM_CTA = "לשיחת ייעוץ ללא תשלום";
+const FORM_CTA = "צור קשר";
 const STATEMENT = /^\s*(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)([\s\S]*)$/;
 
 type Band = { node: React.ReactNode; className?: string };
@@ -174,17 +174,6 @@ function RelatedArticles({ slug }: { slug: string }) {
   );
 }
 
-function breadcrumbName(page: Page): string {
-  try {
-    const graph = JSON.parse(page.jsonld)["@graph"] as { "@type": string; itemListElement?: { name: string }[] }[];
-    const name = graph.find((n) => n["@type"] === "BreadcrumbList")?.itemListElement?.at(-1)?.name;
-    if (name) return name;
-  } catch {
-    // fall through to the title
-  }
-  return page.title.replace(/ - SunPower$/, "");
-}
-
 /** Lays out a converted page: hero, one band per H2 block, and a contact band around each form. */
 export default function PageSections({ page }: { page: Page }) {
   const h1 = page.html.match(/<h1>([\s\S]*?)<\/h1>/);
@@ -206,10 +195,10 @@ export default function PageSections({ page }: { page: Page }) {
   const forms = page.forms as FormField[][];
 
   if (page.slug === AUTO_WASH) {
-    return <AutoWash page={page} forms={forms} crumb={breadcrumbName(page)} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
+    return <AutoWash page={page} forms={forms} crumb={page.crumb} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
   }
   if (page.slug === CONTACT) {
-    return <ContactStage page={page} titleHtml={h1?.[1] ?? breadcrumbName(page)} blocks={blocks} forms={forms} />;
+    return <ContactStage page={page} titleHtml={h1?.[1] ?? page.crumb} blocks={blocks} forms={forms} />;
   }
 
   const sections: Band[] = [];
@@ -244,8 +233,8 @@ export default function PageSections({ page }: { page: Page }) {
   return (
     <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : "inner"}>
       <PageHero
-        trail={[{ name: breadcrumbName(page) }]}
-        titleHtml={h1?.[1] ?? breadcrumbName(page)}
+        trail={[{ name: page.crumb }]}
+        titleHtml={h1?.[1] ?? page.crumb}
         lead={lead ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
         statementHtml={opening?.[1]}
         actions={

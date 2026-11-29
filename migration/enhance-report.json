@@ -141,6 +141,10 @@
   "header: מרכז הידע",
   "footer: מרכז הידע"
  ],
+ "menu_names": [
+  "header: יזמות פיתוח והקמה x1",
+  "footer: יזמות פיתוח והקמה x1"
+ ],
  "structure": [
   "שטיפת-מערכות-סולאריות: galleries [3], features 0, jobs 0, media rows 0",
   "אודות-החברה-1: galleries [], features 0, jobs 0, media rows 2",
@@ -155,5 +159,8 @@
   "יזמות-משותפת1: galleries [], features 4, jobs 0, media rows 0",
   "צוות-שטיפת-מערכות-סולאריות1: galleries [], features 0, jobs 0, media rows 0",
   "מנטר-מערכות-סולאריות: galleries [], features 0, jobs 0, media rows 0"
+ ],
+ "gallery_merge": [
+  "שטיפת-מערכות-סולאריות: 11 pairs"
  ]
 }

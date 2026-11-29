@@ -34,7 +34,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
             <p className="hero-tagline reveal-immediate">{home.tagline}</p>
             <div className="hero-cta reveal-immediate">
               <a href="#contact" className="btn btn--primary">
-                לשיחת ייעוץ ללא תשלום
+                צור קשר
               </a>
               {wa && (
                 <a href={wa.href} className="btn" target="_blank" rel="noopener noreferrer">

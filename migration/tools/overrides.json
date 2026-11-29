@@ -144,6 +144,13 @@
         "עבודה במשרדי החברה בראשון לציון",
         "Office moved (2026-11-22)."
       ]
+    ],
+    "שטיפת-מערכות-סולאריות": [
+      [
+        "<a href=\"/%d7%a4%d7%a8%d7%95%d7%99%d7%a7%d7%98%d7%99%d7%9d-%d7%a0%d7%91%d7%97%d7%a8%d7%99%d7%9d1/\"> לפרויקטים נוספים </a>",
+        "",
+        "All projects are now shown on this page (requested 2026-11-29), so the link to the separate projects page is dropped."
+      ]
     ]
   },
   "business": {
@@ -160,5 +167,25 @@
     "geo": null,
     "address_display": "ניר דוד 49, ראשון לציון",
     "_address_note": "Confirmed by Asaf on 2026-11-22. Replaces the three conflicting addresses of the old site (footer, contact page, Waze pin)."
+  },
+  "menu_names": {
+    "_note": "Display names for a page in the menus, footer and visible breadcrumb. The page's address, <title> and structured data are not changed.",
+    "יזמות-משותפת1": "יזמות פיתוח והקמה"
+  },
+  "link_retarget": {
+    "_note": "Links to a page are pointed elsewhere on every page. The old page itself stays at its address.",
+    "פרויקטים-נבחרים1": "שטיפת-מערכות-סולאריות#projects"
+  },
+  "gallery_merge": {
+    "_note": "A page's comparison gallery also shows the pairs of the listed pages (\"\" is the home page), each pair once; captions for pairs that have none.",
+    "שטיפת-מערכות-סולאריות": {
+      "from": [
+        "פרויקטים-נבחרים1",
+        ""
+      ],
+      "captions": {
+        "/wp-content/uploads/2026/05/4-00.webp": "שטיפת מאגר ענות"
+      }
+    }
   }
 }
