@@ -13,7 +13,9 @@ export default function HeroVideo() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (reduced || saveData) return;
-    const pick = () => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-720.mp4" : "/video/hero-1080.mp4");
+    /* Phones get a 4:5 crop of the film at full source height (864x1080), matching the 4:5 hero
+       set in globals.css, so the frame is not zoomed in as a 16:9 film would be on a tall screen. */
+    const pick = () => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-mobile.mp4" : "/video/hero-1080.mp4");
     if (document.readyState === "complete") pick();
     else window.addEventListener("load", pick, { once: true });
     return () => window.removeEventListener("load", pick);
