@@ -278,8 +278,34 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .ba--feature { width: min(100%, 60rem); margin-inline: auto; box-shadow: var(--shadow-lift); }
 .ba--feature .ba-line { width: 3px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.7); }
 .ba--feature .ba-line::after { width: 3rem; height: 3rem; font-size: 1.15rem; }
-.ba-pin[data-pin="true"] { height: calc(100svh + 60vh); }
-@media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 85vh); } }
+/* The featured comparison, cleaned from the top down by two small workers (BeforeAfter, Featured). --clean
+   is how much is swept (0-100); the edge runs a little past both ends, so the picture starts fully
+   dirty and ends fully clean with the workers off the frame. The edge spans the full width and moves
+   straight down. Two small crew members walk down the picture on the edge, sweeping with their
+   brushes, the clean panels behind them. */
+.ba--brush { --edge: calc((var(--clean) * 1.32 - 3) * 1%); cursor: ns-resize; }
+.ba--brush .ba-after { clip-path: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--edge) - 1.5%), transparent calc(var(--edge) + 0.5%)); mask-image: linear-gradient(to bottom, #000 calc(var(--edge) - 1.5%), transparent calc(var(--edge) + 0.5%)); }
+.ba-crew { position: absolute; inset-inline: 0; top: var(--edge); height: 0; z-index: 2; pointer-events: none; }
+.ba-worker { position: absolute; top: 0; width: clamp(2.8rem, 6.2vw, 4.6rem); aspect-ratio: 64 / 128; translate: -50% -93%; overflow: visible; filter: drop-shadow(0 0.3rem 0.35rem rgba(2, 8, 20, 0.22)); }
+.ba-worker--a { left: 34%; }
+.ba-worker--b { left: 66%; margin-block-start: -1.5%; }
+/* The walk: legs swing from the hip, the body bobs a little, the brush sweeps side to side. It runs
+   only while the edge moves ([data-walk]); the second worker is half a step behind the first. */
+.ba-leg, .ba-sweep { transform-box: fill-box; }
+.ba-leg { transform-origin: 50% 0; animation: baStep 0.62s ease-in-out infinite alternate paused; }
+.ba-leg--r { animation-direction: alternate-reverse; }
+.ba-sweep { transform-origin: 50% 0; animation: baSweep 0.62s ease-in-out infinite alternate paused; }
+.ba-worker { animation: baBob 0.31s ease-in-out infinite alternate paused; }
+.ba-worker--b, .ba-worker--b :is(.ba-leg, .ba-sweep) { animation-delay: -0.31s; }
+.ba--brush[data-walk] :is(.ba-worker, .ba-leg, .ba-sweep) { animation-play-state: running; }
+@keyframes baStep { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes baSweep { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+@keyframes baBob { from { transform: translateY(0); } to { transform: translateY(-1.5%); } }
+@media (prefers-reduced-motion: reduce) { .ba-worker, .ba-leg, .ba-sweep { animation: none; } }
+.ba-keys { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ba--brush:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
+.ba-pin[data-pin="true"] { height: calc(100svh + 110vh); }
+@media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 150vh); } }
 .ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
 .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - var(--header-h) - 11.5rem) * 1.5)); }
 /* On phones the comparison is far shorter than the screen; a full-height stage would leave a screen's
@@ -287,7 +313,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
    header, and an empty block after it gives the scroll it stays pinned for. */
 @media (max-width: 47.99rem) {
   .ba-pin[data-pin="true"] { height: auto; }
-  .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 60vh; }
+  .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 110vh; }
   .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
 }
 
@@ -412,6 +438,9 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .lead-form { display: grid; gap: 0.9rem; }
 .lead-form label { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.98rem; color: var(--navy-900); }
 .lead-form input:not([type="checkbox"]), .lead-form select, .lead-form textarea { border: 1px solid var(--steel-300); border-radius: 12px; padding: 0.8rem 0.9rem; font: inherit; font-weight: 400; background: var(--ice-050); color: var(--ink-950); transition: border-color 0.25s, background 0.25s, box-shadow 0.25s; }
+/* The phone field keeps its digits left to right (browsers set it so), but sits on the right like
+   the other fields, its placeholder included. */
+.lead-form input[type="tel"] { text-align: right; }
 .lead-form input:focus, .lead-form select:focus, .lead-form textarea:focus { background: #fff; border-color: var(--blue-500); box-shadow: 0 0 0 4px rgba(60, 96, 132, 0.14); outline: none; }
 .lead-form .accept { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; font-size: 0.95rem; color: var(--ink-700); }
 .lead-form .accept input { margin-block-start: 0.4rem; width: 1.1rem; height: 1.1rem; accent-color: var(--accent-700); }
@@ -867,7 +896,6 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .contact-card .lead-form label:not(.accept) { font-size: 0; gap: 0; }
 .contact-card .lead-form input:not([type="checkbox"]) { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem; }
 /* The phone field stays left-to-right so the number types in order, but sits on the right like the others. */
-.contact-card .lead-form input[type="tel"] { text-align: right; }
 .contact-card .lead-form button { width: 100%; }
 @media (min-width: 36rem) {
   .contact-card .lead-form { grid-template-columns: 1fr 1fr; }
