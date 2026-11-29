@@ -2,6 +2,7 @@ import Link from "next/link";
 import CoverageMap from "@/components/CoverageMap";
 import LeadForm from "@/components/LeadForm";
 import Picture from "@/components/Picture";
+import AboutStory from "@/components/home/AboutStory";
 import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
 import SafetyFilm from "@/components/home/SafetyFilm";
@@ -21,7 +22,6 @@ export default function Home({ fields }: { fields: FormField[] }) {
   const home = data!;
   const wa = headerContact.find((l) => l.href.includes("wa.me"));
   const contactLinks = footerGroups[0]?.links.filter((l) => /^(tel:|mailto:)/.test(l.href)) ?? [];
-  const aboutPhoto = home.gallery[2].after as Img;
 
   return (
     <main id="main">
@@ -49,22 +49,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
       </section>
 
       <section className="section surface-alt">
-        <div className="container-x about-grid">
-          <div className="about-text reveal">
-            <div className="section-head">
-              <h2 className="h2 heading-accent">{home.about.title}</h2>
-            </div>
-            {home.about.paragraphs.map((p, i) => (
-              <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-            ))}
-            <Link href={home.about.cta.href} className="link-arrow">
-              {home.about.cta.text}
-            </Link>
-          </div>
-          <div className="about-photo reveal">
-            <Picture image={aboutPhoto} sizes="(max-width: 62rem) 100vw, 45vw" />
-          </div>
-        </div>
+        <AboutStory title={home.about.title} paragraphs={home.about.paragraphs} cta={home.about.cta} />
       </section>
 
       <section className="safety-film" aria-labelledby="safety-title">

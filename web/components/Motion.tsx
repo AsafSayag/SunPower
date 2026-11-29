@@ -119,7 +119,7 @@ export default function Motion() {
     figures.forEach((el) => counted.observe(el));
 
     /* ---- Parallax and reading progress: one passive listener, one write per frame ---- */
-    const drift = [...document.querySelectorAll<HTMLElement>("[data-parallax], .about-photo img")];
+    const drift = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
     let frame = 0;
     const update = () => {
       frame = 0;
