@@ -48,7 +48,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section surface-alt">
         <div className="container-x about-grid">
           <div className="about-text reveal">
             <div className="section-head">
@@ -91,7 +91,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
 
       <WhySchematic title={home.why.title} items={home.why.items} />
 
-      <section className="section ba-section">
+      <section className="section ba-section surface-alt">
         <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="איך נראית עבודה יסודית" />
         <div className="container-x">
           <div className="ba-grid">
@@ -109,7 +109,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section surface-ice">
+      <section className="section">
         <div className="container-x">
           <div className="section-head section-head--center reveal">
             <h2 className="h2 heading-accent heading-accent--center">{home.clients.title}</h2>
@@ -144,7 +144,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section" id="contact">
+      <section className="section surface-alt" id="contact">
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
             <h2 className="h2 heading-accent">{home.contact.title}</h2>
