@@ -19,8 +19,8 @@
   --ice-050: #f3f7fb;
   --ice-100: #e8eff6;
   --white: #ffffff;
-  /* Apple's light gray: light sections alternate between white and this */
-  --surface-alt: #f5f5f7;
+  /* Alternate light sections: a thin white veil over the page backdrop, so they read a shade lighter */
+  --surface-alt: rgba(255, 255, 255, 0.55);
   --ink-950: #0d1a2d;
   --ink-700: #3d4f66;
   --line: #d6e1ec;
@@ -185,7 +185,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
 /* ---------- Hero ---------- */
-.hero { padding-block: var(--section-y); background: var(--white); position: relative; isolation: isolate; overflow: clip; }
+.hero { padding-block: var(--section-y); background: transparent; position: relative; isolation: isolate; overflow: clip; }
 .hero-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; grid-template-columns: 1fr; }
 @media (min-width: 62rem) { .hero-grid { grid-template-columns: 1.05fr 1fr; } }
 .hero-tagline { font-size: clamp(1.15rem, 2vw, 1.45rem); color: var(--ink-700); margin-block: 1.25rem 2rem; max-width: 32rem; font-weight: 600; }
@@ -676,7 +676,21 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 /* The floor: a tight contact shadow inside a wide soft one */
 .sp-shadow { position: absolute; left: 50%; bottom: 3%; width: min(92%, 30rem); height: 13%; translate: -50% 0; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(4, 12, 30, 0.8), rgba(4, 12, 30, 0.42) 32%, rgba(4, 12, 30, 0.14) 60%, transparent 78%); filter: blur(6px); animation: spShadow 7s ease-in-out infinite; }
 @keyframes spShadow { 0%, 100% { transform: scale(0.94); opacity: 0.85; } 50% { transform: scale(1.03); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .sp-float, .sp-shadow, .sp-scene::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-float, .sp-shadow, .sp-scene::before, .page-aura i { animation: none; } }
+
+/* ============================================================
+   Page backdrop (page-aura, in the layout): the earlier pale sky with drifting coloured light, made
+   softer and lighter. It stays fixed behind the page; white sections are transparent over it, the
+   alternate sections lay a thin white veil on it, and the navy bands, cards and forms keep their own surfaces.
+   ============================================================ */
+.page-aura { position: fixed; inset: 0; z-index: -1; overflow: clip; pointer-events: none; background: linear-gradient(115deg, #eef5fd 0%, #f6f9fd 42%, #f9fbfd 62%, #f1f8f0 100%); }
+.page-aura i { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+.page-aura i:nth-child(1) { width: 52vw; height: 52vw; min-width: 24rem; min-height: 24rem; inset-inline-start: 44%; top: -18%; background: #c4dcf8; opacity: 0.45; animation: auraA 19s ease-in-out infinite alternate; }
+.page-aura i:nth-child(2) { width: 44vw; height: 44vw; min-width: 20rem; min-height: 20rem; inset-inline-start: 56%; top: 42%; background: color-mix(in srgb, var(--accent-400) 45%, #fff); opacity: 0.35; animation: auraB 24s ease-in-out infinite alternate; }
+.page-aura i:nth-child(3) { width: 40vw; height: 40vw; min-width: 18rem; min-height: 18rem; inset-inline-start: -10%; top: 28%; background: #ffe6bd; opacity: 0.3; animation: auraC 21s ease-in-out infinite alternate; }
+@keyframes auraA { to { transform: translate(-16%, 20%) scale(1.22); } }
+@keyframes auraB { to { transform: translate(18%, -22%) scale(0.82); } }
+@keyframes auraC { to { transform: translate(22%, -14%) scale(1.3); } }
 
 
 /* ============================================================

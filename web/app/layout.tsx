@@ -33,6 +33,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="he-IL" dir="rtl" className={`${display.variable} ${body.variable}`}>
       <body>
+        {/* The backdrop of every light section: a very pale sky with slow drifting light. */}
+        <div className="page-aura" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
         <a href="#main" className="skip-link">
           דילוג לתוכן
         </a>
