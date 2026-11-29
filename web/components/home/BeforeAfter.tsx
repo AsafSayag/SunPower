@@ -5,10 +5,7 @@ import Picture from "@/components/Picture";
 import type { Img } from "@/lib/site";
 
 /** Comparison slider: the dirty panel underneath, the washed one revealed from the right.
-    With `heading` it is the featured comparison, cleaned by two small workers: the picture stays in
-    place while the visitor scrolls, the workers walk down it sweeping with their brushes, and the
-    clean panels show from the top down behind them. The page moves on once it is fully clean.
-    Dragging with the mouse (or the arrow keys) takes over from the scroll. */
+    With `heading` it is the featured comparison, scrubbed clean as the visitor scrolls (Scrub). */
 export default function BeforeAfter({ before, after, heading }: { before: Img; after: Img; heading?: string }) {
   return heading ? <Featured before={before} after={after} heading={heading} /> : <Slider before={before} after={after} />;
 }
@@ -28,31 +25,112 @@ function Slider({ before, after }: { before: Img; after: Img }) {
   );
 }
 
+/* The scrub path, in the picture's own 1200 x 800 frame: rows from the top down, right to left and
+   back again with a round turn at each end, the way a panel brush is worked over a field.
+   Built from whole numbers so the server and the browser draw exactly the same thing. */
+const W = 1200;
+const H = 800;
+const ROWS = 3;
+const GAP = 266; // between rows; the scrub is wider than this, so the rows overlap with no gaps
+const TOP = (H - GAP * (ROWS - 1)) / 2;
+const LEFT = 90;
+const RIGHT = W - 90;
+const R = GAP / 2;
+const STRAIGHT = RIGHT - LEFT;
+const TURN = Math.PI * R;
+const LENGTH = ROWS * STRAIGHT + (ROWS - 1) * TURN;
+const PATH = Array.from({ length: ROWS }, (_, i) => {
+  const y = TOP + i * GAP;
+  const [from, to] = i % 2 ? [LEFT, RIGHT] : [RIGHT, LEFT];
+  const row = `${i === 0 ? `M${from} ${y}` : ""} L${to} ${y}`;
+  if (i === ROWS - 1) return row;
+  return `${row} A${R} ${R} 0 0 ${i % 2 ? 1 : 0} ${to} ${y + GAP}`;
+}).join(" ");
+
+/** Where the brush is after `t` (0-1) of the path. */
+function at(t: number) {
+  let d = Math.max(0, Math.min(1, t)) * LENGTH;
+  for (let i = 0; i < ROWS; i++) {
+    const y = TOP + i * GAP;
+    const rtl = i % 2 === 0;
+    if (d <= STRAIGHT || i === ROWS - 1) {
+      const s = Math.min(d, STRAIGHT);
+      return { x: rtl ? RIGHT - s : LEFT + s, y };
+    }
+    d -= STRAIGHT;
+    if (d <= TURN) {
+      const a = d / R; // round the end of the row, down to the next one
+      return { x: rtl ? LEFT - R * Math.sin(a) : RIGHT + R * Math.sin(a), y: y + R - R * Math.cos(a) };
+    }
+    d -= TURN;
+  }
+  return { x: LEFT, y: TOP + (ROWS - 1) * GAP };
+}
+
+/* Water drops left on the glass just behind the brush (in the head's own frame, behind is -x),
+   fixed so every visit draws the same. */
+const DROPS = Array.from({ length: 18 }, (_, i) => {
+  const h = (Math.imul(i + 7, 2654435761) >>> 0) % 1000;
+  return { x: -60 - (h % 150), y: -140 + ((h * 7) % 280), r: 3 + (h % 7) };
+});
+
+/** Where the brush is, and which way it is heading (degrees), after `t` of the path. */
+function along(t: number) {
+  const p = at(t);
+  const a = at(t - 0.004);
+  const b = at(t + 0.004);
+  return { ...p, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI };
+}
+
+const POLE_ANGLE = 78; // the pole runs down and a little to the side, out of the frame
+/* Bristle tips along the head's two long sides, uneven like a real brush. */
+const BRISTLES = Array.from({ length: 26 }, (_, i) => {
+  const h = (Math.imul(i + 3, 2654435761) >>> 0) % 100;
+  return { y: -94 + i * 7.5, front: 5 + (h % 9), back: 3 + ((h >> 3) % 6) };
+});
+
+const WET = 0.05; // the freshly wet glass right behind the brush, as a share of the path
+const TRAIL = 0.18; // the thinner film of water further back, drying away
+/* Fine streaks of water along the stroke, at different heights across the brush's width. */
+const STREAKS = [
+  { dy: -128, w: 2, o: 0.35, len: 0.09 },
+  { dy: -96, w: 1.5, o: 0.22, len: 0.14 },
+  { dy: -55, w: 3, o: 0.3, len: 0.07 },
+  { dy: -18, w: 1.5, o: 0.2, len: 0.16 },
+  { dy: 24, w: 2.5, o: 0.32, len: 0.1 },
+  { dy: 63, w: 1.5, o: 0.22, len: 0.13 },
+  { dy: 101, w: 2, o: 0.3, len: 0.08 },
+  { dy: 131, w: 1.5, o: 0.2, len: 0.15 },
+];
+
+/** The featured comparison, scrubbed clean as the visitor scrolls, after a real panel being washed
+    with a soapy brush: the picture stays in place while a panel brush on a yellow telescopic pole
+    works over it row by row, the clean panels show along its path with brush-stroke edges, a film of water with fine
+    streaks and drops is left behind it, drying away, and once all of it is clean a gleam of
+    light runs over the glass. The page moves on once it is fully clean. Dragging with the mouse
+    (or the arrow keys) takes over from the scroll; with less motion it rests half done. */
 function Featured({ before, after, heading }: { before: Img; after: Img; heading: string }) {
-  const [clean, setClean] = useState(0); // how much of the picture, from the top, is washed (0-100)
+  const [clean, setClean] = useState(0); // how much of the path is scrubbed (0-100)
   const pin = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const manual = useRef(false);
-  const sizes = "(max-width: 64rem) 100vw, 960px";
 
   useEffect(() => {
     const el = pin.current!;
     const frameEl = box.current!;
-    // The workers walk and sweep only while the edge is moving, and stand still when the page rests.
+    // The brush scrubs only while it is moving, and rests when the page rests.
     let idle = 0;
     let last = -1;
-    const walk = (v: number) => {
-      if (v === last) return;
-      last = v;
-      frameEl.dataset.walk = "";
-      clearTimeout(idle);
-      idle = window.setTimeout(() => delete frameEl.dataset.walk, 280);
-    };
     const set = (v: number) => {
       setClean(v);
-      walk(v);
+      if (v === last) return;
+      last = v;
+      frameEl.dataset.moving = "";
+      clearTimeout(idle);
+      idle = window.setTimeout(() => delete frameEl.dataset.moving, 220);
     };
-    // Mouse: drag up and down on the picture to wash it by hand.
+
+    // Mouse: drag up and down on the picture to scrub it by hand.
     let dragging = false;
     const at = (e: PointerEvent) => {
       const r = frameEl.getBoundingClientRect();
@@ -78,7 +156,6 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
       clearTimeout(idle);
     };
 
-    // Less motion: no pinning or walking; the picture rests half cleaned.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const half = () => setClean(50);
       half();
@@ -116,6 +193,13 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
     };
   }, []);
 
+  const t = clean / 100;
+  const brush = along(t);
+  const working = t > 0 && t < 1;
+  // Dashes in the path's own units: older Safari ignores a normalised path length when it lays out dashes.
+  const reveal = { strokeDasharray: `${LENGTH} ${LENGTH}`, strokeDashoffset: LENGTH * (1 - t) };
+  const dash = (len: number) => ({ strokeDasharray: `${len * LENGTH} ${LENGTH * 3}`, strokeDashoffset: -(t - len) * LENGTH });
+
   return (
     <div ref={pin} className="ba-pin">
       <div className="ba-stage">
@@ -123,15 +207,95 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
           <div className="section-head section-head--center">
             <h2 className="h2 heading-accent heading-accent--center">{heading}</h2>
           </div>
-          <div ref={box} className="ba ba--feature ba--brush" style={{ "--clean": clean } as React.CSSProperties}>
-            <Picture image={sharp(before)} sizes={sizes} />
-            <Picture image={sharp(after)} sizes={sizes} className="ba-after" />
-            <span className="ba-crew" aria-hidden="true">
-              <Worker className="ba-worker ba-worker--a" />
-              <Worker className="ba-worker ba-worker--b" />
-            </span>
-            <span className="ba-tag ba-tag--before">לפני</span>
-            <span className="ba-tag ba-tag--after">אחרי</span>
+          <div ref={box} className="ba ba--feature ba--scrub" data-done={t >= 1 || undefined}>
+            <svg className="ba-scrub" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={after.alt || before.alt}>
+              <defs>
+                {/* The clean path: a full stroke over a wider, fainter one, so its edges are soft. Plain
+                    strokes only, no SVG filter: Safari on phones draws filters in software, far too
+                    slowly to follow the scroll. */}
+                <mask id="scrub-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+                  <rect width={W} height={H} fill="#000" />
+                  <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" {...reveal}>
+                    <path d={PATH} strokeWidth="340" strokeOpacity="0.45" />
+                    <path d={PATH} strokeWidth="300" />
+                  </g>
+                </mask>
+                <linearGradient id="scrub-pole" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#ffe27a" />
+                  <stop offset="0.45" stopColor="#f2c230" />
+                  <stop offset="1" stopColor="#b8890f" />
+                </linearGradient>
+                <linearGradient id="scrub-bristle" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#dfe6ee" />
+                  <stop offset="0.5" stopColor="#ffffff" />
+                  <stop offset="1" stopColor="#d3dce6" />
+                </linearGradient>
+                <linearGradient id="scrub-block" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#5a6573" />
+                  <stop offset="0.5" stopColor="#3a4350" />
+                  <stop offset="1" stopColor="#262d36" />
+                </linearGradient>
+              </defs>
+
+              <image href={before.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+              <image href={after.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" mask="url(#scrub-mask)" />
+
+              {working && (
+                <g className="ba-water" fill="none" strokeLinecap="butt" strokeLinejoin="round">
+                  {/* the wet film: a faint blue tint, brighter right behind the brush */}
+                  <path d={PATH} stroke="#bfe0ff" strokeOpacity="0.12" strokeWidth="290" {...dash(TRAIL)} />
+                  <path d={PATH} stroke="#e8f5ff" strokeOpacity="0.2" strokeWidth="290" {...dash(WET)} />
+                  {/* fine wet streaks the bristles leave along the stroke */}
+                  {STREAKS.map((k) => (
+                    <path key={k.dy} d={PATH} transform={`translate(0 ${k.dy})`} stroke="#ffffff" strokeOpacity={k.o} strokeWidth={k.w} {...dash(k.len)} />
+                  ))}
+                </g>
+              )}
+
+              {working && (
+                <g transform={`translate(${brush.x.toFixed(1)} ${brush.y.toFixed(1)})`} aria-hidden="true">
+                  {/* the telescopic pole, coming in from below the picture as if the worker stands there */}
+                  <g transform={`rotate(${POLE_ANGLE})`}>
+                    <rect x="10" y="-6" width="1500" height="22" rx="11" fill="#020814" opacity="0.22" />
+                    <rect x="0" y="-11" width="1500" height="22" rx="11" fill="url(#scrub-pole)" />
+                    <rect x="300" y="-12" width="26" height="24" rx="4" fill="#1d232b" />
+                    <rect x="620" y="-12" width="26" height="24" rx="4" fill="#1d232b" />
+                    <rect x="40" y="-14" width="70" height="28" rx="8" fill="#2a323c" />
+                  </g>
+                  {/* the brush head, its long side across the way it moves, scrubbing a little while it moves */}
+                  <g transform={`rotate(${brush.a.toFixed(1)})`}>
+                    {/* drops of water on the glass behind the head, each with a bright edge and a glint */}
+                    {DROPS.map((d, i) => (
+                      <g key={i}>
+                        <circle cx={d.x} cy={d.y} r={d.r} fill="#cfe8ff" fillOpacity="0.18" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" />
+                        <circle cx={d.x - d.r * 0.35} cy={d.y - d.r * 0.35} r={d.r * 0.28} fill="#ffffff" fillOpacity="0.9" />
+                      </g>
+                    ))}
+                    <g transform="scale(1.45)">
+                    <g className="ba-head">
+                      <rect x="-26" y="-104" width="70" height="208" rx="18" fill="#020814" opacity="0.25" />
+                      {/* soft white bristles, a fringe wider than the block that holds them */}
+                      <rect x="-30" y="-100" width="60" height="200" rx="14" fill="url(#scrub-bristle)" />
+                      <g stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.7">
+                        {BRISTLES.map((b) => (
+                          <g key={b.y}>
+                            <line x1="29" y1={b.y} x2={29 + b.front} y2={b.y} />
+                            <line x1="-29" y1={b.y} x2={-29 - b.back} y2={b.y} />
+                          </g>
+                        ))}
+                      </g>
+                      {/* the block, and the fitting the pole screws into */}
+                      <rect x="-15" y="-92" width="30" height="184" rx="9" fill="url(#scrub-block)" />
+                      <rect x="-12" y="-86" width="5" height="172" rx="2.5" fill="#ffffff" opacity="0.28" />
+                      <circle r="17" fill="#1d232b" />
+                      <circle r="8" fill="#f2c230" />
+                    </g>
+                    </g>
+                  </g>
+                </g>
+              )}
+            </svg>
+            <span className="ba-gleam" aria-hidden="true" />
             <input
               type="range"
               min={0}
@@ -150,53 +314,4 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
       </div>
     </div>
   );
-}
-
-/** A small crew member walking toward the viewer with a panel brush, as in the company's photos:
-    white helmet, blue shirt, orange safety harness, dark work trousers. The legs and the brush are
-    their own groups so the walk and the sweep can move them (globals.css). */
-function Worker({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 64 128">
-      {/* shadow on the glass */}
-      <ellipse cx="32" cy="104" rx="15" ry="3.6" fill="#020814" opacity="0.28" />
-      {/* legs: dark trousers and boots, each swinging from the hip */}
-      <g className="ba-leg ba-leg--l">
-        <rect x="23.5" y="66" width="8" height="32" rx="3.5" fill="#2a313b" />
-        <rect x="22.5" y="95" width="10" height="6" rx="3" fill="#3b2a1d" />
-      </g>
-      <g className="ba-leg ba-leg--r">
-        <rect x="32.5" y="66" width="8" height="32" rx="3.5" fill="#323a45" />
-        <rect x="31.5" y="95" width="10" height="6" rx="3" fill="#3b2a1d" />
-      </g>
-      {/* body: blue company shirt with the orange harness */}
-      <path d="M20 42 Q20 36 26 35 L38 35 Q44 36 44 42 L45 68 Q45 71 42 71 L22 71 Q19 71 19 68 Z" fill="#2f63c4" />
-      <path d="M20 42 Q20 36 26 35 L32 35 L32 71 L22 71 Q19 71 19 68 Z" fill="#ffffff" opacity="0.08" />
-      <path d="M25 36 L30 70 M39 36 L34 70 M24 58 L40 58" stroke="#f08a24" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      {/* the brush: pole from the hands down to a brush head on the glass in front of the feet */}
-      <g className="ba-sweep">
-        <line x1="32" y1="56" x2="32" y2="114" stroke="#c9d1da" strokeWidth="2.2" strokeLinecap="round" />
-        <rect x="19" y="111" width="26" height="6" rx="3" fill="#3a4654" />
-        <path d="M20 117 L44 117 L45 123 L19 123 Z" fill="#e9eef3" opacity="0.9" />
-      </g>
-      {/* arms reaching down to the pole */}
-      <path d="M22 40 Q17 50 29 57" stroke="#2f63c4" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-      <path d="M42 40 Q47 50 35 57" stroke="#2a59b3" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-      <circle cx="30" cy="57" r="2.8" fill="#d9a47c" />
-      <circle cx="34" cy="57" r="2.8" fill="#cf9a72" />
-      {/* head and white helmet */}
-      <circle cx="32" cy="27" r="7.2" fill="#d9a47c" />
-      <path d="M23.5 25 Q24 14 32 13.5 Q40 14 40.5 25 Z" fill="#ffffff" />
-      <path d="M22 25 L42 25" stroke="#e4e8ec" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M27 16.5 Q30 15 33 15.3" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" opacity="0.9" fill="none" />
-    </svg>
-  );
-}
-
-/* The featured picture is shown large, where the recompressed copies look soft. Small screens keep
-   the light copies; anything wider gets the original file, untouched. */
-function sharp(image: Img): Img {
-  if (!image.srcset) return image;
-  const small = image.srcset.split(", ").filter((entry) => Number(entry.match(/ (\d+)w$/)?.[1]) <= 640);
-  return { ...image, srcset: [...small, `${image.src} ${image.width}w`].join(", ") };
 }

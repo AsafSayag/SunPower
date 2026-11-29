@@ -280,34 +280,22 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .ba--feature { width: min(100%, 60rem); margin-inline: auto; box-shadow: var(--shadow-lift); }
 .ba--feature .ba-line { width: 3px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.7); }
 .ba--feature .ba-line::after { width: 3rem; height: 3rem; font-size: 1.15rem; }
-/* The featured comparison, cleaned from the top down by two small workers (BeforeAfter, Featured). --clean
-   is how much is swept (0-100); the edge runs a little past both ends, so the picture starts fully
-   dirty and ends fully clean with the workers off the frame. The edge spans the full width and moves
-   straight down. Two small crew members walk down the picture on the edge, sweeping with their
-   brushes, the clean panels behind them. */
-.ba--brush { --edge: calc((var(--clean) * 1.32 - 3) * 1%); cursor: ns-resize; }
-.ba--brush .ba-after { clip-path: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--edge) - 1.5%), transparent calc(var(--edge) + 0.5%)); mask-image: linear-gradient(to bottom, #000 calc(var(--edge) - 1.5%), transparent calc(var(--edge) + 0.5%)); }
-.ba-crew { position: absolute; inset-inline: 0; top: var(--edge); height: 0; z-index: 2; pointer-events: none; }
-.ba-worker { position: absolute; top: 0; width: clamp(2.8rem, 6.2vw, 4.6rem); aspect-ratio: 64 / 128; translate: -50% -93%; overflow: visible; filter: drop-shadow(0 0.3rem 0.35rem rgba(2, 8, 20, 0.22)); }
-.ba-worker--a { left: 34%; }
-.ba-worker--b { left: 66%; margin-block-start: -1.5%; }
-/* The walk: legs swing from the hip, the body bobs a little, the brush sweeps side to side. It runs
-   only while the edge moves ([data-walk]); the second worker is half a step behind the first. */
-.ba-leg, .ba-sweep { transform-box: fill-box; }
-.ba-leg { transform-origin: 50% 0; animation: baStep 0.62s ease-in-out infinite alternate paused; }
-.ba-leg--r { animation-direction: alternate-reverse; }
-.ba-sweep { transform-origin: 50% 0; animation: baSweep 0.62s ease-in-out infinite alternate paused; }
-.ba-worker { animation: baBob 0.31s ease-in-out infinite alternate paused; }
-.ba-worker--b, .ba-worker--b :is(.ba-leg, .ba-sweep) { animation-delay: -0.31s; }
-.ba--brush[data-walk] :is(.ba-worker, .ba-leg, .ba-sweep) { animation-play-state: running; }
-@keyframes baStep { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
-@keyframes baSweep { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
-@keyframes baBob { from { transform: translateY(0); } to { transform: translateY(-1.5%); } }
-@media (prefers-reduced-motion: reduce) { .ba-worker, .ba-leg, .ba-sweep { animation: none; } }
+/* The featured comparison, scrubbed clean by scroll (BeforeAfter, Featured): the before and after
+   pictures and the scrub drawn in one SVG that fills the frame. The brush head scrubs to and fro only
+   while it moves ([data-moving]); when the picture is all clean ([data-done]) a gleam of light runs over it once. */
+.ba--scrub { cursor: ns-resize; }
+.ba-scrub { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ba-head { animation: baScrub 0.28s ease-in-out infinite alternate paused; }
+.ba--scrub[data-moving] .ba-head { animation-play-state: running; }
+@keyframes baScrub { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+.ba-gleam { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0.15) 54%, transparent 64%); background-size: 260% 100%; background-position: 130% 0; }
+.ba--scrub[data-done] .ba-gleam { animation: baGleam 1.4s var(--ease-brand) 0.1s both; }
+@keyframes baGleam { 0% { opacity: 1; background-position: 130% 0; } 85% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .ba-head, .ba--scrub[data-done] .ba-gleam { animation: none; } }
 .ba-keys { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.ba--brush:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
-.ba-pin[data-pin="true"] { height: calc(100svh + 110vh); }
-@media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 150vh); } }
+.ba--scrub:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
+.ba-pin[data-pin="true"] { height: calc(100svh + 90vh); }
+@media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 115vh); } }
 .ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
 .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - var(--header-h) - 11.5rem) * 1.5)); }
 /* On phones the comparison is far shorter than the screen; a full-height stage would leave a screen's
@@ -315,7 +303,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
    header, and an empty block after it gives the scroll it stays pinned for. */
 @media (max-width: 47.99rem) {
   .ba-pin[data-pin="true"] { height: auto; }
-  .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 110vh; }
+  .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 90vh; }
   .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
 }
 
