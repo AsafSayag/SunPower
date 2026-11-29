@@ -79,13 +79,6 @@ export default function Home({ fields }: { fields: FormField[] }) {
       <section className="section ba-section surface-alt">
         <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="איך נראית עבודה יסודית" />
         <div className="container-x">
-          <div className="ba-grid">
-            {home.gallery.slice(1).map((pair, i) => (
-              <div key={i} className="reveal">
-                <BeforeAfter before={pair.before as Img} after={pair.after as Img} />
-              </div>
-            ))}
-          </div>
           <p className="section-foot">
             <Link href={home.why.cta.href} className="btn">
               {home.why.cta.text}
