@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import AutoWash from "@/components/AutoWash";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FormJump from "@/components/FormJump";
+import FeatureCarousel from "@/components/FeatureCarousel";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
 import PageHero, { type HeroFigure, type HeroImage } from "@/components/PageHero";
@@ -19,11 +20,26 @@ const FORM = /<div data-form="(\d+)"><\/div>/;
 // Up to three short blocks right before a form are its introduction.
 const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 
+// Pages whose grid of service cards is shown as an endless drifting row instead of a grid.
+const FEATURE_CAROUSEL = new Set(["תחזוקה-כוללת1"]);
+const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
+
 function Blocks({ html, page }: { html: string; page: Page }) {
   const galleries = (page as Page & { galleries?: GalleryItem[][] }).galleries ?? [];
   return (
     <>
       {html.split(MARKER).map((part, i) => {
+        const grid = FEATURE_CAROUSEL.has(page.slug) ? part.match(FEATURE_GRID) : null;
+        if (grid) {
+          const [before, after] = [part.slice(0, grid.index), part.slice(grid.index! + grid[0].length)];
+          return (
+            <Fragment key={i}>
+              {before.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: before }} />}
+              <FeatureCarousel cards={grid[1]} />
+              {after.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: after }} />}
+            </Fragment>
+          );
+        }
         if (part.startsWith('<div data-calc="roof"')) return <RoofCalculator key={i} />;
         if (part.startsWith('<div data-calc="wash"')) return <WashCalculator key={i} />;
         const g = part.match(/^<div data-gallery="(\d+)"/);

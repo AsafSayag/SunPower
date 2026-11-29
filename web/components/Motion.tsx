@@ -18,7 +18,7 @@ const AUTO = [
   ".reveal",
   ".inner:not(.inner--plain) .page-section .prose > :is(h2, h3, p, ul, ol, a)",
   ".inner:not(.inner--plain) .page-section .container-x > :is(h2, .section-intro, .section-foot)",
-  ".feature",
+  ".feature:not(.feature-carousel .feature)", // cards in a drifting row rise in with the row
   ".job-card",
   ".media-row > *",
   ".form-band",

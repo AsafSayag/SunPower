@@ -318,15 +318,15 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 }
 
 /* ---------- Clients ---------- */
-/* Clients' logos (LogoCarousel): two rows of white cards drifting in opposite directions. Each row is
-   a horizontal scroller with its scrollbar hidden and its two ends fading out. */
+/* Clients' logos (LogoCarousel): two rows of white cards drifting in opposite directions (useDrift
+   moves each row's track). The rows clip their track and fade out at both ends. */
 .logo-stack { display: grid; gap: 0.65rem; margin-block-end: clamp(2.5rem, 5vw, 4rem); }
-.logo-row { direction: ltr; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-inline: contain; padding-block: 0.2rem 1.4rem; margin-block-end: -1.2rem; cursor: grab; user-select: none; -webkit-user-select: none;
+.logo-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.2rem 1.4rem; margin-block-end: -1.2rem; cursor: grab; user-select: none; -webkit-user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-.logo-row::-webkit-scrollbar { display: none; }
 .logo-row[data-dragging] { cursor: grabbing; }
 .logo-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--navy-900) 55%, transparent); outline-offset: 3px; }
 .logo-track, .logo-unit { display: flex; gap: 0.9rem; width: max-content; }
+.logo-track, .feature-track { will-change: transform; }
 .logo-unit { margin: 0; padding: 0; list-style: none; }
 .logo-card { flex: 0 0 auto; width: clamp(10.5rem, 14vw, 13rem); min-height: 6.9rem; padding: 0.9rem 0.85rem; display: grid; place-items: center; border-radius: 1.1rem; background: linear-gradient(155deg, #fff, rgba(255, 255, 255, 0.94)); border: 1px solid rgba(72, 70, 65, 0.11); box-shadow: inset 0 1px rgba(255, 255, 255, 0.9), 0 15px 34px -28px rgba(61, 58, 52, 0.34); }
 .logo-card img { display: block; width: 100%; height: auto; max-height: 5.25rem; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
@@ -557,6 +557,17 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .prose .feature-title::after { display: none; }
 .prose .feature-title { font-size: 1.25rem; margin: 0 0 0.4rem; padding: 0; max-width: none; }
 .feature p { margin: 0; font-size: 1.02rem; color: var(--ink-700); }
+/* The service cards as an endless drifting row (FeatureCarousel, useDrift): the row clips its track
+   and fades out at both ends; each copy of the cards reads right to left. */
+.feature-carousel { margin-block: 2rem; }
+.feature-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.5rem 2rem; margin-block-end: -1.5rem; cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.feature-row[data-dragging] { cursor: grabbing; }
+.feature-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--navy-900) 55%, transparent); outline-offset: 3px; }
+.feature-track, .feature-unit { display: flex; gap: 1.25rem; width: max-content; }
+.feature-unit { direction: rtl; }
+.feature-unit .feature { flex: 0 0 auto; width: clamp(15.5rem, 24vw, 19rem); }
+.feature-unit img { pointer-events: none; -webkit-user-drag: none; }
 /* Phones: compact cards, the icon beside the title instead of above it, so a long grid of
    services stays short to scroll through. */
 @media (max-width: 47.99rem) {
