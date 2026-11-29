@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 type Item = { title: string; text: string };
 
-/** "Why choose us": the four reasons as numbered steps on one green line.
+/** "Why choose us": the four reasons as steps on one green line (no step numbers: the order shows in the line and the <ol>).
     - Wide screens ("time"): the line runs across the full width. Each time the section comes into
       view the line fills from right to left and each step lights as the line passes its dot; when
       the section leaves the screen it resets, so the next visit plays it again.
@@ -93,9 +93,6 @@ export default function WhySteps({ title, items }: { title: string; items: Item[
             {items.map((item, i) => (
               <li key={item.title} className="why-step" style={{ "--i": i } as React.CSSProperties}>
                 <span className="why-dot" aria-hidden="true" />
-                <span className="why-num" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
                 <h3 className="h3">{item.title}</h3>
                 <p>{item.text}</p>
               </li>

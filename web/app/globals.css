@@ -19,8 +19,9 @@
   --ice-050: #f3f7fb;
   --ice-100: #e8eff6;
   --white: #ffffff;
-  /* Alternate light sections: a thin white veil over the page backdrop, so they read a shade lighter */
-  --surface-alt: rgba(255, 255, 255, 0.55);
+  /* Light sections all sit on the one page backdrop, with no band of their own, so the page reads
+     as one continuous screen rather than a stack of boxes */
+  --surface-alt: transparent;
   --ink-950: #0d1a2d;
   --ink-700: #3d4f66;
   --line: #d6e1ec;
@@ -36,7 +37,9 @@
   --container: 1200px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   /* The one vertical rhythm of the site: the space at the top and bottom of every band. */
-  --section-y: clamp(3.5rem, 7vw, 5.5rem);
+  --section-y: clamp(2.25rem, 4.5vw, 3.75rem);
+  /* How deep each hero melts into the page below it */
+  --hero-fade: clamp(3.5rem, 7vw, 6rem);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -86,7 +89,7 @@ body {
 .surface-alt { background: var(--surface-alt); }
 .surface-navy { background: var(--navy-900); color: #fff; }
 .surface-navy .h2, .surface-navy .h3 { color: #fff; }
-.section-head { max-width: 46rem; margin-block-end: clamp(2rem, 4vw, 3.25rem); }
+.section-head { max-width: 46rem; margin-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 .section-head--center { margin-inline: auto; text-align: center; }
 /* A band's padding alone sets the space at its edges: what sits first or last inside drops its outer margin. */
 :is(.section, .page-section) > .container-x:first-child > :first-child, .prose > :first-child { margin-block-start: 0; }
@@ -177,10 +180,13 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 /* On phones the film is a 4:5 frame rather than the full tall screen, so it shows about 45% of the
    shot's width instead of a quarter, and plays the matching 864x1080 crop at its own size. */
 @media (max-width: 48rem) { .hero-film { height: auto; aspect-ratio: 4 / 5; max-height: 100svh; } }
+/* Every hero (the opening film, the inner-page heroes and the contact photo) melts into the page
+   backdrop at its foot instead of ending on a straight edge, so the page reads as one screen. */
+.hero-film, .page-hero, .contact-photo { --hero-mask: linear-gradient(#000 0, rgba(0, 0, 0, 1.000) calc(100% - var(--hero-fade)), rgba(0, 0, 0, 0.972) calc(100% - var(--hero-fade) * 0.9), rgba(0, 0, 0, 0.896) calc(100% - var(--hero-fade) * 0.8), rgba(0, 0, 0, 0.784) calc(100% - var(--hero-fade) * 0.7), rgba(0, 0, 0, 0.648) calc(100% - var(--hero-fade) * 0.6), rgba(0, 0, 0, 0.500) calc(100% - var(--hero-fade) * 0.5), rgba(0, 0, 0, 0.352) calc(100% - var(--hero-fade) * 0.4), rgba(0, 0, 0, 0.216) calc(100% - var(--hero-fade) * 0.3), rgba(0, 0, 0, 0.104) calc(100% - var(--hero-fade) * 0.2), rgba(0, 0, 0, 0.028) calc(100% - var(--hero-fade) * 0.1), rgba(0, 0, 0, 0.000) 100%); -webkit-mask-image: var(--hero-mask); mask-image: var(--hero-mask); }
 .hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
-.hero-film-hint { position: absolute; inset-block-end: 1.5rem; inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hero-film-hint { position: absolute; inset-block-end: calc(var(--hero-fade) * 0.78); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
@@ -708,7 +714,6 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .why-line { position: absolute; inset-inline-start: calc(var(--dot) / 2 - 1px); top: calc(0.4rem + var(--dot) / 2); bottom: 4rem; width: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .why-line span { position: absolute; inset: 0; background: var(--accent-500); transform-origin: 50% 0; }
 .why-dot { position: absolute; z-index: 1; inset-inline-start: 0; top: 0.4rem; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-500) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--accent-400) 70%, transparent); }
-.why-num { display: block; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(2.4rem, 4vw, 3.4rem); line-height: 1; letter-spacing: -0.03em; color: var(--accent-700); margin-block-end: 0.75rem; }
 .why-step .h3 { margin-block-end: 0.4rem; }
 .why-step p { margin: 0; color: var(--ink-700); max-width: 22rem; }
 @media (min-width: 62rem) {
@@ -725,27 +730,26 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 
 /* not reached yet: dot grey, number pale, text dimmed */
 :is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) .why-dot { background: var(--line); box-shadow: 0 0 0 6px transparent, 0 0 0 0 transparent; }
-:is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) .why-num { color: var(--line); }
 :is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) :is(.h3, p) { opacity: 0.35; }
 .why-track[data-state="wait"] .why-line span { transform: scaleX(0); }
 /* wide screens: fill in four beats, each step lit as the fill reaches the middle of its column */
 .why-track[data-state="go"] .why-line span { transition: transform calc(var(--beat) * 4) linear; }
-.why-track[data-state="go"] :is(.why-dot, .why-num, .h3, p) { transition: background 0.4s, box-shadow 0.7s var(--ease-brand), color 0.5s, opacity 0.6s; transition-delay: calc((var(--i) + 0.5) * var(--beat)); }
+.why-track[data-state="go"] :is(.why-dot, .h3, p) { transition: background 0.4s, box-shadow 0.7s var(--ease-brand), color 0.5s, opacity 0.6s; transition-delay: calc((var(--i) + 0.5) * var(--beat)); }
 /* phones: the fill follows the scroll; a step lights (and dims back) as the reading line passes it */
 .why-track[data-mode="scroll"] .why-line span { transform: scaleY(var(--p, 0)); }
-.why-track[data-mode="scroll"] :is(.why-dot, .why-num, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
+.why-track[data-mode="scroll"] :is(.why-dot, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
 
 /* ============================================================
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly
    and drifts behind the text on scroll; the title sits low, on a shade that deepens toward it.
    ============================================================ */
-.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: clamp(2.5rem, 5vw, 4.25rem); background: var(--navy-950); }
+.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: calc(var(--hero-fade) * 0.72 + clamp(0.75rem, 2vw, 1.5rem)); background: var(--navy-950); }
 .page-hero--photo > .container-x { width: 100%; }
 @media (max-width: 47.99rem) { .page-hero--photo { min-height: clamp(24rem, 60svh, 34rem); } }
 .page-hero-media { position: absolute; inset: 0; z-index: -1; will-change: translate; }
 .page-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
 @keyframes heroSettle { from { scale: 1.16; } }
-.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.95) 0%, rgba(14, 31, 56, 0.86) 30%, rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
+.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.35) 0%, rgba(14, 31, 56, 0.92) calc(var(--hero-fade) * 0.8), rgba(14, 31, 56, 0.8) calc(var(--hero-fade) * 0.8 + 14%), rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
 .page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
 .page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; text-shadow: 0 1px 14px rgba(8, 19, 38, 0.55); }
 .page-hero--photo .page-hero-meta { color: #d7e3f1; }
@@ -794,9 +798,9 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
    photo ends at the bottom of row 3, the card starts at its top. The blocks keep their order in the
    document (title, form, contact links); only their place on screen changes. */
 .contact-stage { --overlap: clamp(7rem, 16vw, 12rem); position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, calc(var(--container) - 2 * var(--gutter))) minmax(var(--gutter), 1fr); grid-template-rows: auto auto var(--overlap) auto; padding-block-end: var(--section-y); }
-.contact-photo { grid-column: 1 / -1; grid-row: 1 / 4; position: relative; z-index: -1; overflow: hidden; background: var(--navy-950); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - clamp(2.5rem, 6vw, 5rem))); }
+.contact-photo { grid-column: 1 / -1; grid-row: 1 / 4; position: relative; z-index: -1; overflow: hidden; background: var(--navy-950); }
 .contact-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
-.contact-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(14, 31, 56, 0.9), rgba(14, 31, 56, 0.82) 55%, rgba(14, 31, 56, 0.9)); }
+.contact-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(14, 31, 56, 0.9), rgba(14, 31, 56, 0.82) 55%, rgba(14, 31, 56, 0.55)); }
 
 .contact-intro { grid-column: 2; grid-row: 1; text-align: center; padding-block-start: calc(var(--header-h) + clamp(2.5rem, 6vw, 4.5rem)); }
 .contact-intro .breadcrumbs ol { justify-content: center; }
@@ -846,7 +850,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 /* Opening: the photo is washed as the page opens. The dusty copy on top is cut away from the right
    (from the top, on phones) behind a line of water; then a glint runs over the clean glass. The shade
    is lighter than on other photo heroes so the change shows above, and deepens from the breadcrumb down. */
-.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.94) 0%, rgba(14, 31, 56, 0.78) 34%, rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
+.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.35) 0%, rgba(14, 31, 56, 0.92) calc(var(--hero-fade) * 0.8), rgba(14, 31, 56, 0.78) calc(var(--hero-fade) * 0.8 + 12%), rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
 .wash-wipe { --wipe: 2.8s; --wipe-delay: 0.7s; --wipe-ease: cubic-bezier(0.45, 0, 0.2, 1); overflow: hidden; }
 .wash-wipe-dust { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); animation: wipeAcross var(--wipe) var(--wipe-ease) var(--wipe-delay) both; }
 .wash-wipe > img { filter: contrast(1.12) saturate(1.3); }
