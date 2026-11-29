@@ -175,6 +175,27 @@ def fix_address(h):
     return re.sub(r'<a href="https://waze\.com/[^"]*"([^>]*)>(.*?)</a>', one, h, flags=re.S)
 d["footer"] = fix_address(d["footer"])
 
+def href_of(target):
+    """Site path for "slug" or "slug#fragment"."""
+    slug, _, frag = target.partition("#")
+    return ("/" + re.sub(r"%[0-9A-F]{2}", lambda m: m.group(0).lower(), urllib.parse.quote(slug)) + "/" if slug else "/") + ("#" + frag if frag else "")
+def retarget(h):
+    """Point every link to a page listed in overrides.json "link_retarget" at its new target."""
+    for old, new in OV.get("link_retarget", {}).items():
+        if old.startswith("_"): continue
+        h = h.replace(f'href="{href_of(old)}"', f'href="{href_of(new)}"')
+    return h
+def crumb_name(p):
+    """The name shown in the page's visible breadcrumb: a menu name from overrides.json, else the
+    last item of the page's breadcrumb data, else its title."""
+    if p["slug"] in OV.get("menu_names", {}): return OV["menu_names"][p["slug"]]
+    try:
+        graph = json.loads(p["jsonld"])["@graph"]
+        name = next(n for n in graph if n.get("@type") == "BreadcrumbList")["itemListElement"][-1]["name"]
+        if name: return name
+    except (ValueError, KeyError, StopIteration, IndexError, TypeError):
+        pass
+    return re.sub(r" - SunPower$", "", p["title"])
 for p in d["pages"]:
     p["html"] = fix_address(p["html"])
     src = open(glob.glob(f"{raw}/html/{p['id']}_*.html")[0], encoding="utf-8").read()
@@ -184,6 +205,7 @@ for p in d["pages"]:
         if a not in p["html"]: print("TEXT FIX NOT FOUND:", p["slug"], a[:40])
         p["html"] = p["html"].replace(a, b)
     fix_h1(p); fix_headings(p); add_links(p); fix_jsonld(p); fix_meta(p)
+    p["html"] = retarget(p["html"]); p["crumb"] = crumb_name(p)
     p["html"] = p["html"].replace("<h2>לחישוב הרווח השנתי שלך לפי גודל המערכת בקילוואט (KW)</h2> <h2>הרווח השנתי שלך:</h2>", '<div data-calc="wash"></div>')
     p["html"] = fix_images(p["html"], p["slug"], True)
 
@@ -217,6 +239,13 @@ for link in OV.get("menu_links", []):
         if m and enc(link["slug"]) not in d[part]:
             d[part] = d[part][:m.end()] + ' <li><a href="%s">%s</a></li>' % (enc(link["slug"]), html.escape(link["text"])) + d[part][m.end():]
             report.setdefault("menu_links", []).append(part + ": " + link["text"])
+# Display names from overrides.json replace a page's link text in the header and footer menus.
+for slug, name in OV.get("menu_names", {}).items():
+    if slug.startswith("_"): continue
+    for part in ("header", "footer"):
+        d[part], n = re.subn(r'(<a href="%s"[^>]*>)\s*[^<]*?\s*(</a>)' % re.escape(href_of(slug)), lambda m: m.group(1) + html.escape(name) + m.group(2), d[part])
+        report.setdefault("menu_names", []).append(f"{part}: {name} x{n}")
+d["header"] = retarget(d["header"]); d["footer"] = retarget(d["footer"])
 # ---- Inner pages: group repeating patterns so the design can lay them out. Words are untouched.
 def structure(p):
     if not p["slug"]: return
@@ -228,10 +257,11 @@ def structure(p):
         return gallery([{"after": img_obj(a), "before": img_obj(b), "caption": text(c)} for a, b, c in
                         re.findall(r"(<img[^>]*>)\s*(<img[^>]*>)\s*<h3>(.*?)</h3>", m.group(0), re.S)])
     h = re.sub(r"(?:<img[^>]*>\s*<img[^>]*>\s*<h3>(?:(?!</h3>).)*</h3>\s*){2,}", pairs_with_caption, h, flags=re.S)
-    # Six images then three captions (washing page).
+    # Six images then three captions (washing page). Here each pair is dirty first, clean second
+    # (checked against the photos; the projects page has the same shots the other way round).
     def pairs_then_captions(m):
         imgs = re.findall(r"<img[^>]*>", m.group(1)); caps = re.findall(r"<p>(.*?)</p>", m.group(2), re.S)
-        return gallery([{"after": img_obj(imgs[2 * k]), "before": img_obj(imgs[2 * k + 1]), "caption": text(caps[k])} for k in range(3)])
+        return gallery([{"after": img_obj(imgs[2 * k + 1]), "before": img_obj(imgs[2 * k]), "caption": text(caps[k])} for k in range(3)])
     h = re.sub(r"((?:<img[^>]*>\s*){6})((?:<p>[^<]*</p>\s*){3})", pairs_then_captions, h)
     # Icon + heading (+ paragraph), repeated: a grid of features.
     def feature_title(b): return re.sub(r"^<h([23])>", lambda k: '<h%s class="feature-title">' % k.group(1), b)
@@ -297,6 +327,22 @@ try:
     print("home parsed:", {k: (len(v) if isinstance(v, list) else "ok") for k, v in d["home"].items()})
 except Exception as e:
     print("HOME PARSE FAILED:", repr(e)); d["home"] = None
+
+# A page's gallery can also show the comparison pairs of other pages (overrides.json "gallery_merge"),
+# each pair once, so all the projects can be seen in one place.
+for slug, spec in OV.get("gallery_merge", {}).items():
+    if slug.startswith("_"): continue
+    page = next(p for p in d["pages"] if p["slug"] == slug)
+    items = page["galleries"][0]
+    seen = {frozenset((it["before"]["src"], it["after"]["src"])) for it in items}
+    for src in spec["from"]:
+        extra = d["home"]["gallery"] if src == "" else next(p for p in d["pages"] if p["slug"] == src)["galleries"][0]
+        for it in extra:
+            key = frozenset((it["before"]["src"], it["after"]["src"]))
+            if key in seen: continue
+            seen.add(key)
+            items.append({"after": it["after"], "before": it["before"], "caption": it.get("caption") or spec.get("captions", {}).get(it["before"]["src"], "")})
+    report.setdefault("gallery_merge", []).append(f"{slug}: {len(items)} pairs")
 
 # Navigation as data for the designed header and footer.
 def links(block): return [{"href": html.unescape(a), "text": text(b)} for a, b in re.findall(r'<a href="([^"]*)"[^>]*>(.*?)</a>', block, re.S)]

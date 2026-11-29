@@ -1,5 +1,7 @@
 import { projectSites, regions } from "@/content/knowledge";
 
+type Photo = { name: string; alt: string };
+
 // The country's outline, clockwise from the north-west corner (lon, lat): the coast down to the
 // Gaza border, the Egyptian border to Eilat, up the Arava, the Dead Sea and the Jordan, round the
 // Golan and back along the northern border.
@@ -53,26 +55,46 @@ function route(lon: number, lat: number) {
   return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1 + x2) / 2 + (nx / len) * bow * side).toFixed(1)} ${((y1 + y2) / 2 + (ny / len) * bow * side).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 }
 
-export default function CoverageMap({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+/** The country map with the service regions, beside its text. Options for the home page: `photos`
+    puts field photos under the text (wide screens only), and `regionList={false}` leaves out the
+    row of region names under the text (the map names the regions itself). */
+export default function CoverageMap({ headingLevel = 2, photos, regionList = true }: { headingLevel?: 2 | 3; photos?: Photo[]; regionList?: boolean }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const land = smooth(OUTLINE);
 
   return (
-    <div className="coverage">
+    <div className={photos ? "coverage coverage--photos" : "coverage"}>
       <div className="coverage-text">
         <Heading id="coverage-title" className="h2 heading-accent">פריסה ארצית: מהגליל ועד אילת</Heading>
         <p>
           צוותי סאן פאוור פועלים בכל הארץ. אנחנו מנהלים, מתחזקים ושוטפים מערכות סולאריות על גגות, על הקרקע, על
           מאגרי מים ועל דפנות מאגרים, בכל אזור שבו הלקוחות שלנו מחזיקים מערכות.
         </p>
-        <ul className="coverage-regions">
-          {regions.map((r) => (
-            <li key={r.name}>{r.name}</li>
-          ))}
-        </ul>
+        {regionList && (
+          <ul className="coverage-regions">
+            {regions.map((r) => (
+              <li key={r.name}>{r.name}</li>
+            ))}
+          </ul>
+        )}
         <p className="coverage-sites">
           בין האתרים שבהם עבדנו: {projectSites.map((s) => s.name).join(", ")}.
         </p>
+        {photos && (
+          <div className="coverage-photos">
+            {/* Each photo is a background set only for wide screens (globals.css), so phones, which do
+                not show the photos, never download them. role="img" keeps the description. */}
+            {photos.map((p) => (
+              <div
+                key={p.name}
+                className="coverage-photo"
+                role="img"
+                aria-label={p.alt}
+                style={{ "--photo": `image-set(url(/media/${p.name}-640.jpg) 1x, url(/media/${p.name}-960.jpg) 2x)` } as React.CSSProperties}
+              />
+            ))}
+          </div>
+        )}
       </div>
       <svg
         className="coverage-map"

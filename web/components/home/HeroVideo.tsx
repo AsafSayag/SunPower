@@ -13,7 +13,9 @@ export default function HeroVideo() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (reduced || saveData) return;
-    const pick = () => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-720.mp4" : "/video/hero-1080.mp4");
+    /* Phones get a 4:5 crop of the film at full source height (864x1080), matching the 4:5 hero
+       set in globals.css, so the frame is not zoomed in as a 16:9 film would be on a tall screen. */
+    const pick = () => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-mobile.mp4" : "/video/hero-1080.mp4");
     if (document.readyState === "complete") pick();
     else window.addEventListener("load", pick, { once: true });
     return () => window.removeEventListener("load", pick);
@@ -21,17 +23,24 @@ export default function HeroVideo() {
 
   return (
     <section className="hero-film" aria-label="צילומי אוויר של מערכות סולאריות">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/video/hero-poster-1600.webp"
-        srcSet="/video/hero-poster-800.webp 800w, /video/hero-poster-1600.webp 1600w"
-        sizes="100vw"
-        alt=""
-        width={1600}
-        height={900}
-        fetchPriority="high"
-        decoding="async"
-      />
+      {/* AVIF for current browsers, JPEG for the rest (this Mac's encoder cannot write WebP). */}
+      <picture>
+        <source
+          type="image/avif"
+          srcSet="/video/hero-poster-800.avif 800w, /video/hero-poster-1600.avif 1600w"
+          sizes="100vw"
+        />
+        <img
+          src="/video/hero-poster-1600.jpg"
+          srcSet="/video/hero-poster-800.jpg 800w, /video/hero-poster-1600.jpg 1600w"
+          sizes="100vw"
+          alt=""
+          width={1600}
+          height={900}
+          fetchPriority="high"
+          decoding="async"
+        />
+      </picture>
       {src && (
         <video
           ref={ref}

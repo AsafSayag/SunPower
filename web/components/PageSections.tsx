@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import AutoWash from "@/components/AutoWash";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import FormJump from "@/components/FormJump";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
@@ -41,7 +43,6 @@ const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
 const HERO: Record<string, HeroImage> = {
   "אודות-החברה-1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
   "תחזוקה-כוללת1": { name: "roof-team", alt: "צוות סאן פאוור בקסדות ורתמות עובד על גג סולארי", focus: "40% 35%" },
-  "מערכת-שטיפה-אוטומטית": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
   "יזמות-משותפת1": { name: "reservoir-grid", alt: "מערכת סולארית צפה רחבת היקף, צילום אווירי" },
   "צרו-קשר-1": { name: "roof-wide", alt: "גג סולארי רחב עם צוות סאן פאוור בעבודה, צילום אווירי", focus: "12% 45%" },
@@ -53,7 +54,55 @@ const HERO: Record<string, HeroImage> = {
 // The about page opens with the company's four figures (the same ones the home page shows).
 const FIGURES = new Set(["אודות-החברה-1"]);
 const FORM_ID = "lead-form";
-const FORM_CTA = "לשיחת ייעוץ ללא תשלום";
+const CONTACT = "צרו-קשר-1";
+// The automatic washing page has its own layout (AutoWash.tsx).
+const AUTO_WASH = "מערכת-שטיפה-אוטומטית";
+
+/** The contact page: a field photo opens it with the title and the ways to reach us on it, and the
+    form card starts on the photo and runs below it. The converted text and its order in the page stay
+    as they are; only where each block sits on the screen changes. */
+function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtml: string; blocks: string[]; forms: FormField[][] }) {
+  const photo = HERO[page.slug];
+  return (
+    <main id="main" className="inner contact-page">
+      <section className="contact-stage">
+        <div className="contact-photo">
+          {photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`/media/${photo.name}-1920.webp`}
+              srcSet={`/media/${photo.name}-960.webp 960w, /media/${photo.name}-1920.webp 1920w`}
+              sizes="100vw"
+              alt={photo.alt}
+              width={1920}
+              height={1080}
+              fetchPriority="high"
+              decoding="async"
+              style={photo.focus ? { objectPosition: photo.focus } : undefined}
+            />
+          )}
+        </div>
+        <div className="contact-intro">
+          <Breadcrumbs trail={[{ name: page.crumb }]} />
+          <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: titleHtml }} />
+        </div>
+        {blocks.map((block, i) => {
+          const form = block.match(FORM);
+          if (!form) return <div key={i} className="contact-talk prose reveal-immediate" dangerouslySetInnerHTML={{ __html: block }} />;
+          const after = block.slice(form.index! + form[0].length);
+          return (
+            <div key={i} className="contact-card reveal-immediate" id={form[1] === "0" ? FORM_ID : undefined}>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: block.slice(0, form.index) }} />
+              <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
+              {after.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: after }} />}
+            </div>
+          );
+        })}
+      </section>
+    </main>
+  );
+}
+const FORM_CTA = "צור קשר";
 const STATEMENT = /^\s*(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)([\s\S]*)$/;
 
 type Band = { node: React.ReactNode; className?: string };
@@ -95,15 +144,34 @@ function serviceBands(html: string, page: Page): Band[] {
   return bands;
 }
 
-function breadcrumbName(page: Page): string {
-  try {
-    const graph = JSON.parse(page.jsonld)["@graph"] as { "@type": string; itemListElement?: { name: string }[] }[];
-    const name = graph.find((n) => n["@type"] === "BreadcrumbList")?.itemListElement?.at(-1)?.name;
-    if (name) return name;
-  } catch {
-    // fall through to the title
-  }
-  return page.title.replace(/ - SunPower$/, "");
+/** "More on this in the knowledge centre": the articles linked to a page, if any. */
+function RelatedArticles({ slug }: { slug: string }) {
+  const related = articles.filter((a) => a.relatedPages.includes(slug));
+  if (related.length === 0) return null;
+  return (
+    <section className="page-section" aria-labelledby="related-articles">
+      <div className="container-x">
+        <h2 id="related-articles" className="h2 heading-accent">
+          עוד בנושא במרכז הידע
+        </h2>
+        <ul className="card-list">
+          {related.map((a) => (
+            <li key={a.slug} className="card">
+              <h3 className="h3">
+                <Link href={articlePath(a.slug)}>{a.title}</Link>
+              </h3>
+              <p>{a.description}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="section-foot">
+          <Link href={KNOWLEDGE} className="link-arrow">
+            לכל המאמרים, השאלות והמונחים
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
 }
 
 /** Lays out a converted page: hero, one band per H2 block, and a contact band around each form. */
@@ -124,8 +192,14 @@ export default function PageSections({ page }: { page: Page }) {
 
   const blocks = rest.split(/(?=<h2>)/).filter((b) => b.trim());
   const plain = blocks.length > 6; // long documents (privacy policy) read better as one column
-  const related = articles.filter((a) => a.relatedPages.includes(page.slug));
   const forms = page.forms as FormField[][];
+
+  if (page.slug === AUTO_WASH) {
+    return <AutoWash page={page} forms={forms} crumb={page.crumb} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
+  }
+  if (page.slug === CONTACT) {
+    return <ContactStage page={page} titleHtml={h1?.[1] ?? page.crumb} blocks={blocks} forms={forms} />;
+  }
 
   const sections: Band[] = [];
   const add = (key: string, html: string) => {
@@ -159,8 +233,8 @@ export default function PageSections({ page }: { page: Page }) {
   return (
     <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : "inner"}>
       <PageHero
-        trail={[{ name: breadcrumbName(page) }]}
-        titleHtml={h1?.[1] ?? breadcrumbName(page)}
+        trail={[{ name: page.crumb }]}
+        titleHtml={h1?.[1] ?? page.crumb}
         lead={lead ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
         statementHtml={opening?.[1]}
         actions={
@@ -179,30 +253,7 @@ export default function PageSections({ page }: { page: Page }) {
           <div className="container-x">{s.node}</div>
         </section>
       ))}
-      {related.length > 0 && (
-        <section className="page-section" aria-labelledby="related-articles">
-          <div className="container-x">
-            <h2 id="related-articles" className="h2 heading-accent">
-              עוד בנושא במרכז הידע
-            </h2>
-            <ul className="card-list">
-              {related.map((a) => (
-                <li key={a.slug} className="card">
-                  <h3 className="h3">
-                    <Link href={articlePath(a.slug)}>{a.title}</Link>
-                  </h3>
-                  <p>{a.description}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="section-foot">
-              <Link href={KNOWLEDGE} className="link-arrow">
-                לכל המאמרים, השאלות והמונחים
-              </Link>
-            </p>
-          </div>
-        </section>
-      )}
+      <RelatedArticles slug={page.slug} />
       {service && forms.length > 0 && <FormJump target={FORM_ID} label={FORM_CTA} />}
     </main>
   );

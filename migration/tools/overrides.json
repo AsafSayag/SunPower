@@ -144,6 +144,20 @@
         "עבודה במשרדי החברה בראשון לציון",
         "Office moved (2026-11-22)."
       ]
+    ],
+    "שטיפת-מערכות-סולאריות": [
+      [
+        "<a href=\"/%d7%a4%d7%a8%d7%95%d7%99%d7%a7%d7%98%d7%99%d7%9d-%d7%a0%d7%91%d7%97%d7%a8%d7%99%d7%9d1/\"> לפרויקטים נוספים </a>",
+        "",
+        "All projects are now shown on this page (requested 2026-11-29), so the link to the separate projects page is dropped."
+      ]
+    ],
+    "תחזוקה-כוללת1": [
+      [
+        "<h4><strong>תחזוקת שבר</strong></h4><p>טיפול מהיר ומקצועי בתקלות בלתי צפויות, תוך צמצום זמני השבתה ושמירה על רציפות תפעולית.</p>",
+        "<h4><strong>תחזוקת שבר</strong></h4><p>טיפול מהיר ומקצועי בתקלות בלתי צפויות, תוך צמצום זמני השבתה ושמירה על רציפות תפעולית.</p> <img src=\"/media/icons/vegetation-trim.svg\" alt=\"\" width=\"50\" height=\"50\" loading=\"lazy\"> <h4><strong>גיזום שדות קרקעיים ומאגרי מים</strong></h4><p>גיזום צמחייה בין שורות הפאנלים ובשולי המאגר, שמונע הצללה ומפחית סכנת שריפה.</p> <img src=\"/media/icons/thermal-scan.svg\" alt=\"\" width=\"50\" height=\"50\" loading=\"lazy\"> <h4><strong>איתור תקלות בצילום תרמי</strong></h4><p>סריקה תרמית שמאתרת נקודות חמות ופאנלים פגומים לפני שהם פוגעים בתפוקה.</p> <img src=\"/media/icons/safety-fix.svg\" alt=\"\" width=\"50\" height=\"50\" loading=\"lazy\"> <h4><strong>תיקון ליקויי בטיחות</strong></h4><p>טיפול בליקויים שעלו בבדיקות הבטיחות, כדי שהמערכת תפעל בבטחה ותעמוד בדרישות.</p>",
+        "Three more maintenance services, text written for the new site at the business's request (2026-11-29): vegetation trimming, thermal fault finding, safety repairs."
+      ]
     ]
   },
   "business": {
@@ -160,5 +174,25 @@
     "geo": null,
     "address_display": "ניר דוד 49, ראשון לציון",
     "_address_note": "Confirmed by Asaf on 2026-11-22. Replaces the three conflicting addresses of the old site (footer, contact page, Waze pin)."
+  },
+  "menu_names": {
+    "_note": "Display names for a page in the menus, footer and visible breadcrumb. The page's address, <title> and structured data are not changed.",
+    "יזמות-משותפת1": "יזמות פיתוח והקמה"
+  },
+  "link_retarget": {
+    "_note": "Links to a page are pointed elsewhere on every page. The old page itself stays at its address.",
+    "פרויקטים-נבחרים1": "שטיפת-מערכות-סולאריות#projects"
+  },
+  "gallery_merge": {
+    "_note": "A page's comparison gallery also shows the pairs of the listed pages (\"\" is the home page), each pair once; captions for pairs that have none.",
+    "שטיפת-מערכות-סולאריות": {
+      "from": [
+        "פרויקטים-נבחרים1",
+        ""
+      ],
+      "captions": {
+        "/wp-content/uploads/2026/05/4-00.webp": "שטיפת מאגר ענות"
+      }
+    }
   }
 }

@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" });
 const pageName = (slug: string) =>
-  pages.find((p) => p.slug === slug)?.title.replace(/ - SunPower$/, "") ?? slug.replace(/-/g, " ");
+  pages.find((p) => p.slug === slug)?.crumb ?? slug.replace(/-/g, " ");
 
 export default async function ArticlePage({ params }: Props) {
   const article = getArticle((await params).slug);
@@ -129,7 +129,7 @@ export default async function ArticlePage({ params }: Props) {
             </li>
           ))}
           <li>
-            <Link href={pagePath("צרו-קשר-1")}>לשיחת ייעוץ ללא תשלום</Link>
+            <Link href={pagePath("צרו-קשר-1")}>צור קשר</Link>
           </li>
         </ul>
       </aside>
