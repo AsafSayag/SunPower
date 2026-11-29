@@ -19,6 +19,9 @@
   --ice-050: #f3f7fb;
   --ice-100: #e8eff6;
   --white: #ffffff;
+  /* Light sections all sit on the one page backdrop, with no band of their own, so the page reads
+     as one continuous screen rather than a stack of boxes */
+  --surface-alt: transparent;
   --ink-950: #0d1a2d;
   --ink-700: #3d4f66;
   --line: #d6e1ec;
@@ -34,7 +37,9 @@
   --container: 1200px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   /* The one vertical rhythm of the site: the space at the top and bottom of every band. */
-  --section-y: clamp(3.5rem, 7vw, 5.5rem);
+  --section-y: clamp(2.25rem, 4.5vw, 3.75rem);
+  /* How deep each hero melts into the page below it */
+  --hero-fade: clamp(3.5rem, 7vw, 6rem);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -81,10 +86,10 @@ body {
 /* ---------- Layout ---------- */
 .container-x { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section-y); position: relative; isolation: isolate; }
-.surface-ice { background: var(--ice-050); }
+.surface-alt { background: var(--surface-alt); }
 .surface-navy { background: var(--navy-900); color: #fff; }
 .surface-navy .h2, .surface-navy .h3 { color: #fff; }
-.section-head { max-width: 46rem; margin-block-end: clamp(2rem, 4vw, 3.25rem); }
+.section-head { max-width: 46rem; margin-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 .section-head--center { margin-inline: auto; text-align: center; }
 /* A band's padding alone sets the space at its edges: what sits first or last inside drops its outer margin. */
 :is(.section, .page-section) > .container-x:first-child > :first-child, .prose > :first-child { margin-block-start: 0; }
@@ -172,15 +177,21 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 
 /* ---------- Opening film ---------- */
 .hero-film { position: relative; height: 100svh; min-height: 22rem; overflow: hidden; background: var(--navy-950); isolation: isolate; }
+/* On phones the film is a 4:5 frame rather than the full tall screen, so it shows about 45% of the
+   shot's width instead of a quarter, and plays the matching 864x1080 crop at its own size. */
+@media (max-width: 48rem) { .hero-film { height: auto; aspect-ratio: 4 / 5; max-height: 100svh; } }
+/* Every hero (the opening film, the inner-page heroes and the contact photo) melts into the page
+   backdrop at its foot instead of ending on a straight edge, so the page reads as one screen. */
+.hero-film, .page-hero, .contact-photo { --hero-mask: linear-gradient(#000 0, rgba(0, 0, 0, 1.000) calc(100% - var(--hero-fade)), rgba(0, 0, 0, 0.972) calc(100% - var(--hero-fade) * 0.9), rgba(0, 0, 0, 0.896) calc(100% - var(--hero-fade) * 0.8), rgba(0, 0, 0, 0.784) calc(100% - var(--hero-fade) * 0.7), rgba(0, 0, 0, 0.648) calc(100% - var(--hero-fade) * 0.6), rgba(0, 0, 0, 0.500) calc(100% - var(--hero-fade) * 0.5), rgba(0, 0, 0, 0.352) calc(100% - var(--hero-fade) * 0.4), rgba(0, 0, 0, 0.216) calc(100% - var(--hero-fade) * 0.3), rgba(0, 0, 0, 0.104) calc(100% - var(--hero-fade) * 0.2), rgba(0, 0, 0, 0.028) calc(100% - var(--hero-fade) * 0.1), rgba(0, 0, 0, 0.000) 100%); -webkit-mask-image: var(--hero-mask); mask-image: var(--hero-mask); }
 .hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
-.hero-film-hint { position: absolute; inset-block-end: 1.5rem; inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hero-film-hint { position: absolute; inset-block-end: calc(var(--hero-fade) * 0.78); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
 /* ---------- Hero ---------- */
-.hero { padding-block: var(--section-y); background: var(--ice-050); position: relative; isolation: isolate; overflow: clip; }
+.hero { padding-block: var(--section-y); background: transparent; position: relative; isolation: isolate; overflow: clip; }
 .hero-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; grid-template-columns: 1fr; }
 @media (min-width: 62rem) { .hero-grid { grid-template-columns: 1.05fr 1fr; } }
 .hero-tagline { font-size: clamp(1.15rem, 2vw, 1.45rem); color: var(--ink-700); margin-block: 1.25rem 2rem; max-width: 32rem; font-weight: 600; }
@@ -195,13 +206,26 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .stats-wrap { margin-block-start: clamp(-4.5rem, -6vw, -3rem); position: relative; z-index: 2; }
 
 /* ---------- About ---------- */
-.about-grid { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; grid-template-columns: 1fr; }
-@media (min-width: 62rem) { .about-grid { grid-template-columns: 1.1fr 0.9fr; } }
+/* About: the text on the right and, beside it, four photos in two rows: a wide and a narrow photo,
+   then the order swapped (AboutStory.tsx). On wide screens the photos take the height of the text,
+   so their top and bottom edges line up with the first and last line of it; the photos themselves
+   add no height (they are laid in absolutely). On phones the grid sits below the text at a set ratio. */
+.about-grid { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); grid-template-columns: 1fr; }
+@media (min-width: 62rem) { .about-grid { grid-template-columns: 1fr 1.1fr; } }
 .about-text p { color: var(--ink-700); margin-block-end: 1rem; }
 .about-text p:first-of-type { color: var(--ink-950); font-size: 1.2rem; }
 .about-text a:not(.link-arrow) { color: var(--navy-900); font-weight: 700; text-decoration-color: var(--accent-500); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.about-photo { position: relative; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); aspect-ratio: 5 / 4; border: 1px solid var(--line); }
-.about-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.about-collage { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: clamp(0.6rem, 1.2vw, 1rem); aspect-ratio: 5 / 4; }
+@media (min-width: 62rem) { .about-collage { aspect-ratio: auto; } }
+.about-shot { position: relative; overflow: hidden; border-radius: clamp(14px, 1.6vw, 22px); background: var(--navy-950); }
+.about-shot:nth-child(1), .about-shot:nth-child(4) { grid-column: span 3; }
+.about-shot:nth-child(2), .about-shot:nth-child(3) { grid-column: span 2; }
+.about-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
+@media (hover: hover) { .about-shot:hover img { scale: 1.05; } }
+/* They rise in one after another */
+.about-shot:nth-child(2).rv-in { transition-delay: 0.08s; }
+.about-shot:nth-child(3).rv-in { transition-delay: 0.16s; }
+.about-shot:nth-child(4).rv-in { transition-delay: 0.24s; }
 
 /* ---------- Safety: the team at work, filmed from the air (SafetyFilm) ---------- */
 .safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; min-height: clamp(34rem, 88svh, 46rem); display: flex; align-items: center; padding-block: var(--section-y); }
@@ -237,7 +261,6 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 
 /* ---------- Before / after ---------- */
 .ba-section { padding-block-start: 0; }
-.ba-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); margin-block-start: 1.25rem; }
 .ba { position: relative; border-radius: var(--radius-card); overflow: hidden; aspect-ratio: 3 / 2; box-shadow: var(--shadow-card); border: 1px solid var(--line); background: var(--navy-800); --pos: 50%; touch-action: pan-y; }
 .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
 .ba-after { clip-path: inset(0 0 0 var(--pos)); }
@@ -249,14 +272,40 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .ba-tag--after { inset-inline-start: 0.75rem; background: var(--accent-500); color: var(--navy-950); }
 /* Featured comparison: held in place while the scroll washes the panel (data-pin is set by the script,
    so without it, or with reduced motion, this is a plain section). */
-.ba-stage { padding-block-start: var(--section-y); background: var(--white); }
+.ba-stage { padding-block-start: var(--section-y); background: var(--surface-alt); }
 .ba-stage > .container-x { width: 100%; }
 .ba-stage .section-head { margin-block-end: clamp(1.25rem, 2.5vw, 2rem); }
 .ba--feature { width: min(100%, 60rem); margin-inline: auto; box-shadow: var(--shadow-lift); }
 .ba--feature .ba-line { width: 3px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.7); }
 .ba--feature .ba-line::after { width: 3rem; height: 3rem; font-size: 1.15rem; }
-.ba-pin[data-pin="true"] { height: calc(100svh + 60vh); }
-@media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 85vh); } }
+/* The featured comparison, cleaned from the top down by two small workers (BeforeAfter, Featured). --clean
+   is how much is swept (0-100); the edge runs a little past both ends, so the picture starts fully
+   dirty and ends fully clean with the workers off the frame. The edge spans the full width and moves
+   straight down. Two small crew members walk down the picture on the edge, sweeping with their
+   brushes, the clean panels behind them. */
+.ba--brush { --edge: calc((var(--clean) * 1.32 - 3) * 1%); cursor: ns-resize; }
+.ba--brush .ba-after { clip-path: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--edge) - 1.5%), transparent calc(var(--edge) + 0.5%)); mask-image: linear-gradient(to bottom, #000 calc(var(--edge) - 1.5%), transparent calc(var(--edge) + 0.5%)); }
+.ba-crew { position: absolute; inset-inline: 0; top: var(--edge); height: 0; z-index: 2; pointer-events: none; }
+.ba-worker { position: absolute; top: 0; width: clamp(2.8rem, 6.2vw, 4.6rem); aspect-ratio: 64 / 128; translate: -50% -93%; overflow: visible; filter: drop-shadow(0 0.3rem 0.35rem rgba(2, 8, 20, 0.22)); }
+.ba-worker--a { left: 34%; }
+.ba-worker--b { left: 66%; margin-block-start: -1.5%; }
+/* The walk: legs swing from the hip, the body bobs a little, the brush sweeps side to side. It runs
+   only while the edge moves ([data-walk]); the second worker is half a step behind the first. */
+.ba-leg, .ba-sweep { transform-box: fill-box; }
+.ba-leg { transform-origin: 50% 0; animation: baStep 0.62s ease-in-out infinite alternate paused; }
+.ba-leg--r { animation-direction: alternate-reverse; }
+.ba-sweep { transform-origin: 50% 0; animation: baSweep 0.62s ease-in-out infinite alternate paused; }
+.ba-worker { animation: baBob 0.31s ease-in-out infinite alternate paused; }
+.ba-worker--b, .ba-worker--b :is(.ba-leg, .ba-sweep) { animation-delay: -0.31s; }
+.ba--brush[data-walk] :is(.ba-worker, .ba-leg, .ba-sweep) { animation-play-state: running; }
+@keyframes baStep { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes baSweep { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+@keyframes baBob { from { transform: translateY(0); } to { transform: translateY(-1.5%); } }
+@media (prefers-reduced-motion: reduce) { .ba-worker, .ba-leg, .ba-sweep { animation: none; } }
+.ba-keys { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ba--brush:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
+.ba-pin[data-pin="true"] { height: calc(100svh + 110vh); }
+@media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 150vh); } }
 .ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
 .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - var(--header-h) - 11.5rem) * 1.5)); }
 /* On phones the comparison is far shorter than the screen; a full-height stage would leave a screen's
@@ -264,17 +313,25 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
    header, and an empty block after it gives the scroll it stays pinned for. */
 @media (max-width: 47.99rem) {
   .ba-pin[data-pin="true"] { height: auto; }
-  .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 60vh; }
+  .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 110vh; }
   .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
 }
 
 /* ---------- Clients ---------- */
-.logos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-block-end: clamp(2.5rem, 5vw, 4rem); }
-.logos li { background: #fff; border: 1px solid var(--line); border-radius: 14px; display: grid; place-items: center; padding: 0.75rem 1rem; aspect-ratio: 2 / 1; }
-.logos img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: grayscale(1); opacity: 0.8; transition: filter 0.4s, opacity 0.4s; }
-@media (hover: hover) { .logos li:hover img { filter: none; opacity: 1; } }
+/* Clients' logos (LogoCarousel): two rows of white cards drifting in opposite directions. Each row is
+   a horizontal scroller with its scrollbar hidden and its two ends fading out. */
+.logo-stack { display: grid; gap: 0.65rem; margin-block-end: clamp(2.5rem, 5vw, 4rem); }
+.logo-row { direction: ltr; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-inline: contain; padding-block: 0.2rem 1.4rem; margin-block-end: -1.2rem; cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.logo-row::-webkit-scrollbar { display: none; }
+.logo-row[data-dragging] { cursor: grabbing; }
+.logo-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--navy-900) 55%, transparent); outline-offset: 3px; }
+.logo-track, .logo-unit { display: flex; gap: 0.9rem; width: max-content; }
+.logo-unit { margin: 0; padding: 0; list-style: none; }
+.logo-card { flex: 0 0 auto; width: clamp(10.5rem, 14vw, 13rem); min-height: 6.9rem; padding: 0.9rem 0.85rem; display: grid; place-items: center; border-radius: 1.1rem; background: linear-gradient(155deg, #fff, rgba(255, 255, 255, 0.94)); border: 1px solid rgba(72, 70, 65, 0.11); box-shadow: inset 0 1px rgba(255, 255, 255, 0.9), 0 15px 34px -28px rgba(61, 58, 52, 0.34); }
+.logo-card img { display: block; width: 100%; height: auto; max-height: 5.25rem; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .quotes { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .logos { grid-template-columns: repeat(4, 1fr); } .quotes { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 48rem) { .quotes { grid-template-columns: repeat(2, 1fr); } }
 .quote { display: flex; flex-direction: column; gap: 1.25rem; margin: 0; }
 .quote blockquote { color: var(--ink-950); font-size: 1.05rem; flex: 1; }
 .quote figcaption { display: flex; align-items: center; gap: 0.85rem; border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
@@ -291,6 +348,24 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 @media (hover: hover) { .coverage-regions li:hover { background: var(--accent-400); border-color: var(--accent-400); color: var(--navy-950); } }
 .coverage-sites { color: var(--steel-300) !important; font-size: 0.98rem; }
 .coverage-map { width: 100%; height: auto; max-height: 46rem; overflow: visible; }
+/* On the page backdrop (home) the module reads dark on light: dark text, dark map labels. */
+.section:not(.surface-navy) .coverage p { color: var(--ink-700); }
+.section:not(.surface-navy) .coverage-sites { color: color-mix(in srgb, var(--ink-700) 80%, transparent) !important; }
+.section:not(.surface-navy) .coverage-label { fill: var(--navy-900); }
+.section:not(.surface-navy) .coverage-leader { stroke: color-mix(in srgb, var(--blue-500) 45%, transparent); }
+.section:not(.surface-navy) .coverage-leader-end { fill: var(--blue-500); }
+@media (hover: hover) { .section:not(.surface-navy) .coverage-pin:hover .coverage-label { fill: var(--accent-700); } }
+/* Home: a more compact module. The map is smaller, and on wider screens two field photos sit
+   side by side under the text; phones show the text and the map only. */
+.coverage--photos { gap: 1.5rem; }
+.coverage--photos .coverage-map { max-height: 30rem; max-width: 19rem; margin-inline: auto; }
+.coverage-photos { display: none; }
+@media (min-width: 48rem) {
+  .coverage--photos { grid-template-columns: 1fr minmax(15rem, 21rem); gap: clamp(2rem, 4vw, 3.5rem); }
+  .coverage--photos .coverage-map { max-width: none; max-height: 32rem; }
+  .coverage-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-block-start: 1.5rem; }
+  .coverage-photo { aspect-ratio: 4 / 3; background: var(--photo) center / cover no-repeat; border-radius: var(--radius-card); box-shadow: 0 18px 40px -24px rgba(2, 8, 20, 0.8); }
+}
 /* The land: a soft glow, a shadow slab below, the surface, a light across it, then the lit edge */
 .coverage-aura { fill: var(--accent-400); opacity: 0.16; }
 .coverage-slab { fill: #06101f; opacity: 0.75; }
@@ -363,6 +438,9 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .lead-form { display: grid; gap: 0.9rem; }
 .lead-form label { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.98rem; color: var(--navy-900); }
 .lead-form input:not([type="checkbox"]), .lead-form select, .lead-form textarea { border: 1px solid var(--steel-300); border-radius: 12px; padding: 0.8rem 0.9rem; font: inherit; font-weight: 400; background: var(--ice-050); color: var(--ink-950); transition: border-color 0.25s, background 0.25s, box-shadow 0.25s; }
+/* The phone field keeps its digits left to right (browsers set it so), but sits on the right like
+   the other fields, its placeholder included. */
+.lead-form input[type="tel"] { text-align: right; }
 .lead-form input:focus, .lead-form select:focus, .lead-form textarea:focus { background: #fff; border-color: var(--blue-500); box-shadow: 0 0 0 4px rgba(60, 96, 132, 0.14); outline: none; }
 .lead-form .accept { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; font-size: 0.95rem; color: var(--ink-700); }
 .lead-form .accept input { margin-block-start: 0.4rem; width: 1.1rem; height: 1.1rem; accent-color: var(--accent-700); }
@@ -403,7 +481,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 
 /* ---------- Scroll reveal (Motion.tsx adds rv to blocks below the screen, rv-in as they arrive) ---------- */
 .rv { opacity: 0; transform: translateY(30px); }
-:is(.about-photo, .gallery-item, .media-row > *, .ba-grid > *, .logos li).rv { transform: translateY(30px) scale(0.96); }
+:is(.gallery-item, .media-row > *).rv { transform: translateY(30px) scale(0.96); }
 .rv.rv-in { opacity: 1; transform: none; transition: opacity 0.8s var(--ease-brand), transform 0.9s var(--ease-brand); }
 
 /* ============================================================
@@ -444,7 +522,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .breadcrumbs li + li::before { content: "‹"; margin-inline-end: 0.5rem; color: var(--steel-300); }
 
 .page-section { padding-block: var(--section-y); position: relative; isolation: isolate; }
-.inner:not(.inner--plain) > .page-section:nth-of-type(even) { background: var(--ice-050); }
+.inner:not(.inner--plain) > .page-section:nth-of-type(even) { background: var(--surface-alt); }
 .inner--plain > .page-section { padding-block: clamp(1.25rem, 3vw, 2rem); }
 .inner--plain > .page-section:first-of-type { padding-block-start: var(--section-y); }
 .inner--plain > .page-section:last-of-type { padding-block-end: var(--section-y); }
@@ -479,6 +557,15 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .prose .feature-title::after { display: none; }
 .prose .feature-title { font-size: 1.25rem; margin: 0 0 0.4rem; padding: 0; max-width: none; }
 .feature p { margin: 0; font-size: 1.02rem; color: var(--ink-700); }
+/* Phones: compact cards, the icon beside the title instead of above it, so a long grid of
+   services stays short to scroll through. */
+@media (max-width: 47.99rem) {
+  .feature-grid { gap: 0.75rem; margin-block: 1.5rem; }
+  .feature { display: grid; grid-template-columns: 2.9rem 1fr; column-gap: 0.85rem; row-gap: 0.4rem; align-items: center; padding: 1rem 1.1rem; }
+  .feature-icon { width: 2.9rem; height: 2.9rem; border-radius: 10px; margin: 0; }
+  .feature-title, .prose .feature-title { font-size: 1.08rem; margin: 0; }
+  .feature p { grid-column: 1 / -1; font-size: 0.97rem; line-height: 1.55; }
+}
 
 .gallery { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .gallery-item { margin: 0; }
@@ -661,124 +748,71 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 @media (prefers-reduced-motion: reduce) { .sp-float, .sp-shadow, .sp-scene::before, .page-aura i { animation: none; } }
 
 /* ============================================================
-   Page backdrop (page-aura, in the layout): a pale sky and coloured light that drifts slowly. It stays fixed behind the page; every light section is transparent over it, and
-   the navy bands, cards and forms keep their own surfaces.
+   Page backdrop (page-aura, in the layout): the earlier pale sky with drifting coloured light, made
+   softer and lighter. It stays fixed behind the page; white sections are transparent over it, the
+   alternate sections lay a thin white veil on it, and the navy bands, cards and forms keep their own surfaces.
    ============================================================ */
-.page-aura { position: fixed; inset: 0; z-index: -1; overflow: clip; pointer-events: none; background: linear-gradient(115deg, #dcebfb 0%, #eef5fc 42%, #f4f8fb 62%, #e6f3e4 100%); }
-.page-aura i { position: absolute; border-radius: 50%; filter: blur(64px); will-change: transform; }
-.page-aura i:nth-child(1) { width: 48vw; height: 48vw; min-width: 24rem; min-height: 24rem; inset-inline-start: 44%; top: -18%; background: #9fc8f5; opacity: 0.75; animation: auraA 19s ease-in-out infinite alternate; }
-.page-aura i:nth-child(2) { width: 40vw; height: 40vw; min-width: 20rem; min-height: 20rem; inset-inline-start: 56%; top: 42%; background: color-mix(in srgb, var(--accent-400) 72%, #fff); opacity: 0.6; animation: auraB 24s ease-in-out infinite alternate; }
-.page-aura i:nth-child(3) { width: 36vw; height: 36vw; min-width: 18rem; min-height: 18rem; inset-inline-start: -10%; top: 28%; background: #ffd896; opacity: 0.5; animation: auraC 21s ease-in-out infinite alternate; }
+.page-aura { position: fixed; inset: 0; z-index: -1; overflow: clip; pointer-events: none; background: linear-gradient(115deg, #eef5fd 0%, #f6f9fd 42%, #f9fbfd 62%, #f1f8f0 100%); }
+.page-aura i { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+.page-aura i:nth-child(1) { width: 52vw; height: 52vw; min-width: 24rem; min-height: 24rem; inset-inline-start: 44%; top: -18%; background: #c4dcf8; opacity: 0.45; animation: auraA 19s ease-in-out infinite alternate; }
+.page-aura i:nth-child(2) { width: 44vw; height: 44vw; min-width: 20rem; min-height: 20rem; inset-inline-start: 56%; top: 42%; background: color-mix(in srgb, var(--accent-400) 45%, #fff); opacity: 0.35; animation: auraB 24s ease-in-out infinite alternate; }
+.page-aura i:nth-child(3) { width: 40vw; height: 40vw; min-width: 18rem; min-height: 18rem; inset-inline-start: -10%; top: 28%; background: #ffe6bd; opacity: 0.3; animation: auraC 21s ease-in-out infinite alternate; }
 @keyframes auraA { to { transform: translate(-16%, 20%) scale(1.22); } }
 @keyframes auraB { to { transform: translate(18%, -22%) scale(0.82); } }
 @keyframes auraC { to { transform: translate(22%, -14%) scale(1.3); } }
-/* Light sections let the backdrop through; their own grids give way to the one behind the page */
-.hero, .surface-ice, .ba-stage, .inner:not(.inner--plain) > .page-section:nth-of-type(even):not(.statement) { background: transparent; }
+
 
 /* ============================================================
-   Home: "why choose us" as a single-line diagram (WhySchematic). A drawing sheet; one wire from
-   the sun through four parts to the grid; each reason is a note tied to its part by a leader line.
-   The loop lasts --loop. The pulse reaches part i a fifth of the loop after part i-1, and a part,
-   its leader and its sign restart their own cycle at that moment through the shared delay --d.
+   Home: "why choose us" (WhySteps.tsx). Four numbered steps on one green line (.why-line; its span
+   is the green fill). Lit is the plain state; the script dims what the line has not reached yet:
+   - wide screens, data-mode="time": the line crosses the full width and the steps are centred under
+     their dots. "wait" empties it; "go" fills it in four beats, and step i lights when the fill
+     passes the middle of its column, at beat i + 0.5.
+   - phones, data-mode="scroll": the line runs down the side between the first and last dot (placed
+     by the script), filled to --p, and a step glows once it has data-on.
    ============================================================ */
-.sld-sheet { position: relative; background: #fff; border: 1.5px solid var(--navy-900); border-radius: 4px; padding: clamp(2.25rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem) clamp(3.5rem, 6vw, 5rem); box-shadow: var(--shadow-card); }
-/* the inner frame of a drawing sheet */
-.sld-sheet::before { content: ""; position: absolute; inset: 9px; border: 1px solid var(--steel-300); pointer-events: none; }
-.sld-stamp { position: absolute; inset-block-end: 9px; inset-inline-end: 9px; margin: 0; display: flex; direction: ltr; border: 1px solid var(--steel-300); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--blue-500); background: #fff; }
-.sld-stamp span { padding: 0.3rem 0.7rem; }
-.sld-stamp span + span { border-inline-start: 1px solid var(--steel-300); }
-
-.sld { --loop: 9s; --part: 5rem; position: relative; display: grid; grid-template-columns: var(--part) 1fr; column-gap: 1.5rem; row-gap: 2.25rem; padding-block: 3.75rem; }
-.sld-item { display: contents; --d: calc((0.1 + var(--i) * 0.2) * var(--loop) - var(--loop)); }
-.sld-item:nth-of-type(1) > * { grid-row: 1; }
-.sld-item:nth-of-type(2) > * { grid-row: 2; }
-.sld-item:nth-of-type(3) > * { grid-row: 3; }
-.sld-item:nth-of-type(4) > * { grid-row: 4; }
-
-/* The wire, with the current as green dashes moving along it */
-.sld-wire { grid-column: 1; grid-row: 1 / 5; justify-self: center; width: 2px; margin-block: -3.75rem; position: relative; background: var(--steel-300); }
-.sld-wire::before { content: ""; position: absolute; inset: 0 -1px; background: repeating-linear-gradient(to bottom, var(--accent-500) 0 10px, transparent 10px 30px); animation: flowDown 1.1s linear infinite; }
-@keyframes flowDown { to { background-position: 0 30px; } }
-.sld-pulse { position: absolute; inset-inline: -2px; top: 0; height: 5rem; border-radius: 99px; background: linear-gradient(to bottom, transparent, var(--accent-500)); box-shadow: 0 0 12px rgba(120, 192, 108, 0.7); animation: sldDown var(--loop) linear infinite; }
-@keyframes sldDown { 0% { top: 0; opacity: 0; } 3% { opacity: 1; } 80% { top: calc(100% - 5rem); opacity: 1; } 83%, 100% { top: calc(100% - 5rem); opacity: 0; } }
-.sld-end { position: absolute; left: 50%; width: 2.5rem; height: 2.5rem; translate: -50% 0; padding: 0.15rem; background: #fff; fill: none; stroke: var(--navy-900); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sld-end--sun { top: -0.4rem; stroke: #d9972b; }
-.sld-end--grid { bottom: -0.4rem; }
-
-/* A part on the wire: drawn in navy, turning green as the current passes */
-.sld-part { grid-column: 1; position: relative; z-index: 1; width: var(--part); height: var(--part); align-self: start; background: #fff; }
-.sld-part svg { width: 100%; height: 100%; display: block; fill: none; stroke: var(--navy-900); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: partOn var(--loop) linear infinite; animation-delay: var(--d); }
-@keyframes partOn { 0% { stroke: var(--accent-500); filter: drop-shadow(0 0 6px rgba(120, 192, 108, 0.9)); } 12%, 84% { stroke: var(--accent-700); filter: none; } 93%, 100% { stroke: var(--navy-900); filter: none; } }
-.sld-tag { position: absolute; inset-block-end: -1.15rem; left: 50%; translate: -50% 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--blue-500); background: #fff; padding-inline: 0.3rem; direction: ltr; }
-
-/* A note, tied to its part by a leader line that ends in a dot */
-.sld-note { grid-column: 2; position: relative; display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; padding-block: 0.35rem; padding-inline-start: 0.25rem; }
-.sld-note::before { content: ""; position: absolute; top: 2.4rem; inset-inline-start: -1.5rem; width: 1.35rem; height: 1.5px; background: var(--navy-900); animation: leaderOn var(--loop) linear infinite; animation-delay: var(--d); }
-.sld-note::after { content: ""; position: absolute; top: calc(2.4rem - 3px); inset-inline-start: -0.3rem; width: 7px; height: 7px; border-radius: 50%; background: var(--navy-900); animation: leaderOn var(--loop) linear infinite; animation-delay: var(--d); }
-@keyframes leaderOn { 0% { background: var(--accent-500); } 12%, 84% { background: var(--accent-700); } 93%, 100% { background: var(--navy-900); } }
-.sld-note .h3 { font-size: clamp(1.3rem, 2.3vw, 1.6rem); }
-.sld-note p { color: var(--ink-700); font-size: 1.02rem; margin-block-start: 0.35rem; max-width: 22rem; }
-
-/* The sign beside a note: a line drawing built up in layers above a small plate, so it has real
-   depth; on hover it lifts and turns toward the visitor. */
-.sign { flex: none; width: 4.75rem; height: 4.75rem; margin-block-start: -0.35rem; margin-inline-start: -0.4rem; perspective: 700px; }
-.chip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(44deg) rotateZ(-30deg); transition: transform 0.8s var(--ease-brand); }
-.chip-shadow { position: absolute; inset: 4%; border-radius: 16px; background: rgba(14, 31, 56, 0.35); filter: blur(7px); transform: translateZ(-12px) translate(6%, 8%); }
-.chip-base { position: absolute; inset: 4%; border-radius: 16px; background: linear-gradient(135deg, var(--navy-700), var(--navy-950)); border: 1px solid var(--navy-700); }
-.chip svg { position: absolute; inset: 14%; width: 72%; height: 72%; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.8; stroke: color-mix(in srgb, var(--accent-700) calc(100% - var(--z) * 16%), var(--accent-500)); transform: translateZ(calc(var(--z) * 2.2px + 4px)); }
-.chip svg[data-top] { stroke: var(--accent-400); }
-.chip svg path { stroke-dasharray: 1; animation: signDraw var(--loop) linear infinite; animation-delay: var(--d); }
-@keyframes signDraw { 0% { stroke-dashoffset: 1; } 16%, 100% { stroke-dashoffset: 0; } }
-@media (hover: hover) { .sld-note:hover .chip { transform: rotateX(22deg) rotateZ(-12deg) translateZ(10px); } }
-
-/* Wide screens: the wire runs across the sheet, and the notes sit above and below it in turn */
+.why-track { --dot: 1.1rem; --beat: 0.6s; position: relative; }
+.why-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; position: relative; }
+.why-step { position: relative; padding-inline-start: 2.75rem; }
+.why-line { position: absolute; inset-inline-start: calc(var(--dot) / 2 - 1px); top: calc(0.4rem + var(--dot) / 2); bottom: 4rem; width: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.why-line span { position: absolute; inset: 0; background: var(--accent-500); transform-origin: 50% 0; }
+.why-dot { position: absolute; z-index: 1; inset-inline-start: 0; top: 0.4rem; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-500) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--accent-400) 70%, transparent); }
+.why-step .h3 { margin-block-end: 0.4rem; }
+.why-step p { margin: 0; color: var(--ink-700); max-width: 22rem; }
 @media (min-width: 62rem) {
-  .sld { --part: 6rem; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto var(--part) auto; column-gap: 2rem; row-gap: 0; padding-block: 0; padding-inline: 4.5rem; }
-  .sld-item:nth-of-type(n) > * { grid-row: auto; }
-  .sld-item:nth-of-type(1) > * { grid-column: 1; }
-  .sld-item:nth-of-type(2) > * { grid-column: 2; }
-  .sld-item:nth-of-type(3) > * { grid-column: 3; }
-  .sld-item:nth-of-type(4) > * { grid-column: 4; }
-  .sld-item > .sld-part { grid-row: 2; justify-self: center; }
-  .sld-item:nth-of-type(odd) > .sld-note { grid-row: 1; align-self: end; padding-block: 0 3.25rem; }
-  .sld-item:nth-of-type(even) > .sld-note { grid-row: 3; align-self: start; padding-block: 3.75rem 0; }
-  .sld-wire { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; align-self: center; width: auto; height: 2px; margin-block: 0; margin-inline: -4.5rem; }
-  .sld-wire::before { inset: -1px 0; background: repeating-linear-gradient(to left, var(--accent-500) 0 10px, transparent 10px 30px); animation-name: flowAcross; }
-  .sld-pulse { inset-inline: auto; inset-block: -2px; top: auto; right: 0; width: 8rem; height: auto; background: linear-gradient(to left, transparent, var(--accent-500)); animation-name: sldAcross; }
-  .sld-end { left: auto; top: 50%; translate: 0 -50%; }
-  .sld-end--sun { right: 0.5rem; top: 50%; }
-  .sld-end--grid { left: 0.5rem; bottom: auto; }
-  /* A note may be wider than its column: its neighbours sit on the other side of the wire. */
-  .sld-note { flex-direction: row; gap: 1rem; justify-content: center; width: 164%; margin-inline: -32%; padding-inline-start: 0; }
-  .sld-note p { max-width: 17rem; }
-  .sign { margin-inline-start: 0; }
-  .sld-note::before { top: auto; inset-inline-start: calc(50% - 0.75px); width: 1.5px; height: 2.5rem; }
-  .sld-note::after { top: auto; inset-inline-start: calc(50% - 3.5px); }
-  .sld-item:nth-of-type(odd) > .sld-note::before { bottom: 0.5rem; }
-  .sld-item:nth-of-type(odd) > .sld-note::after { bottom: 2.9rem; }
-  .sld-item:nth-of-type(even) > .sld-note::before { top: 0.9rem; }
-  .sld-item:nth-of-type(even) > .sld-note::after { top: 3.2rem; }
+  .why-section .section-head { margin-inline: auto; text-align: center; }
+  .why-section .heading-accent::after { inset-inline-start: 50%; transform: translateX(50%); }
+  .why-steps { grid-template-columns: repeat(4, 1fr); gap: clamp(1.5rem, 3vw, 2.75rem); }
+  .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.75rem); text-align: center; }
+  .why-step p { margin-inline: auto; }
+  .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
+  .why-line { inset-inline: 0; top: calc(var(--dot) / 2 - 1px); bottom: auto; width: auto; height: 2px; }
+  /* the line fills from right to left */
+  .why-line span { transform-origin: 100% 50%; }
 }
-@keyframes flowAcross { to { background-position: -30px 0; } }
-@keyframes sldAcross { 0% { right: 0; opacity: 0; } 3% { opacity: 1; } 80% { right: calc(100% - 8rem); opacity: 1; } 83%, 100% { right: calc(100% - 8rem); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .sld-pulse { display: none; }
-  .sld-wire::before, .sld-part svg, .sld-note::before, .sld-note::after, .chip svg path { animation: none; }
-  .chip svg path { stroke-dashoffset: 0; }
-}
+/* not reached yet: dot grey, number pale, text dimmed */
+:is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) .why-dot { background: var(--line); box-shadow: 0 0 0 6px transparent, 0 0 0 0 transparent; }
+:is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) :is(.h3, p) { opacity: 0.35; }
+.why-track[data-state="wait"] .why-line span { transform: scaleX(0); }
+/* wide screens: fill in four beats, each step lit as the fill reaches the middle of its column */
+.why-track[data-state="go"] .why-line span { transition: transform calc(var(--beat) * 4) linear; }
+.why-track[data-state="go"] :is(.why-dot, .h3, p) { transition: background 0.4s, box-shadow 0.7s var(--ease-brand), color 0.5s, opacity 0.6s; transition-delay: calc((var(--i) + 0.5) * var(--beat)); }
+/* phones: the fill follows the scroll; a step lights (and dims back) as the reading line passes it */
+.why-track[data-mode="scroll"] .why-line span { transform: scaleY(var(--p, 0)); }
+.why-track[data-mode="scroll"] :is(.why-dot, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
 
 /* ============================================================
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly
    and drifts behind the text on scroll; the title sits low, on a shade that deepens toward it.
    ============================================================ */
-.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: clamp(2.5rem, 5vw, 4.25rem); background: var(--navy-950); }
+.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: calc(var(--hero-fade) * 0.72 + clamp(0.75rem, 2vw, 1.5rem)); background: var(--navy-950); }
 .page-hero--photo > .container-x { width: 100%; }
 @media (max-width: 47.99rem) { .page-hero--photo { min-height: clamp(24rem, 60svh, 34rem); } }
 .page-hero-media { position: absolute; inset: 0; z-index: -1; will-change: translate; }
 .page-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
 @keyframes heroSettle { from { scale: 1.16; } }
-.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.95) 0%, rgba(14, 31, 56, 0.86) 30%, rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
+.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.35) 0%, rgba(14, 31, 56, 0.92) calc(var(--hero-fade) * 0.8), rgba(14, 31, 56, 0.8) calc(var(--hero-fade) * 0.8 + 14%), rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
 .page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
 .page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; text-shadow: 0 1px 14px rgba(8, 19, 38, 0.55); }
 .page-hero--photo .page-hero-meta { color: #d7e3f1; }
@@ -800,11 +834,8 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .page-enter { animation: pageEnter 0.55s var(--ease-brand); }
 @keyframes pageEnter { from { opacity: 0; transform: translateY(14px); } }
 
-/* A photo in a frame drifts a little slower than the page (Motion.tsx moves it) */
-.about-photo img { scale: 1.12; }
 
 .job-card { position: relative; overflow: hidden; transition: transform 0.5s var(--ease-brand), box-shadow 0.5s var(--ease-brand), border-color 0.5s; }
-.logos li { transition: transform 0.4s var(--ease-brand), box-shadow 0.4s var(--ease-brand), border-color 0.4s; }
 .ba { transition: box-shadow 0.5s var(--ease-brand), translate 0.5s var(--ease-brand); }
 .ba-line::after { transition: scale 0.35s var(--ease-brand); }
 .media-row > * { overflow: hidden; border-radius: var(--radius-card); }
@@ -814,8 +845,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 :is(.card, .feature, .job-card) { isolation: isolate; }
 @media (hover: hover) {
   .job-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); border-color: var(--steel-300); }
-  .logos li:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); border-color: var(--steel-300); }
-  .gallery-item .ba:hover, .ba-grid .ba:hover { box-shadow: var(--shadow-lift); translate: 0 -4px; }
+  .gallery-item .ba:hover { box-shadow: var(--shadow-lift); translate: 0 -4px; }
   .ba:hover .ba-line::after { scale: 1.12; }
   .media-row > *:hover img { transform: scale(1.05); }
   /* A soft light under the pointer */
@@ -829,9 +859,9 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
    photo ends at the bottom of row 3, the card starts at its top. The blocks keep their order in the
    document (title, form, contact links); only their place on screen changes. */
 .contact-stage { --overlap: clamp(7rem, 16vw, 12rem); position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, calc(var(--container) - 2 * var(--gutter))) minmax(var(--gutter), 1fr); grid-template-rows: auto auto var(--overlap) auto; padding-block-end: var(--section-y); }
-.contact-photo { grid-column: 1 / -1; grid-row: 1 / 4; position: relative; z-index: -1; overflow: hidden; background: var(--navy-950); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - clamp(2.5rem, 6vw, 5rem))); }
+.contact-photo { grid-column: 1 / -1; grid-row: 1 / 4; position: relative; z-index: -1; overflow: hidden; background: var(--navy-950); }
 .contact-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
-.contact-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(14, 31, 56, 0.9), rgba(14, 31, 56, 0.82) 55%, rgba(14, 31, 56, 0.9)); }
+.contact-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(14, 31, 56, 0.9), rgba(14, 31, 56, 0.82) 55%, rgba(14, 31, 56, 0.55)); }
 
 .contact-intro { grid-column: 2; grid-row: 1; text-align: center; padding-block-start: calc(var(--header-h) + clamp(2.5rem, 6vw, 4.5rem)); }
 .contact-intro .breadcrumbs ol { justify-content: center; }
@@ -866,9 +896,89 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .contact-card .lead-form label:not(.accept) { font-size: 0; gap: 0; }
 .contact-card .lead-form input:not([type="checkbox"]) { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem; }
 /* The phone field stays left-to-right so the number types in order, but sits on the right like the others. */
-.contact-card .lead-form input[type="tel"] { text-align: right; }
 .contact-card .lead-form button { width: 100%; }
 @media (min-width: 36rem) {
   .contact-card .lead-form { grid-template-columns: 1fr 1fr; }
   .contact-card .lead-form > :is(.accept, button, [role="status"]) { grid-column: 1 / -1; }
+}
+
+/* ============================================================
+   Automatic washing page (AutoWash.tsx): opening with the sprinkler at work, how it works beside a
+   drawn panel being washed at night, the kit as tiles, the system in the field, the benefits on a
+   dark band, then the form. The same parts stack in one column on phones.
+   ============================================================ */
+/* Opening: the photo is washed as the page opens. The dusty copy on top is cut away from the right
+   (from the top, on phones) behind a line of water; then a glint runs over the clean glass. The shade
+   is lighter than on other photo heroes so the change shows above, and deepens from the breadcrumb down. */
+.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.35) 0%, rgba(14, 31, 56, 0.92) calc(var(--hero-fade) * 0.8), rgba(14, 31, 56, 0.78) calc(var(--hero-fade) * 0.8 + 12%), rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
+.wash-wipe { --wipe: 2.8s; --wipe-delay: 0.7s; --wipe-ease: cubic-bezier(0.45, 0, 0.2, 1); overflow: hidden; }
+.wash-wipe-dust { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); animation: wipeAcross var(--wipe) var(--wipe-ease) var(--wipe-delay) both; }
+.wash-wipe > img { filter: contrast(1.12) saturate(1.3); }
+.wash-wipe-dust img { filter: sepia(0.9) saturate(0.75) brightness(1.2) contrast(0.6) blur(0.6px); }
+/* the dust itself: a warm haze and fine specks over the copy */
+.wash-wipe-dust::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(120, 92, 56, 0.45) 0 1.2px, transparent 2px) 0 0 / 9px 9px, radial-gradient(circle at 70% 60%, rgba(245, 228, 196, 0.55) 0 1.2px, transparent 2px) 0 0 / 13px 13px, linear-gradient(rgba(222, 198, 156, 0.5), rgba(196, 166, 120, 0.42)); }
+.wash-wipe-line { position: absolute; top: 0; bottom: 0; right: 100%; width: clamp(5rem, 9vw, 9rem); translate: 50% 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 18% 55% at 50% 50%, rgba(255, 255, 255, 0.95), rgba(190, 228, 255, 0.55) 40%, transparent 70%), linear-gradient(90deg, transparent, rgba(159, 211, 255, 0.35) 45%, rgba(255, 255, 255, 0.85) 50%, rgba(159, 211, 255, 0.35) 55%, transparent); filter: blur(1px); animation: wipeLine var(--wipe) var(--wipe-ease) var(--wipe-delay) both; }
+/* after the wash, a glint crosses the clean glass once */
+.wash-wipe::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 130% 0; animation: wipeGlint 1.6s ease-in-out calc(var(--wipe-delay) + var(--wipe) - 0.2s) both; }
+@keyframes wipeAcross { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
+@keyframes wipeLine { 0% { right: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { right: 100%; opacity: 0; } }
+@keyframes wipeGlint { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@media (max-width: 47.99rem) {
+  .wash-wipe-dust { clip-path: inset(100% 0 0 0); animation-name: wipeDown; }
+  .wash-wipe-line { top: 0; bottom: auto; right: 0; left: 0; width: auto; height: clamp(4rem, 14vw, 6rem); translate: 0 -50%; background: radial-gradient(ellipse 55% 18% at 50% 50%, rgba(255, 255, 255, 0.95), rgba(190, 228, 255, 0.55) 40%, transparent 70%), linear-gradient(180deg, transparent, rgba(159, 211, 255, 0.35) 45%, rgba(255, 255, 255, 0.85) 50%, rgba(159, 211, 255, 0.35) 55%, transparent); animation-name: wipeLineDown; }
+}
+@keyframes wipeDown { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+@keyframes wipeLineDown { 0% { top: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* How it works: one centred statement, its opening sentence large */
+.wash-how-text { margin: 0 auto; max-width: 52rem; text-align: center; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.8; color: var(--ink-700); }
+.wash-how-text strong { display: block; margin-block-end: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.3; color: var(--navy-900); text-wrap: balance; }
+/* the old page broke these lines by hand for its own column width; every break sits beside a space */
+.wash-how-text br { display: none; }
+
+/* The kit */
+.wash-kit-title { margin: 0; text-align: center; }
+.wash-kit-title strong { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.6vw, 2.5rem); color: var(--navy-900); }
+.wash-kit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); }
+@media (min-width: 48rem) { .wash-kit { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 62rem) { .wash-kit { grid-template-columns: repeat(7, 1fr); } }
+.wash-kit li { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 1.5rem 0.75rem; text-align: center; background: #fff; border-radius: 20px; font-weight: 700; color: var(--navy-900); line-height: 1.35; transition: transform 0.4s var(--ease-brand), box-shadow 0.4s var(--ease-brand); }
+.wash-kit li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 48rem) { .wash-kit li:last-child:nth-child(odd) { grid-column: auto; } }
+.wash-kit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: color-mix(in srgb, var(--accent-500) 14%, #fff); fill: none; stroke: var(--accent-700); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .wash-kit li:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); } }
+
+/* The system in the field: the tagline as a heading, then the five photos, one large */
+.wash-tagline { margin: 0 auto; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.2; color: var(--navy-900); text-wrap: balance; }
+.wash-tagline strong { color: var(--accent-700); }
+.wash-tagline span { display: block; margin-block-start: 0.5rem; font-size: 0.55em; font-weight: 700; color: var(--ink-700); }
+/* Four photos side by side, every other one set lower, so the row steps like a wave */
+.wash-field { --step: clamp(1.5rem, 4vw, 3.5rem); display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); padding-block-end: var(--step); }
+@media (min-width: 62rem) { .wash-field { grid-template-columns: repeat(4, 1fr); } }
+.wash-field figure { margin: 0; aspect-ratio: 3 / 4; border-radius: clamp(16px, 1.8vw, 24px); overflow: hidden; background: var(--navy-950); box-shadow: var(--shadow-card); }
+.wash-field figure:nth-child(even) { translate: 0 var(--step); }
+.wash-field img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
+@media (hover: hover) { .wash-field figure:hover img { scale: 1.05; } }
+
+/* The benefits on a dark band */
+.wash-benefit-grid { display: grid; gap: clamp(0.9rem, 1.8vw, 1.5rem); grid-template-columns: 1fr; }
+@media (min-width: 48rem) { .wash-benefit-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 62rem) { .wash-benefit-grid { grid-template-columns: repeat(3, 1fr); } }
+.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(169, 192, 216, 0.22); transition: background 0.4s, border-color 0.4s, transform 0.4s var(--ease-brand); }
+@media (hover: hover) { .wash-benefit:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--accent-400); transform: translateY(-4px); } }
+.wash-benefit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: var(--navy-950); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wash-benefit .h3 { margin-block: 1.1rem 0.5rem; }
+.wash-benefit p { margin: 0; color: #c9d7e8; }
+.wash-benefit strong { color: #fff; }
+.wash-benefit a { color: #fff; font-weight: 700; text-decoration-color: var(--accent-500); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* The form, as on the contact page; here the band sits mid-page, so it needs no room for the header */
+.wash-contact .contact-intro { padding-block-start: clamp(3.5rem, 8vw, 6rem); }
+.wash-contact-title { margin: 0 auto; max-width: 40rem; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.15; color: #fff; text-wrap: balance; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
+.wash-contact-sub { margin: 0; color: #d7e3f1; font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
+/* The browser's own arrow sits against the rounded edge; a drawn chevron keeps the same inset as the text. */
+.contact-card .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wash-wipe-dust, .wash-wipe-line, .wash-wipe::after { display: none; }
 }

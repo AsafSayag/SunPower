@@ -2,11 +2,13 @@ import Link from "next/link";
 import CoverageMap from "@/components/CoverageMap";
 import LeadForm from "@/components/LeadForm";
 import Picture from "@/components/Picture";
+import AboutStory from "@/components/home/AboutStory";
 import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
+import LogoCarousel from "@/components/home/LogoCarousel";
 import SafetyFilm from "@/components/home/SafetyFilm";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
-import WhySchematic from "@/components/home/WhySchematic";
+import WhySteps from "@/components/home/WhySteps";
 import type { FormField } from "@/lib/forms";
 import { footerGroups, headerContact, home as data, type Img } from "@/lib/site";
 
@@ -21,7 +23,6 @@ export default function Home({ fields }: { fields: FormField[] }) {
   const home = data!;
   const wa = headerContact.find((l) => l.href.includes("wa.me"));
   const contactLinks = footerGroups[0]?.links.filter((l) => /^(tel:|mailto:)/.test(l.href)) ?? [];
-  const aboutPhoto = home.gallery[2].after as Img;
 
   return (
     <main id="main">
@@ -33,7 +34,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
             <p className="hero-tagline reveal-immediate">{home.tagline}</p>
             <div className="hero-cta reveal-immediate">
               <a href="#contact" className="btn btn--primary">
-                לשיחת ייעוץ ללא תשלום
+                צור קשר
               </a>
               {wa && (
                 <a href={wa.href} className="btn" target="_blank" rel="noopener noreferrer">
@@ -48,23 +49,8 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section">
-        <div className="container-x about-grid">
-          <div className="about-text reveal">
-            <div className="section-head">
-              <h2 className="h2 heading-accent">{home.about.title}</h2>
-            </div>
-            {home.about.paragraphs.map((p, i) => (
-              <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-            ))}
-            <Link href={home.about.cta.href} className="link-arrow">
-              {home.about.cta.text}
-            </Link>
-          </div>
-          <div className="about-photo reveal">
-            <Picture image={aboutPhoto} sizes="(max-width: 62rem) 100vw, 45vw" />
-          </div>
-        </div>
+      <section className="section surface-alt">
+        <AboutStory title={home.about.title} paragraphs={home.about.paragraphs} cta={home.about.cta} />
       </section>
 
       <section className="safety-film" aria-labelledby="safety-title">
@@ -89,18 +75,11 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <WhySchematic title={home.why.title} items={home.why.items} />
+      <WhySteps title={home.why.title} items={home.why.items} />
 
-      <section className="section ba-section">
-        <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="איך נראית עבודה יסודית" />
+      <section className="section ba-section surface-alt">
+        <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="שטיפת מאגר ענות" />
         <div className="container-x">
-          <div className="ba-grid">
-            {home.gallery.slice(1).map((pair, i) => (
-              <div key={i} className="reveal">
-                <BeforeAfter before={pair.before as Img} after={pair.after as Img} />
-              </div>
-            ))}
-          </div>
           <p className="section-foot">
             <Link href={home.why.cta.href} className="btn">
               {home.why.cta.text}
@@ -109,18 +88,12 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section surface-ice">
+      <section className="section">
         <div className="container-x">
           <div className="section-head section-head--center reveal">
             <h2 className="h2 heading-accent heading-accent--center">{home.clients.title}</h2>
           </div>
-          <ul className="logos reveal">
-            {home.clients.logos.map((l) => (
-              <li key={l.src}>
-                <Picture image={l as Img} sizes="160px" />
-              </li>
-            ))}
-          </ul>
+          <LogoCarousel logos={home.clients.logos as Img[]} label={home.clients.title} />
           <div className="quotes">
             {home.clients.testimonials.map((t) => (
               <figure key={t.name} className="card quote reveal">
@@ -138,13 +111,19 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section surface-navy">
+      <section className="section">
         <div className="container-x">
-          <CoverageMap />
+          <CoverageMap
+            regionList={false}
+            photos={[
+              { name: "crew-washing", alt: "שני אנשי צוות סאן פאוור שוטפים פאנלים סולאריים על גג, צילום אווירי" },
+              { name: "crew-rooftop", alt: "צוות סאן פאוור על גג תעשייתי מכוסה פאנלים סולאריים" },
+            ]}
+          />
         </div>
       </section>
 
-      <section className="section" id="contact">
+      <section className="section surface-alt" id="contact">
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
             <h2 className="h2 heading-accent">{home.contact.title}</h2>

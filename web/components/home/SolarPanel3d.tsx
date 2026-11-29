@@ -38,8 +38,9 @@ function Figures({ sides, hidden }: { sides: Stat[]; hidden?: boolean }) {
 /* The company's figures on a solar panel that floats and turns in the home hero. It never stops:
    it turns slowly while a face looks at the visitor, long enough to read the figure, and swings
    quickly through the edge. The panel has two glass faces; each shows one figure, and takes the
-   next one while it is turned away, so the four figures follow one another. It leans toward the
-   mouse and can be dragged or turned with the arrow keys.
+   next one while it is turned away, so the four figures follow one another. It keeps turning under
+   the mouse; a mouse moving near it tilts it evenly toward the pointer, on top of the turn. It can
+   also be dragged or turned with the arrow keys.
    This component draws a simple CSS panel, which is also where the figures live as ordinary text;
    once the page is up it is redrawn in WebGL (solarPanelGl.ts). */
 export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
@@ -113,25 +114,37 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       e.preventDefault();
       settle(s.angle + (e.key === "ArrowLeft" ? -180 : 180));
     };
-    const hold = () => (s.held = true);
+    // Only keyboard focus pauses the turn; a click or drag with the mouse leaves it turning.
+    const hold = () => (s.held = el.matches(":focus-visible"));
     const release = () => (s.held = false);
-    // The panel leans a little toward the mouse, wherever it is on the screen.
+    /* Near the panel, the mouse tilts it toward the pointer: in proportion to how far the pointer is
+       from the panel's centre, the same in every direction. The pull is full within about the panel's
+       own size and fades out smoothly over the next panel-length, so far away it rests. */
     const look = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const r = el.getBoundingClientRect();
-      s.px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
-      s.py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
+      const reach = Math.max(r.width, r.height) * 0.75;
+      const dx = (e.clientX - (r.left + r.width / 2)) / reach;
+      const dy = (e.clientY - (r.top + r.height / 2)) / reach;
+      const far = Math.max(0, Math.min(1, Math.hypot(dx, dy) - 1));
+      const pull = 1 - far * far * (3 - 2 * far);
+      s.px = Math.max(-1, Math.min(1, dx)) * pull;
+      s.py = Math.max(-1, Math.min(1, dy)) * pull;
+    };
+    const away = (e: PointerEvent) => {
+      if (!e.relatedTarget) s.px = s.py = 0; // the mouse left the window
     };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("keydown", key);
-    el.addEventListener("pointerenter", hold);
-    el.addEventListener("pointerleave", release);
     el.addEventListener("focus", hold);
     el.addEventListener("blur", release);
-    if (!still) window.addEventListener("pointermove", look, { passive: true });
+    if (!still) {
+      window.addEventListener("pointermove", look, { passive: true });
+      document.addEventListener("pointerout", away);
+    }
 
     let gl: PanelGl | null = null;
     let frame = 0;
@@ -144,7 +157,7 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       s.last = now;
       if (!visible || document.hidden) return;
       if (!s.drag) {
-        // Under the mouse the turn eases to a halt, and eases back in when the mouse leaves.
+        // While the panel has keyboard focus the turn eases to a halt, and eases back in after.
         s.rate += ((s.held ? 0 : 1) - s.rate) * Math.min(1, dt * 2.5);
         s.phase += (Math.PI / SIDE) * s.rate * dt;
         s.target = course(s.phase);
@@ -154,8 +167,9 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       const drag = s.drag ? 18 : 9.4;
       s.vel += ((s.target - s.angle) * pull - s.vel * drag) * dt;
       s.angle += s.vel * dt;
-      s.sx += (s.px - s.sx) * Math.min(1, dt * 3);
-      s.sy += (s.py - s.sy) * Math.min(1, dt * 3);
+      // The tilt follows the mouse through the same soft easing in both directions
+      s.sx += (s.px - s.sx) * Math.min(1, dt * 4);
+      s.sy += (s.py - s.sy) * Math.min(1, dt * 4);
       const spin = Math.max(-300, Math.min(300, s.vel));
       // Low on the screen the panel lifts its face a little toward the reader (it matters most on a
       // phone, where it scrolls up from the bottom edge).
@@ -163,8 +177,8 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       const low = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / window.innerHeight - 0.5) * 2));
       s.lean += (Math.max(0, low) * 5 - s.lean) * Math.min(1, dt * 4);
       // It floats: slow sways on every axis at unrelated rhythms, and it banks into the turn.
-      const yaw = s.angle + Math.sin(now / 3700) * 2.2 + s.sx * 8;
-      const pitch = TILT + s.lean + Math.sin(now / 3100) * 2 + Math.cos(now / 4700) * 1.1 - Math.abs(spin) * 0.018 - s.sy * 6;
+      const yaw = s.angle + Math.sin(now / 3700) * 2.2 + s.sx * 16;
+      const pitch = TILT + s.lean + Math.sin(now / 3100) * 2 + Math.cos(now / 4700) * 1.1 - Math.abs(spin) * 0.018 - s.sy * 12;
       const roll = Math.sin(now / 3900) * 1.6 + spin * 0.016;
       assign(yaw);
       if (gl) gl.render(yaw, pitch, roll, now, s.front, s.back);
@@ -205,13 +219,12 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       el.classList.remove("is-gl");
       io?.disconnect();
       window.removeEventListener("pointermove", look);
+      document.removeEventListener("pointerout", away);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       el.removeEventListener("keydown", key);
-      el.removeEventListener("pointerenter", hold);
-      el.removeEventListener("pointerleave", release);
       el.removeEventListener("focus", hold);
       el.removeEventListener("blur", release);
     };
