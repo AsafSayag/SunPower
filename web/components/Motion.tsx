@@ -28,7 +28,6 @@ const AUTO = [
   ".glossary > div",
   ".qa",
   ".term-chips",
-  ".logos li",
   ".coverage > *",
   ".footer-grid > *",
 ].join(",");

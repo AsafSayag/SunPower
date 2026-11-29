@@ -5,6 +5,7 @@ import Picture from "@/components/Picture";
 import AboutStory from "@/components/home/AboutStory";
 import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
+import LogoCarousel from "@/components/home/LogoCarousel";
 import SafetyFilm from "@/components/home/SafetyFilm";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
 import WhySteps from "@/components/home/WhySteps";
@@ -77,7 +78,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
       <WhySteps title={home.why.title} items={home.why.items} />
 
       <section className="section ba-section surface-alt">
-        <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="איך נראית עבודה יסודית" />
+        <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="שטיפת מאגר ענות" />
         <div className="container-x">
           <p className="section-foot">
             <Link href={home.why.cta.href} className="btn">
@@ -92,13 +93,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
           <div className="section-head section-head--center reveal">
             <h2 className="h2 heading-accent heading-accent--center">{home.clients.title}</h2>
           </div>
-          <ul className="logos reveal">
-            {home.clients.logos.map((l) => (
-              <li key={l.src}>
-                <Picture image={l as Img} sizes="160px" />
-              </li>
-            ))}
-          </ul>
+          <LogoCarousel logos={home.clients.logos as Img[]} label={home.clients.title} />
           <div className="quotes">
             {home.clients.testimonials.map((t) => (
               <figure key={t.name} className="card quote reveal">

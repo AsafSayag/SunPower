@@ -292,12 +292,20 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 }
 
 /* ---------- Clients ---------- */
-.logos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-block-end: clamp(2.5rem, 5vw, 4rem); }
-.logos li { background: #fff; border: 1px solid var(--line); border-radius: 14px; display: grid; place-items: center; padding: 0.75rem 1rem; aspect-ratio: 2 / 1; }
-.logos img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: grayscale(1); opacity: 0.8; transition: filter 0.4s, opacity 0.4s; }
-@media (hover: hover) { .logos li:hover img { filter: none; opacity: 1; } }
+/* Clients' logos (LogoCarousel): two rows of white cards drifting in opposite directions. Each row is
+   a horizontal scroller with its scrollbar hidden and its two ends fading out. */
+.logo-stack { display: grid; gap: 0.65rem; margin-block-end: clamp(2.5rem, 5vw, 4rem); }
+.logo-row { direction: ltr; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-inline: contain; padding-block: 0.2rem 1.4rem; margin-block-end: -1.2rem; cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.logo-row::-webkit-scrollbar { display: none; }
+.logo-row[data-dragging] { cursor: grabbing; }
+.logo-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--navy-900) 55%, transparent); outline-offset: 3px; }
+.logo-track, .logo-unit { display: flex; gap: 0.9rem; width: max-content; }
+.logo-unit { margin: 0; padding: 0; list-style: none; }
+.logo-card { flex: 0 0 auto; width: clamp(10.5rem, 14vw, 13rem); min-height: 6.9rem; padding: 0.9rem 0.85rem; display: grid; place-items: center; border-radius: 1.1rem; background: linear-gradient(155deg, #fff, rgba(255, 255, 255, 0.94)); border: 1px solid rgba(72, 70, 65, 0.11); box-shadow: inset 0 1px rgba(255, 255, 255, 0.9), 0 15px 34px -28px rgba(61, 58, 52, 0.34); }
+.logo-card img { display: block; width: 100%; height: auto; max-height: 5.25rem; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .quotes { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .logos { grid-template-columns: repeat(4, 1fr); } .quotes { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 48rem) { .quotes { grid-template-columns: repeat(2, 1fr); } }
 .quote { display: flex; flex-direction: column; gap: 1.25rem; margin: 0; }
 .quote blockquote { color: var(--ink-950); font-size: 1.05rem; flex: 1; }
 .quote figcaption { display: flex; align-items: center; gap: 0.85rem; border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
@@ -426,7 +434,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 
 /* ---------- Scroll reveal (Motion.tsx adds rv to blocks below the screen, rv-in as they arrive) ---------- */
 .rv { opacity: 0; transform: translateY(30px); }
-:is(.gallery-item, .media-row > *, .logos li).rv { transform: translateY(30px) scale(0.96); }
+:is(.gallery-item, .media-row > *).rv { transform: translateY(30px) scale(0.96); }
 .rv.rv-in { opacity: 1; transform: none; transition: opacity 0.8s var(--ease-brand), transform 0.9s var(--ease-brand); }
 
 /* ============================================================
@@ -772,7 +780,6 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 
 
 .job-card { position: relative; overflow: hidden; transition: transform 0.5s var(--ease-brand), box-shadow 0.5s var(--ease-brand), border-color 0.5s; }
-.logos li { transition: transform 0.4s var(--ease-brand), box-shadow 0.4s var(--ease-brand), border-color 0.4s; }
 .ba { transition: box-shadow 0.5s var(--ease-brand), translate 0.5s var(--ease-brand); }
 .ba-line::after { transition: scale 0.35s var(--ease-brand); }
 .media-row > * { overflow: hidden; border-radius: var(--radius-card); }
@@ -782,7 +789,6 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 :is(.card, .feature, .job-card) { isolation: isolate; }
 @media (hover: hover) {
   .job-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); border-color: var(--steel-300); }
-  .logos li:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); border-color: var(--steel-300); }
   .gallery-item .ba:hover { box-shadow: var(--shadow-lift); translate: 0 -4px; }
   .ba:hover .ba-line::after { scale: 1.12; }
   .media-row > *:hover img { transform: scale(1.05); }
