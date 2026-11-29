@@ -29,7 +29,6 @@ const AUTO = [
   ".qa",
   ".term-chips",
   ".logos li",
-  ".sld-sheet",
   ".coverage > *",
   ".footer-grid > *",
 ].join(",");

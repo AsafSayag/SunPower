@@ -7,7 +7,7 @@ import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
 import SafetyFilm from "@/components/home/SafetyFilm";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
-import WhySchematic from "@/components/home/WhySchematic";
+import WhySteps from "@/components/home/WhySteps";
 import type { FormField } from "@/lib/forms";
 import { footerGroups, headerContact, home as data, type Img } from "@/lib/site";
 
@@ -74,7 +74,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <WhySchematic title={home.why.title} items={home.why.items} />
+      <WhySteps title={home.why.title} items={home.why.items} />
 
       <section className="section ba-section surface-alt">
         <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="איך נראית עבודה יסודית" />
