@@ -150,7 +150,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section surface-alt" id="contact">
+      <section className="section surface-alt footer-overlap" id="contact">
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
             <h2 className="h2 heading-accent heading-accent--center">{home.contact.title}</h2>

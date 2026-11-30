@@ -284,7 +284,7 @@ export default function PageSections({ page }: { page: Page }) {
     // On the company page the form closes the page with the office phone and email under its
     // heading, for those who would rather call or write; its card runs down onto the footer.
     const about = page.slug === ABOUT;
-    sections.push({ className: about ? "about-contact" : undefined, node: (
+    sections.push({ className: about ? "about-contact footer-overlap" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
         {about ? (
           <div className="form-band-side">

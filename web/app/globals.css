@@ -907,17 +907,19 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 
 /* The company page's closing contact section: no box, on the page's own light background. The
    heading in two lines, the offer in the site's blue over the request in navy; under it the office
-   phone and email. The white form card runs down past the section onto the footer (--overlap),
-   so the page ends in the form and the footer opens under it; the footer's content moves down
-   by the same amount. The section sits above the footer (z-index) so the card is drawn over it. */
-.about-contact { --overlap: clamp(5rem, 12vw, 9rem); z-index: 2; padding-block-end: 0; }
+   phone and email. The white form card runs down onto the footer (.footer-overlap). */
 .about-contact .form-band { position: static; isolation: auto; overflow: visible; background: none; border-radius: 0; padding: 0; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .about-contact .form-band-side { padding-block-start: clamp(0.5rem, 3vw, 2.5rem); }
 .about-contact .form-band-side .prose h3 { color: var(--navy-900); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.18; margin: 0; text-wrap: balance; }
 .about-contact .form-band-side .prose h3::first-line { color: var(--accent-500); }
 .about-contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: 2.25rem 0; }
-.about-contact .form-card { position: relative; margin-block-end: calc(-1 * var(--overlap)); border-color: transparent; box-shadow: 0 30px 70px -30px rgba(14, 31, 56, 0.45), 0 12px 30px -12px rgba(14, 31, 56, 0.2); }
-body:has(.about-contact) .site-footer .footer-grid { padding-block-start: calc(var(--section-y) + clamp(5rem, 12vw, 9rem)); }
+/* The form card that runs down past its section onto the footer (the home page and the company
+   page, .footer-overlap): the section sits above the footer so the card is drawn over it, and the
+   footer's content moves down by the same amount so nothing hides under the card. */
+.footer-overlap { --overlap: clamp(5rem, 12vw, 9rem); z-index: 2; padding-block-end: 0; }
+/* (the selector outweighs the rule that clears the last element's bottom margin in a section) */
+:is(.section, .page-section).footer-overlap :is(.contact-grid, .form-band) > .form-card { position: relative; margin-block-end: calc(-1 * var(--overlap)); border-color: transparent; box-shadow: 0 30px 70px -30px rgba(14, 31, 56, 0.45), 0 12px 30px -12px rgba(14, 31, 56, 0.2); }
+body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(var(--section-y) + clamp(5rem, 12vw, 9rem)); }
 
 .form-jump { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 54; opacity: 0; visibility: hidden; transform: translateY(1rem); transition: opacity 0.35s, transform 0.35s var(--ease-brand), visibility 0.35s; }
 .form-jump[data-show="true"] { opacity: 1; visibility: visible; transform: none; }
