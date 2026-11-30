@@ -662,6 +662,15 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .feature-unit { direction: rtl; }
 .feature-unit .feature { flex: 0 0 auto; width: clamp(15.5rem, 24vw, 19rem); }
 .feature-unit img { pointer-events: none; -webkit-user-drag: none; }
+/* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
+   about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
+.card-carousel .feature-track, .card-carousel-unit { list-style: none; margin: 0; padding: 0; }
+.card-carousel-unit { display: flex; gap: 1.25rem; }
+.card-carousel .card { flex: 0 0 auto; width: clamp(16.5rem, calc((min(100vw, var(--container)) - 2 * var(--gutter) - 3 * 1.25rem) / 4), 22rem); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.card-carousel .card p { margin: 0; }
+.card-carousel h3 a { color: inherit; text-decoration: none; }
+.card-carousel h3 a::after { content: ""; position: absolute; inset: 0; }
+.card-carousel a { -webkit-user-drag: none; }
 /* Phones: compact cards, the icon beside the title instead of above it, so a long grid of
    services stays short to scroll through. */
 @media (max-width: 47.99rem) {
@@ -739,9 +748,8 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 @media (prefers-reduced-motion: reduce) { .qa-panel, .qa-panel > div { transition: none; } }
 .section-intro { color: var(--ink-700); max-width: 46rem; }
 /* The knowledge centre's front page (/knowledge/) is centred throughout: the hero, each heading,
-   the intro line, the list of questions and the chips of terms. The article cards keep four to a
-   row and the last, shorter row is centred under them; the text inside a card stays right-aligned
-   for reading. The articles, questions and glossary pages keep their own layout. */
+   the intro line, the list of questions and the chips of terms; the articles drift across the
+   grid's width (CardCarousel). The articles, questions and glossary pages keep their own layout. */
 .knowledge-hub .page-hero .container-x { text-align: center; }
 .knowledge-hub .page-hero .breadcrumbs ol { justify-content: center; }
 .knowledge-hub .page-hero .h1, .knowledge-hub .page-hero-lead { margin-inline: auto; }
@@ -749,9 +757,6 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .knowledge-hub .section-intro { margin-inline: auto; text-align: center; }
 .knowledge-hub .question-list { margin-inline: auto; }
 .knowledge-hub .term-chips { justify-content: center; max-width: 60rem; margin-inline: auto; }
-.knowledge-hub .card-list { display: flex; flex-wrap: wrap; justify-content: center; }
-.knowledge-hub .card-list > li { flex: 0 1 calc((100% - 3 * 1.25rem) / 4); min-width: 17rem; }
-@media (max-width: 40rem) { .knowledge-hub .card-list > li { flex-basis: 100%; min-width: 0; } }
 .term-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 1.5rem; }
 .term-chips a { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 1rem; text-decoration: none; background: #fff; color: var(--navy-900); font-weight: 600; transition: background 0.3s, border-color 0.3s; }
 .term-chips a:hover { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }

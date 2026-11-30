@@ -4,6 +4,7 @@ import PageHero from "@/components/PageHero";
 import QuestionAccordion from "@/components/QuestionAccordion";
 import RichText from "@/components/RichText";
 import Picture from "@/components/Picture";
+import CardCarousel from "@/components/CardCarousel";
 import CoverageMap from "@/components/CoverageMap";
 import JsonLd from "@/components/JsonLd";
 import { absolute, articlePath, breadcrumbLd, GLOSSARY, graph, KNOWLEDGE, ORG, QUESTIONS, termPath } from "@/lib/knowledge";
@@ -55,9 +56,9 @@ export default function KnowledgeHub() {
           <h2 id="hub-articles" className="h2 heading-accent heading-accent--center">
             מאמרים
           </h2>
-          <ul className="card-list card-list--media">
+          <CardCarousel label="מאמרים">
             {articles.map((a) => (
-              <li key={a.slug} className="card reveal">
+              <li key={a.slug} className="card">
                 <div className="card-media">
                   <Picture
                     image={{ src: a.image, alt: "", width: 1500, height: 1000, srcset: [640, 828, 1200].map((w) => `/_next/image/?url=${encodeURIComponent(a.image)}&w=${w}&q=75 ${w}w`).join(", ") }}
@@ -70,7 +71,7 @@ export default function KnowledgeHub() {
                 <p>{a.description}</p>
               </li>
             ))}
-          </ul>
+          </CardCarousel>
         </div>
       </section>
 
