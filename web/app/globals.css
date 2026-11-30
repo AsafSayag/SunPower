@@ -7,6 +7,11 @@
    ============================================================ */
 
 :root {
+  /* Google Sans for headings and body alike (loaded in layout.tsx as --font-sans) */
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  /* How large the letters draw for their size; set on body (see there) */
+  --type-adjust: ex-height 0.45;
   /* Brand navy, taken from the logo lettering */
   --navy-950: #0e1f38;
   --navy-900: #16294d;
@@ -61,6 +66,11 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-t
 * { min-width: 0; }
 body {
   font-family: var(--font-body), system-ui, "Segoe UI", Arial, sans-serif;
+  /* Google Sans draws its letters large for their size (its Hebrew about a fifth taller than most
+     Hebrew faces), so every size on the site read a step too big. This scales all text, headings
+     included, down by one even ratio (x-height 0.45 of the size, about 12% under the font's own),
+     leaving the sizes and spacing in this file as they are. */
+  font-size-adjust: var(--type-adjust);
   font-size: 1.125rem;
   line-height: 1.7;
   color: var(--ink-950);
@@ -78,6 +88,8 @@ body {
 .skip-link:focus { top: 1rem; }
 
 /* ---------- Type scale ---------- */
+/* Paragraphs never end on a single word alone on its line */
+p, li { text-wrap: pretty; }
 .h1, .h2, .h3 { font-family: var(--font-display), system-ui, sans-serif; color: var(--navy-900); text-wrap: balance; }
 .h1 { font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-size: clamp(2.25rem, 5.2vw, 3.75rem); }
 .h2 { font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; font-size: clamp(1.75rem, 3.6vw, 2.5rem); }
@@ -900,8 +912,9 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .contact-card .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
 .contact-card .lead-form { gap: 0.9rem; }
 /* Each field shows its placeholder only; the label text stays for screen readers. */
-.contact-card .lead-form label:not(.accept) { font-size: 0; gap: 0; }
-.contact-card .lead-form input:not([type="checkbox"]) { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem; }
+/* (font-size-adjust is off on the label itself: with it on, Chrome still draws text sized 0.) */
+.contact-card .lead-form label:not(.accept) { font-size: 0; font-size-adjust: none; gap: 0; }
+.contact-card .lead-form input:not([type="checkbox"]) { font-size: 1rem; font-size-adjust: var(--type-adjust); border-radius: 999px; padding-inline: 1.15rem; }
 /* The phone field stays left-to-right so the number types in order, but sits on the right like the others. */
 .contact-card .lead-form button { width: 100%; }
 @media (min-width: 36rem) {

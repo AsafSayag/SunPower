@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { INDEXABLE } from "@/lib/indexing";
-import { Assistant, Heebo } from "next/font/google";
+import { Google_Sans } from "next/font/google";
 import AnalyticsEvents from "@/components/AnalyticsEvents";
 import CookieNotice from "@/components/CookieNotice";
 import HeaderState from "@/components/HeaderState";
@@ -12,8 +12,9 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const display = Heebo({ variable: "--font-display", subsets: ["hebrew", "latin"], weight: ["700", "800"], display: "swap" });
-const body = Assistant({ variable: "--font-body", subsets: ["hebrew", "latin"], weight: ["400", "600", "700"], display: "swap" });
+/* One family for the whole site: Google Sans as a variable font, so every weight it has (400 to 700)
+   comes from one file per script. Headings and body text both use it (globals.css). */
+const sans = Google_Sans({ variable: "--font-sans", subsets: ["hebrew", "latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he-IL" dir="rtl" className={`${display.variable} ${body.variable}`}>
+    <html lang="he-IL" dir="rtl" className={sans.variable}>
       <body>
         {/* The backdrop of every light section: a very pale sky with slow drifting light. */}
         <div className="page-aura" aria-hidden="true">
