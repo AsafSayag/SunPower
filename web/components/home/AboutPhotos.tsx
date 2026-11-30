@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 const PHOTOS = [
   { name: "team-arms", width: 1068, height: 708, alt: "אוריין ועיליי, מייסדי סאן פאוור, בחולצות לבנות וידיים שלובות", focus: "52% 50%" },
-  { name: "team-thumbs", width: 768, height: 1158, alt: "אוריין ועיליי, מייסדי סאן פאוור, מחייכים ומרימים אגודלים", focus: "50% 36%" },
+  { name: "team-thumbs", width: 1528, height: 1016, alt: "אוריין ועיליי, מייסדי סאן פאוור, מחייכים ומצביעים אל המצלמה", focus: "50% 50%" },
 ];
 
-/** The founders: the formal photo first, and once the whole frame is on screen and its middle rises
-    a little above the screen's lower third, it fades into the smiling one, early enough that one
+/** The founders: the formal photo first, and once the whole frame is on screen (its middle at about
+    two thirds of the screen's height) it fades quickly into the smiling one, early enough that one
     scroll through the section shows both; back again when scrolling up. The switch happens at a
     point, not along the scroll, so each photo stays whole on screen for a while however fast the
     visitor scrolls. The gap between the two points keeps it from flickering at the line. */
@@ -24,7 +24,7 @@ export default function AboutPhotos() {
       frame = 0;
       const r = el.getBoundingClientRect();
       const middle = (r.top + r.height / 2) / window.innerHeight;
-      setSecond((was) => (was ? middle < 0.78 : middle < 0.62));
+      setSecond((was) => (was ? middle < 0.84 : middle < 0.68));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
     onScroll();

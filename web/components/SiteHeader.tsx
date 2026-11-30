@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Picture from "@/components/Picture";
-import { headerContact, logo, nav } from "@/lib/site";
+import { logo, nav } from "@/lib/site";
 
+/* The logo on the right, the menu in the middle of the header, and the contact button on the left. */
 export default function SiteHeader() {
-  const phone = headerContact.find((l) => l.href.startsWith("tel:"));
   const contact = nav.find((n) => n.text === "צרו קשר");
   const items = nav.filter((n) => n !== contact);
 
@@ -44,11 +44,6 @@ export default function SiteHeader() {
           </ul>
         </nav>
         <div className="header-actions">
-          {phone && (
-            <a href={phone.href} className="header-phone ltr" aria-label={`טלפון ${phone.text}`}>
-              {phone.text}
-            </a>
-          )}
           {contact && (
             <Link href={contact.href} className="btn btn--primary">
               {contact.text}
