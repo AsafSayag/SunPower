@@ -38,10 +38,11 @@
   --gutter: clamp(1.25rem, 4vw, 3rem);
   /* The one vertical rhythm of the site: the space at the top and bottom of every band. */
   --section-y: clamp(2.25rem, 4.5vw, 3.75rem);
-  /* How deep each hero melts into the page below it */
-  --hero-fade: clamp(4.5rem, 9vw, 8rem);
-  /* How deep the dark bands mid-page fade in at the top and out at the bottom */
-  --band-fade: clamp(3rem, 6vw, 5.5rem);
+  /* How deep each hero melts into the page below it: a thin, soft edge, not a band */
+  --hero-fade: clamp(2.5rem, 4vw, 3.75rem);
+  /* The dark bands mid-page and the footer fade in and out with the same thin edge as the heroes,
+     so every change of colour on the site reads the same */
+  --band-fade: var(--hero-fade);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -201,7 +202,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 .hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
-.hero-film-hint { position: absolute; inset-block-end: calc(var(--hero-fade) * 0.78); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hero-film-hint { position: absolute; inset-block-end: calc(var(--hero-fade) + 0.75rem); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
@@ -813,13 +814,13 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly
    and drifts behind the text on scroll; the title sits low, on a shade that deepens toward it.
    ============================================================ */
-.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: calc(var(--hero-fade) * 0.72 + clamp(0.75rem, 2vw, 1.5rem)); background: var(--navy-950); }
+.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: calc(var(--hero-fade) + clamp(1rem, 2.5vw, 2rem)); background: var(--navy-950); }
 .page-hero--photo > .container-x { width: 100%; }
 @media (max-width: 47.99rem) { .page-hero--photo { min-height: clamp(24rem, 60svh, 34rem); } }
 .page-hero-media { position: absolute; inset: 0; z-index: -1; will-change: translate; }
 .page-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
 @keyframes heroSettle { from { scale: 1.16; } }
-.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.35) 0%, rgba(14, 31, 56, 0.92) calc(var(--hero-fade) * 0.8), rgba(14, 31, 56, 0.8) calc(var(--hero-fade) * 0.8 + 14%), rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
+.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.2) 0%, rgba(14, 31, 56, 0.55) var(--hero-fade), rgba(14, 31, 56, 0.85) calc(var(--hero-fade) + 4rem), rgba(14, 31, 56, 0.8) calc(var(--hero-fade) + 14%), rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
 .page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
 .page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; text-shadow: 0 1px 14px rgba(8, 19, 38, 0.55); }
 .page-hero--photo .page-hero-meta { color: #d7e3f1; }
@@ -917,7 +918,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 /* Opening: the photo is washed as the page opens. The dusty copy on top is cut away from the right
    (from the top, on phones) behind a line of water; then a glint runs over the clean glass. The shade
    is lighter than on other photo heroes so the change shows above, and deepens from the breadcrumb down. */
-.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.35) 0%, rgba(14, 31, 56, 0.92) calc(var(--hero-fade) * 0.8), rgba(14, 31, 56, 0.78) calc(var(--hero-fade) * 0.8 + 12%), rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
+.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.2) 0%, rgba(14, 31, 56, 0.55) var(--hero-fade), rgba(14, 31, 56, 0.85) calc(var(--hero-fade) + 4rem), rgba(14, 31, 56, 0.78) calc(var(--hero-fade) + 12%), rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
 .wash-wipe { --wipe: 2.8s; --wipe-delay: 0.7s; --wipe-ease: cubic-bezier(0.45, 0, 0.2, 1); overflow: hidden; }
 .wash-wipe-dust { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); animation: wipeAcross var(--wipe) var(--wipe-ease) var(--wipe-delay) both; }
 .wash-wipe > img { filter: contrast(1.12) saturate(1.3); }
