@@ -109,8 +109,8 @@ export default function CoverageMap({ headingLevel = 2, photos, regionList = tru
             <stop offset="1" stopColor="#22385a" />
           </linearGradient>
           <radialGradient id="coverage-light" cx="0.35" cy="0.3" r="0.75">
-            <stop offset="0" stopColor="#9ad58f" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#9ad58f" stopOpacity="0" />
+            <stop offset="0" stopColor="#8fc1ef" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#8fc1ef" stopOpacity="0" />
           </radialGradient>
           <filter id="coverage-glow" x="-30%" y="-10%" width="160%" height="120%">
             <feGaussianBlur stdDeviation="5" />
