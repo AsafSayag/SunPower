@@ -122,10 +122,15 @@ p, li { text-wrap: pretty; }
 }
 .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.6s var(--ease-brand); }
 .btn--primary { background: var(--accent-500); border-color: var(--accent-700); color: var(--navy-950); box-shadow: 0 10px 26px -12px rgba(47, 122, 53, 0.7); }
+/* A strong second action beside the green one: solid navy, a size up, with an arrow that leads on. */
+.btn--dark { background: var(--navy-900); border-color: var(--navy-900); color: #fff; padding: 1.1rem 2.1rem; font-size: 1.1rem; box-shadow: 0 12px 28px -14px rgba(14, 31, 56, 0.7); }
+.btn--dark::before { content: "←"; order: 1; transition: translate 0.3s var(--ease-brand); }
 .btn:active { transform: scale(0.97); }
 @media (hover: hover) {
   .btn:hover { transform: translateY(-2px); border-color: var(--navy-700); }
   .btn--primary:hover { border-color: var(--accent-700); box-shadow: 0 16px 32px -12px rgba(47, 122, 53, 0.75); }
+  .btn--dark:hover { background: var(--navy-950); border-color: var(--navy-950); box-shadow: 0 18px 34px -14px rgba(14, 31, 56, 0.75); }
+  .btn--dark:hover::before { translate: -4px 0; }
   .btn:hover::after { transform: translateX(120%); }
 }
 .link-arrow { font-weight: 700; color: var(--navy-900); text-decoration: none; border-block-end: 2px solid var(--accent-500); padding-block-end: 0.15rem; transition: color 0.3s; }
@@ -233,16 +238,23 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .stats-wrap { margin-block-start: clamp(-4.5rem, -6vw, -3rem); position: relative; z-index: 2; }
 
 /* ---------- About ---------- */
-/* About: the text on the right and, beside it, the founders' photo (AboutStory.tsx). On phones the
-   photo sits below the text. */
-.about-grid { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); grid-template-columns: 1fr; }
-@media (min-width: 62rem) { .about-grid { grid-template-columns: 1fr 1.1fr; } }
+/* About: the heading, then the text on the right and beside it the founders' photo (AboutStory.tsx).
+   On wide screens the photo takes the height of the text, from its first line to the foot of the
+   button. On phones the photo sits below the text. */
+.about-grid { display: grid; grid-template-columns: 1fr; }
+.about-photo { margin-block-start: clamp(2.5rem, 5vw, 4.5rem); }
+@media (min-width: 62rem) {
+  .about-grid { grid-template-columns: 1.1fr 1fr; column-gap: clamp(2.5rem, 5vw, 4.5rem); }
+  .about-grid > .section-head { grid-column: 1; }
+  .about-text { grid-column: 1; grid-row: 2; }
+  .about-photo { grid-column: 2; grid-row: 2; margin-block-start: 0; align-self: stretch; aspect-ratio: auto; }
+}
 .about-text p { color: var(--ink-700); margin-block-end: 1rem; }
-.about-text p:first-of-type { color: var(--ink-950); font-size: 1.2rem; }
-.about-text a:not(.link-arrow) { color: var(--navy-900); font-weight: 700; text-decoration-color: var(--accent-500); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.about-text .btn { margin-block-start: 1rem; }
+.about-text a:not(.btn) { color: var(--navy-900); font-weight: 700; text-decoration-color: var(--accent-500); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 /* The founders' photo: one 5:4 frame holding both shots, the second laid over the first and faded
    in (AboutPhotos), so the visitor sees the change happen rather than a jump. */
-.about-photo { position: relative; align-self: center; aspect-ratio: 5 / 4; overflow: hidden; border-radius: clamp(16px, 1.8vw, 24px); background: var(--surface-alt); box-shadow: var(--shadow-card); }
+.about-photo { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: clamp(16px, 1.8vw, 24px); background: var(--surface-alt); box-shadow: var(--shadow-card); }
 .about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .about-photo picture:last-child img { opacity: 0; transition: opacity 0.9s cubic-bezier(0.45, 0, 0.55, 1); }
 .about-photo[data-second] picture:last-child img { opacity: 1; }
