@@ -123,28 +123,27 @@ body {
 
 /* ---------- Header ---------- */
 /* At the top of the page the header is part of the background. Once the visitor scrolls it
-   becomes a floating pill (data-scrolled, set by HeaderState). */
+   becomes a floating pill (data-scrolled, set by HeaderState). On the home page (the page with the
+   opening film) it is the white pill from the start. */
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; isolation: isolate; color: var(--navy-900); transition: color 0.32s ease; }
 .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 1px solid transparent; border-radius: 0; background: transparent; opacity: 0; transition: opacity 0.38s ease, inset 0.38s var(--ease-brand), border-radius 0.38s var(--ease-brand), background-color 0.38s ease, box-shadow 0.38s ease; }
-.site-header[data-scrolled="true"]::before, .site-header:has(.nav-toggle-input:checked)::before { inset: 8px clamp(12px, 2.5vw, 32px); border-radius: 999px; border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.94); box-shadow: 0 10px 30px -12px rgba(14, 31, 56, 0.3); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); opacity: 1; }
+.site-header:is([data-scrolled="true"], :root:has(.hero-film) *)::before, .site-header:has(.nav-toggle-input:checked)::before { inset: 8px clamp(12px, 2.5vw, 32px); border-radius: 999px; border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.94); box-shadow: 0 10px 30px -12px rgba(14, 31, 56, 0.3); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); opacity: 1; }
 .site-header:has(.nav-toggle-input:checked)::before { border-radius: 24px; background: #fff; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header[data-scrolled="true"]::before { background: #fff; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header:is([data-scrolled="true"], :root:has(.hero-film) *)::before { background: #fff; } }
 .header-row { transition: min-height 0.32s var(--ease-brand); }
 .header-logo img { transition: height 0.32s var(--ease-brand), filter 0.32s ease; }
-.site-header[data-scrolled="true"] .header-row { min-height: 4.75rem; }
-.site-header[data-scrolled="true"] .header-logo img { height: 2.2rem; }
-.site-header[data-scrolled="true"] .container-x, .site-header:has(.nav-toggle-input:checked) .container-x { padding-inline: calc(clamp(12px, 2.5vw, 32px) + 1.5rem); max-width: calc(var(--container) + 3rem); }
-/* Over the opening film and the dark inner-page hero the header reads in white. On the inner pages a
-   soft shade sits behind it; the home page has none, since over the film's bright sky any shade read
-   as a dark line under the header. */
+.site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .header-row { min-height: 4.75rem; }
+.site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .header-logo img { height: 2.65rem; }
+.site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .container-x, .site-header:has(.nav-toggle-input:checked) .container-x { padding-inline: calc(clamp(12px, 2.5vw, 32px) + 1.5rem); max-width: calc(var(--container) + 3rem); }
+/* Over the dark inner-page hero the header reads in white, with a soft shade behind it. */
 /* The shade reaches well below the header and fades out on an ease-in-out curve, so it shows no edge. */
 body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked))::before { opacity: 1; inset: 0 0 -5rem; border-color: transparent; background: linear-gradient(to bottom, rgba(14, 31, 56, 0.500) 0.0%, rgba(14, 31, 56, 0.491) 8.3%, rgba(14, 31, 56, 0.467) 16.7%, rgba(14, 31, 56, 0.427) 25.0%, rgba(14, 31, 56, 0.375) 33.3%, rgba(14, 31, 56, 0.315) 41.7%, rgba(14, 31, 56, 0.250) 50.0%, rgba(14, 31, 56, 0.185) 58.3%, rgba(14, 31, 56, 0.125) 66.7%, rgba(14, 31, 56, 0.073) 75.0%, rgba(14, 31, 56, 0.033) 83.3%, rgba(14, 31, 56, 0.009) 91.7%, rgba(14, 31, 56, 0.000) 100.0%); }
-body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) :is(.nav-link, .header-phone) { color: #fff; }
-body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .header-logo img { filter: brightness(0) invert(1); }
-body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
-body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span, body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::before, body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::after { background: #fff; }
+body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) :is(.nav-link, .header-phone) { color: #fff; }
+body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .header-logo img { filter: brightness(0) invert(1); }
+body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
+body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span, body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::before, body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::after { background: #fff; }
 .header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 4.75rem; }
-.header-logo img { width: auto; height: 2.75rem; display: block; }
+.header-logo img { width: auto; height: 3.3rem; display: block; }
 .main-nav { margin-inline-start: auto; }
 .main-nav > ul { display: flex; align-items: center; gap: 0.25rem; }
 .nav-link { position: relative; display: block; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 1rem; color: var(--navy-900); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit; }
@@ -173,7 +172,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
   .nav-toggle-input:focus-visible + .nav-toggle { outline: 2px solid var(--blue-500); outline-offset: 3px; }
   /* Padding instead of a centred minimum height: the logo and the button sit 1rem from the top
      whether the menu is closed (one line) or open (the row wraps onto more lines below them). */
-  .header-row, .site-header[data-scrolled="true"] .header-row { flex-wrap: wrap; gap: 0.75rem; min-height: 0; padding-block: 1rem; }
+  .header-row, .site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .header-row { flex-wrap: wrap; gap: 0.75rem; min-height: 0; padding-block: 1rem; }
   .main-nav, .header-actions { display: none; flex-basis: 100%; margin: 0; }
   .nav-toggle-input:checked ~ .main-nav, .nav-toggle-input:checked ~ .header-actions { display: block; }
   .main-nav > ul { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.5rem; }
@@ -663,7 +662,7 @@ body:has(:is(.hero-film, .page-hero, .contact-photo)) .site-header:not([data-scr
 /* The header floats over the page, so every page opening leaves room for it. */
 :root { --header-h: 4.75rem; }
 .page-hero { padding-block-start: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.5rem)); }
-@media (max-width: 62rem) { .site-header[data-scrolled="true"]::before { border-radius: 20px; } }
+@media (max-width: 62rem) { .site-header:is([data-scrolled="true"], :root:has(.hero-film) *):not(:has(.nav-toggle-input:checked))::before { border-radius: 20px; } }
 .page-hero .breadcrumbs ol, .page-hero .breadcrumbs a { color: var(--steel-300); }
 .page-hero .breadcrumbs [aria-current="page"] { color: #fff; }
 @media (max-width: 47.99rem) { .ba--feature { aspect-ratio: 1; } }
