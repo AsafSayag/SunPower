@@ -15,7 +15,7 @@ export default function AboutStory({ title, paragraphs, cta }: { title: string; 
         {paragraphs.map((p, i) => (
           <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
         ))}
-        <Link href={cta.href} className="btn btn--dark">
+        <Link href={cta.href} className="btn btn--primary btn--arrow">
           {cta.text}
         </Link>
       </div>

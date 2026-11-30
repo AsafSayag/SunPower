@@ -23,6 +23,11 @@ export default function Home({ fields }: { fields: FormField[] }) {
   const home = data!;
   const wa = headerContact.find((l) => l.href.includes("wa.me"));
   const contactLinks = footerGroups[0]?.links.filter((l) => /^(tel:|mailto:)/.test(l.href)) ?? [];
+  // "054-2399782 - עיליי" shows as the name above the number; the words stay the same.
+  const lines = contactLinks.map((l) => {
+    const [value, name] = l.text.split(" - ");
+    return { href: l.href, value, name: name ?? null };
+  });
 
   return (
     <main id="main">
@@ -127,16 +132,19 @@ export default function Home({ fields }: { fields: FormField[] }) {
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
             <h2 className="h2 heading-accent">{home.contact.title}</h2>
-            <ul>
-              {contactLinks.map((l) => (
+            <ul className="contact-lines">
+              {lines.map((l) => (
                 <li key={l.href}>
                   <a href={l.href}>
-                    <bdi>{l.text}</bdi>
+                    {l.name && <span className="contact-line-name">{l.name}</span>}
+                    <bdi className="contact-line-value" dir="ltr">
+                      {l.value}
+                    </bdi>
                   </a>
                 </li>
               ))}
             </ul>
-            <Link href={home.contact.calc.href} className="link-arrow">
+            <Link href={home.contact.calc.href} className="btn btn--arrow">
               {home.contact.calc.text}
             </Link>
           </div>

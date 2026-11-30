@@ -93,7 +93,7 @@ export default function LeadForm({ fields, page }: Props) {
           </label>
         );
       })}
-      <button type="submit" disabled={status === "sending"}>
+      <button type="submit" className="btn btn--primary" disabled={status === "sending"}>
         {status === "sending" ? "שולח..." : submitLabel}
       </button>
       <p role="status">{message}</p>

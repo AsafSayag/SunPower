@@ -36,11 +36,6 @@
   --accent-400: #8fc1ef;
   --accent-500: #4a8ad1;
   --accent-700: #1d5592;
-  /* The green of the logo leaf, kept for the one action the site asks for: getting in touch
-     (the contact buttons and the form's send button) */
-  --green-400: #9ad58f;
-  --green-500: #78c06c;
-  --green-700: #2f7a35;
   /* Warm light of the sun, used only as a glow on dark surfaces */
   --sun-400: #ffc46b;
 
@@ -121,22 +116,22 @@ p, li { text-wrap: pretty; }
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  border-radius: 999px; padding: 0.9rem 1.75rem; font-weight: 700; font-size: 1rem; line-height: 1;
+  border-radius: 999px; padding: 1rem 2rem; font-weight: 700; font-size: 1.05rem; line-height: 1;
   text-decoration: none; cursor: pointer; position: relative; overflow: hidden; isolation: isolate;
-  border: 1px solid rgba(14, 31, 56, 0.18); background: rgba(14, 31, 56, 0.04); color: var(--navy-900);
+  /* Two buttons across the site, the same size: the primary, solid navy (.btn--primary), and this
+     plain one, the secondary: a soft blue tint with a blue edge */
+  border: 1px solid color-mix(in srgb, var(--accent-500) 38%, transparent); background: color-mix(in srgb, var(--accent-500) 11%, #fff); color: var(--navy-900);
   transition: transform 0.35s var(--ease-brand), box-shadow 0.35s var(--ease-brand), background 0.35s, border-color 0.35s;
 }
 .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.6s var(--ease-brand); }
-.btn--primary { background: var(--green-500); border-color: var(--green-700); color: var(--navy-950); box-shadow: 0 10px 26px -12px rgba(47, 122, 53, 0.7); }
-/* A strong second action beside the green one: solid navy, a size up, with an arrow that leads on. */
-.btn--dark { background: var(--navy-900); border-color: var(--navy-900); color: #fff; padding: 1.1rem 2.1rem; font-size: 1.1rem; box-shadow: 0 12px 28px -14px rgba(14, 31, 56, 0.7); }
-.btn--dark::before { content: "←"; order: 1; transition: translate 0.3s var(--ease-brand); }
+.btn--primary { background: var(--navy-900); border-color: var(--navy-900); color: #fff; box-shadow: 0 12px 28px -14px rgba(14, 31, 56, 0.7); }
+/* An arrow after the label for buttons that lead on to another page; it steps forward on hover */
+.btn--arrow::before { content: "←"; order: 1; transition: translate 0.3s var(--ease-brand); }
 .btn:active { transform: scale(0.97); }
 @media (hover: hover) {
-  .btn:hover { transform: translateY(-2px); border-color: var(--navy-700); }
-  .btn--primary:hover { border-color: var(--green-700); box-shadow: 0 16px 32px -12px rgba(47, 122, 53, 0.75); }
-  .btn--dark:hover { background: var(--navy-950); border-color: var(--navy-950); box-shadow: 0 18px 34px -14px rgba(14, 31, 56, 0.75); }
-  .btn--dark:hover::before { translate: -4px 0; }
+  .btn:hover { transform: translateY(-2px); border-color: var(--accent-500); }
+  .btn--primary:hover { background: var(--navy-950); border-color: var(--navy-950); box-shadow: 0 18px 34px -14px rgba(14, 31, 56, 0.75); }
+  .btn--arrow:hover::before { translate: -4px 0; }
   .btn:hover::after { transform: translateX(120%); }
 }
 .link-arrow { font-weight: 700; color: var(--navy-900); text-decoration: none; border-block-end: 2px solid var(--accent-500); padding-block-end: 0.15rem; transition: color 0.3s; }
@@ -162,6 +157,8 @@ p, li { text-wrap: pretty; }
 /* The shade reaches well below the header and fades out on an ease-in-out curve, so it shows no edge. */
 body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked))::before { opacity: 1; inset: 0 0 -5rem; border-color: transparent; background: linear-gradient(to bottom, rgba(14, 31, 56, 0.500) 0.0%, rgba(14, 31, 56, 0.491) 8.3%, rgba(14, 31, 56, 0.467) 16.7%, rgba(14, 31, 56, 0.427) 25.0%, rgba(14, 31, 56, 0.375) 33.3%, rgba(14, 31, 56, 0.315) 41.7%, rgba(14, 31, 56, 0.250) 50.0%, rgba(14, 31, 56, 0.185) 58.3%, rgba(14, 31, 56, 0.125) 66.7%, rgba(14, 31, 56, 0.073) 75.0%, rgba(14, 31, 56, 0.033) 83.3%, rgba(14, 31, 56, 0.009) 91.7%, rgba(14, 31, 56, 0.000) 100.0%); }
 body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-link { color: #fff; }
+/* the navy primary button turns white over the dark hero, as it does inside the hero */
+body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .btn--primary { background: #fff; border-color: #fff; color: var(--navy-950); }
 body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .header-logo img { filter: brightness(0) invert(1); }
 body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
 body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span, body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::before, body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::after { background: #fff; }
@@ -460,10 +457,18 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 
 /* ---------- Contact ---------- */
 .contact-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: start; grid-template-columns: 1fr; }
-@media (min-width: 56rem) { .contact-grid { grid-template-columns: 1fr 1fr; } }
-.contact-side ul { display: grid; gap: 0.75rem; margin-block: 1.5rem; }
-.contact-side li a { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--navy-900); font-weight: 700; text-decoration: none; }
-.contact-side li a::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--accent-500); flex: none; }
+@media (min-width: 56rem) { .contact-grid { grid-template-columns: 1fr 1fr; } .contact-side { align-self: center; } }
+/* Beside the form: each way to reach us is a round blue icon (the same as on the contact page)
+   and the detail beside it, the name small above the number; no card around them. */
+.contact-lines { display: grid; gap: 1.1rem; margin-block: 0.75rem 2rem; }
+.contact-lines a { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 0.9rem; align-items: center; color: var(--navy-900); text-decoration: none; }
+.contact-lines a::before { content: ""; grid-row: 1 / 3; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--accent-500) var(--icon) no-repeat center / 1.3rem; transition: transform 0.35s var(--ease-brand), background-color 0.3s; }
+.contact-lines a[href^="tel:"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.7 2 2 0 0 1 3.1 1.5h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L7 9.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.1z'/%3E%3C/svg%3E"); }
+.contact-lines a[href^="mailto:"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E"); }
+.contact-line-name { grid-column: 2; font-size: 0.9rem; color: var(--ink-700); line-height: 1.3; }
+.contact-line-value { grid-column: 2; grid-row: 1 / 3; justify-self: start; font-weight: 700; font-size: 1.12rem; line-height: 1.3; }
+.contact-line-name + .contact-line-value { grid-row: 2; }
+@media (hover: hover) { .contact-lines a:hover::before { transform: translateY(-2px); background-color: var(--accent-700); } }
 .form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow-card); }
 .lead-form { display: grid; gap: 0.9rem; }
 .lead-form label { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.98rem; color: var(--navy-900); }
@@ -478,8 +483,8 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .lead-form .accept { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; font-size: 0.95rem; color: var(--ink-700); }
 .lead-form .accept input { margin-block-start: 0.4rem; width: 1.1rem; height: 1.1rem; accent-color: var(--accent-700); }
 .lead-form .accept a { color: var(--navy-900); font-weight: 700; }
-.lead-form button { display: inline-flex; justify-content: center; border-radius: 999px; padding: 0.95rem 2rem; font-weight: 700; font-size: 1.05rem; background: var(--green-500); border: 1px solid var(--green-700); color: var(--navy-950); cursor: pointer; transition: transform 0.35s var(--ease-brand), box-shadow 0.35s; box-shadow: 0 10px 26px -12px rgba(47, 122, 53, 0.7); }
-@media (hover: hover) { .lead-form button:hover { transform: translateY(-2px); } }
+/* The send button is the primary button (LeadForm.tsx); in the form it spans the full width. */
+.lead-form .btn { width: 100%; }
 .lead-form button[disabled] { opacity: 0.6; }
 .lead-form .hp { position: absolute; inset-inline-start: -9999px; }
 .lead-form [role="status"] { font-weight: 700; color: var(--navy-900); min-height: 1.5rem; margin: 0; }
@@ -546,6 +551,9 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .page-hero .h1, .page-hero .h2 { color: #fff; }
 .page-hero p { color: #d7e3f1; }
 .page-hero .btn:not(.btn--primary) { color: #fff; border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); }
+/* On the dark hero a navy button would disappear: the primary turns white with navy text there. */
+.page-hero .btn--primary { background: #fff; border-color: #fff; color: var(--navy-950); box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5); }
+@media (hover: hover) { .page-hero .btn--primary:hover { background: var(--ice-100); border-color: var(--ice-100); } }
 .page-hero .h1 { max-width: 20ch; margin-block-start: 1.25rem; }
 .page-hero-lead { max-width: 46rem; margin-block-start: 1.25rem; font-size: clamp(1.1rem, 1.8vw, 1.3rem); color: #d7e3f1; }
 .page-hero-lead a { color: #fff; font-weight: 700; text-decoration-color: var(--accent-500); text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -746,9 +754,8 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .inner--service .prose > a:only-child { text-decoration: none; border: 1.5px solid var(--navy-900); border-radius: 999px; padding: 0.8rem 1.75rem; transition: background 0.35s, color 0.35s, transform 0.35s var(--ease-brand); }
 @media (hover: hover) { .inner--service .prose > a:only-child:hover { background: var(--navy-900); color: #fff; transform: translateY(-2px); } }
 
-.form-jump { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 54; display: inline-flex; align-items: center; min-height: 3.5rem; padding: 0 1.4rem; border-radius: 999px; background: var(--green-500); border: 1.5px solid var(--green-700); color: var(--navy-950); font-weight: 700; text-decoration: none; box-shadow: 0 14px 30px -12px rgba(14, 31, 56, 0.55); opacity: 0; visibility: hidden; transform: translateY(1rem); transition: opacity 0.35s, transform 0.35s var(--ease-brand), visibility 0.35s; }
+.form-jump { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 54; opacity: 0; visibility: hidden; transform: translateY(1rem); transition: opacity 0.35s, transform 0.35s var(--ease-brand), visibility 0.35s; }
 .form-jump[data-show="true"] { opacity: 1; visibility: visible; transform: none; }
-@media (max-width: 26rem) { .form-jump { min-height: 3.25rem; padding: 0 1.1rem; font-size: 1rem; } }
 /* On a phone the service hero stacks, so its lines and blocks get more air */
 @media (max-width: 61.99rem) {
   .page-hero--split .h1 { line-height: 1.22; margin-block-start: 1.75rem; }
@@ -943,7 +950,6 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .contact-card .lead-form label:not(.accept) { font-size: 0; font-size-adjust: none; gap: 0; }
 .contact-card .lead-form input:not([type="checkbox"]) { font-size: 1rem; font-size-adjust: var(--type-adjust); border-radius: 999px; padding-inline: 1.15rem; }
 /* The phone field stays left-to-right so the number types in order, but sits on the right like the others. */
-.contact-card .lead-form button { width: 100%; }
 @media (min-width: 36rem) {
   .contact-card .lead-form { grid-template-columns: 1fr 1fr; }
   .contact-card .lead-form > :is(.accept, button, [role="status"]) { grid-column: 1 / -1; }
