@@ -208,7 +208,15 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
             <h2 className="h2 heading-accent heading-accent--center">{heading}</h2>
           </div>
           <div ref={box} className="ba ba--feature ba--scrub" data-done={t >= 1 || undefined}>
-            <svg className="ba-scrub" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={after.alt || before.alt}>
+            {/* The two pictures as plain images too, so search engines see them on the page (the old
+                site had them as <img>). They sit under the drawing, at the same addresses as its
+                <image>s, so each file loads once; "before" on top, as the scrub starts from it.
+                They carry the alt text, and the drawing is hidden from screen readers. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={after.src} alt={after.alt} width={W} height={H} decoding="async" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={before.src} alt={before.alt} width={W} height={H} decoding="async" />
+            <svg className="ba-scrub" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 {/* The clean path: a full stroke over a wider, fainter one, so its edges are soft. Plain
                     strokes only, no SVG filter: Safari on phones draws filters in software, far too
