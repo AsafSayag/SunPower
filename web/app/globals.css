@@ -176,7 +176,11 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .nav-link::after { content: ""; position: absolute; inset-inline: 0.75rem; inset-block-end: 0.2rem; height: 2px; background: var(--accent-500); transform: scaleX(0); transition: transform 0.3s var(--ease-brand); }
 .nav-link:hover::after, .nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after { transform: scaleX(1); }
 .has-sub { position: relative; }
-.has-sub > .nav-link::before { content: "▾"; font-size: 0.7em; margin-inline-end: 0.3rem; opacity: 0.6; }
+/* The usual thin chevron after the label, in the text's colour; it turns up while the submenu is open */
+.has-sub > .nav-link { display: inline-flex; align-items: center; gap: 0.45rem; }
+.has-sub > .nav-link::before { content: ""; order: 1; width: 0.42em; height: 0.42em; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-0.15em) rotate(45deg); opacity: 0.75; transition: transform 0.3s var(--ease-brand); }
+.has-sub:is(:hover, :focus-within) > .nav-link::before { transform: translateY(0.12em) rotate(-135deg); }
+@media (min-width: 62.01rem) { .has-sub[data-closed] > .nav-link::before { transform: translateY(-0.15em) rotate(45deg); } }
 .sub-nav { position: absolute; inset-inline-start: 0; top: 100%; min-width: 15rem; padding: 0.5rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s var(--ease-brand), visibility 0.25s; }
 .has-sub:hover .sub-nav, .has-sub:focus-within .sub-nav { opacity: 1; visibility: visible; transform: none; }
 /* Set by HeaderState after a pick in the menu; cleared once the pointer leaves the item. */
