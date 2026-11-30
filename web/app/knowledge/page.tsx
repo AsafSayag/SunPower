@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { articles, questions, terms } from "@/content/knowledge";
 import PageHero from "@/components/PageHero";
+import QuestionAccordion from "@/components/QuestionAccordion";
+import RichText from "@/components/RichText";
 import Picture from "@/components/Picture";
 import CoverageMap from "@/components/CoverageMap";
 import JsonLd from "@/components/JsonLd";
@@ -35,7 +37,7 @@ export default function KnowledgeHub() {
   );
 
   return (
-    <main id="main" className="inner knowledge">
+    <main id="main" className="inner knowledge knowledge-hub">
       <JsonLd data={ld} />
       <PageHero
         trail={[{ name: "מרכז הידע" }]}
@@ -50,7 +52,7 @@ export default function KnowledgeHub() {
 
       <section className="page-section" aria-labelledby="hub-articles">
         <div className="container-x">
-          <h2 id="hub-articles" className="h2 heading-accent">
+          <h2 id="hub-articles" className="h2 heading-accent heading-accent--center">
             מאמרים
           </h2>
           <ul className="card-list card-list--media">
@@ -74,16 +76,20 @@ export default function KnowledgeHub() {
 
       <section className="page-section" aria-labelledby="hub-questions">
         <div className="container-x">
-        <h2 id="hub-questions" className="h2 heading-accent">
+        <h2 id="hub-questions" className="h2 heading-accent heading-accent--center">
           שאלות ותשובות
         </h2>
-        <ul className="question-list">
-          {questions.map((q) => (
-            <li key={q.id}>
-              <Link href={`${QUESTIONS}#${q.id}`}>{q.question}</Link>
-            </li>
-          ))}
-        </ul>
+        <QuestionAccordion
+          items={questions.map((q) => ({
+            id: q.id,
+            question: q.question,
+            answer: q.answer.map((p, i) => (
+              <p key={i}>
+                <RichText text={p} />
+              </p>
+            )),
+          }))}
+        />
         <p className="section-foot">
           <Link href={QUESTIONS} className="link-arrow">
             לכל השאלות והתשובות
@@ -94,7 +100,7 @@ export default function KnowledgeHub() {
 
       <section className="page-section" aria-labelledby="hub-glossary">
         <div className="container-x">
-        <h2 id="hub-glossary" className="h2 heading-accent">
+        <h2 id="hub-glossary" className="h2 heading-accent heading-accent--center">
           מילון מונחים
         </h2>
         <p className="section-intro">הסברים קצרים למונחים המקצועיים שחוזרים בכל שיחה על מערכות סולאריות.</p>

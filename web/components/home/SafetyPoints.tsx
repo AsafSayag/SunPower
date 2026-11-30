@@ -43,7 +43,7 @@ export default function SafetyPoints({ points }: { points: SafetyPoint[] }) {
                   <path d={p.icon} />
                 </svg>
                 <span>{p.label}</span>
-                <span className="safety-point-chevron" aria-hidden="true" />
+                <span className="acc-chevron" aria-hidden="true" />
               </button>
             </h3>
             <div id={panel} className="safety-point-panel" inert={!isOpen}>

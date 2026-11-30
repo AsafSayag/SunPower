@@ -302,9 +302,10 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .safety-point-head button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 0.9rem; padding-block: 0.55rem; padding-inline: 0.55rem 1.5rem; cursor: pointer; border-radius: inherit; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 1.12rem; color: #fff; }
 .safety-point-head button:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; border-radius: 1.95rem; }
 .safety-points svg { width: 2.75rem; height: 2.75rem; flex: none; padding: 0.6rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: var(--navy-950); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* The usual thin chevron at the far end: down when closed, up when open */
-.safety-point-chevron { margin-inline-start: auto; width: 0.5rem; height: 0.5rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; translate: 0 -0.15rem; opacity: 0.8; transition: rotate 0.35s var(--ease-brand), translate 0.35s var(--ease-brand); }
-li[data-open] .safety-point-chevron { rotate: -135deg; translate: 0 0.15rem; }
+/* The usual thin chevron at the far end of an accordion row: down when closed, up when open.
+   Shared by the home safety items and the knowledge centre questions (QuestionAccordion.tsx). */
+.acc-chevron { flex: none; margin-inline-start: auto; width: 0.5rem; height: 0.5rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; translate: 0 -0.15rem; opacity: 0.8; transition: rotate 0.35s var(--ease-brand), translate 0.35s var(--ease-brand); }
+li[data-open] .acc-chevron { rotate: -135deg; translate: 0 0.15rem; }
 .safety-point-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease-brand); }
 li[data-open] .safety-point-panel { grid-template-rows: 1fr; }
 .safety-point-panel > div { overflow: hidden; padding-inline: 4.2rem 1.5rem; opacity: 0; transition: opacity 0.3s; }
@@ -312,7 +313,7 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .safety-point-panel p { margin: 0; color: #d5e2f1; font-family: inherit; font-size: 1rem; font-weight: 400; line-height: 1.6; }
 .safety-point-panel p + p { margin-block-start: 0.4rem; }
 .safety-point-panel p:last-child { padding-block-end: 1.1rem; }
-@media (prefers-reduced-motion: reduce) { .safety-point-panel, .safety-point-panel > div, .safety-point-chevron { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .safety-point-panel, .safety-point-panel > div, .acc-chevron { transition: none; } }
 /* On a phone the film sits above the text instead of behind it, so the team stays in view */
 @media (max-width: 47.99rem) {
   .safety-film { display: block; min-height: 0; padding-block: 62vw var(--section-y); }
@@ -718,11 +719,39 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .card-media { margin: -1.5rem -1.5rem 0.75rem; aspect-ratio: 16 / 9; overflow: hidden; position: relative; }
 .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s var(--ease-brand); }
 @media (hover: hover) { .card:hover .card-media img { transform: scale(1.05); } }
-.question-list { display: grid; gap: 0.75rem; margin-block-start: 1.75rem; max-width: 52rem; }
-.question-list a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: var(--navy-900); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-card); transition: border-color 0.3s, transform 0.3s var(--ease-brand); }
-.question-list a::after { content: "←"; color: var(--accent-700); }
-@media (hover: hover) { .question-list a:hover { border-color: var(--navy-700); transform: translateX(-4px); } }
+.question-list { display: grid; gap: 0.75rem; margin-block-start: 1.75rem; max-width: 52rem; list-style: none; padding: 0; }
+/* The questions on the knowledge centre page, as an accordion (QuestionAccordion.tsx): a press on a
+   question opens its answer under it and closes the one that was open. */
+.question-list > li { background: #fff; border: 1px solid var(--line); border-radius: 14px; transition: border-color 0.3s, box-shadow 0.3s; }
+.question-list > li[data-open] { border-color: var(--steel-300); box-shadow: var(--shadow-card); }
+.question-list h3 { margin: 0; }
+.question-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; color: var(--navy-900); font-weight: 700; font-size: 1.05rem; line-height: 1.4; text-align: start; border-radius: 14px; }
+.question-list button:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
+.question-list .acc-chevron { flex: none; color: var(--accent-700); }
+@media (hover: hover) { .question-list > li:not([data-open]):hover { border-color: var(--navy-700); } }
+.qa-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease-brand); }
+li[data-open] .qa-panel { grid-template-rows: 1fr; }
+.qa-panel > div { overflow: hidden; padding-inline: 1.25rem; opacity: 0; transition: opacity 0.3s; }
+li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
+.qa-panel p { margin: 0; color: var(--ink-700); line-height: 1.7; }
+.qa-panel p + p { margin-block-start: 0.6rem; }
+.qa-panel p:last-child { padding-block-end: 1.15rem; }
+@media (prefers-reduced-motion: reduce) { .qa-panel, .qa-panel > div { transition: none; } }
 .section-intro { color: var(--ink-700); max-width: 46rem; }
+/* The knowledge centre's front page (/knowledge/) is centred throughout: the hero, each heading,
+   the intro line, the list of questions and the chips of terms. The article cards keep four to a
+   row and the last, shorter row is centred under them; the text inside a card stays right-aligned
+   for reading. The articles, questions and glossary pages keep their own layout. */
+.knowledge-hub .page-hero .container-x { text-align: center; }
+.knowledge-hub .page-hero .breadcrumbs ol { justify-content: center; }
+.knowledge-hub .page-hero .h1, .knowledge-hub .page-hero-lead { margin-inline: auto; }
+.knowledge-hub .page-section > .container-x > .h2 { display: table; margin-inline: auto; text-align: center; }
+.knowledge-hub .section-intro { margin-inline: auto; text-align: center; }
+.knowledge-hub .question-list { margin-inline: auto; }
+.knowledge-hub .term-chips { justify-content: center; max-width: 60rem; margin-inline: auto; }
+.knowledge-hub .card-list { display: flex; flex-wrap: wrap; justify-content: center; }
+.knowledge-hub .card-list > li { flex: 0 1 calc((100% - 3 * 1.25rem) / 4); min-width: 17rem; }
+@media (max-width: 40rem) { .knowledge-hub .card-list > li { flex-basis: 100%; min-width: 0; } }
 .term-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 1.5rem; }
 .term-chips a { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 1rem; text-decoration: none; background: #fff; color: var(--navy-900); font-weight: 600; transition: background 0.3s, border-color 0.3s; }
 .term-chips a:hover { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
