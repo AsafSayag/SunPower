@@ -131,7 +131,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
       <section className="section surface-alt" id="contact">
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
-            <h2 className="h2 heading-accent">{home.contact.title}</h2>
+            <h2 className="h2 heading-accent heading-accent--center">{home.contact.title}</h2>
             <ul className="contact-lines">
               {lines.map((l) => (
                 <li key={l.href}>
