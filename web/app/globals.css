@@ -48,11 +48,6 @@
   --container: calc(1600px + 2 * var(--gutter));
   /* The one vertical rhythm of the site: the space at the top and bottom of every band. */
   --section-y: clamp(2.25rem, 4.5vw, 3.75rem);
-  /* How deep each hero melts into the page below it: a thin, soft edge, not a band */
-  --hero-fade: clamp(2.5rem, 4vw, 3.75rem);
-  /* The dark bands mid-page and the footer fade in and out with the same thin edge as the heroes,
-     so every change of colour on the site reads the same */
-  --band-fade: var(--hero-fade);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -108,7 +103,6 @@ p, li { text-wrap: pretty; }
 .section { padding-block: var(--section-y); position: relative; isolation: isolate; }
 .surface-alt { background: var(--surface-alt); }
 .surface-navy { background: var(--navy-900); color: #fff; }
-:is(.section, .page-section).surface-navy { padding-block: calc(var(--section-y) + var(--band-fade) * 0.8); }
 .surface-navy .h2, .surface-navy .h3 { color: #fff; }
 .section-head { max-width: 46rem; margin-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 .section-head--center { margin-inline: auto; text-align: center; }
@@ -216,20 +210,10 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 /* On phones the film is a 4:5 frame rather than the full tall screen, so it shows about 45% of the
    shot's width instead of a quarter, and plays the matching 864x1080 crop at its own size. */
 @media (max-width: 48rem) { .hero-film { height: auto; aspect-ratio: 4 / 5; max-height: 100svh; } }
-/* Every hero (the opening film, the inner-page heroes and the contact photo) melts into the page
-   backdrop at its foot instead of ending on a straight edge, so the page reads as one screen. The
-   fade follows an ease-in-out sine curve in 16 steps: it begins and ends almost flat, so neither
-   end of it can be seen. The dark bands further down the page fade in and out the same way. */
-.hero-film, .page-hero, .contact-photo { --hero-mask: linear-gradient(#000 0, #000 calc(100% - var(--hero-fade)), rgba(0, 0, 0, 0.990) calc(100% - var(--hero-fade) * 0.9375), rgba(0, 0, 0, 0.962) calc(100% - var(--hero-fade) * 0.875), rgba(0, 0, 0, 0.916) calc(100% - var(--hero-fade) * 0.8125), rgba(0, 0, 0, 0.854) calc(100% - var(--hero-fade) * 0.75), rgba(0, 0, 0, 0.778) calc(100% - var(--hero-fade) * 0.6875), rgba(0, 0, 0, 0.691) calc(100% - var(--hero-fade) * 0.625), rgba(0, 0, 0, 0.598) calc(100% - var(--hero-fade) * 0.5625), rgba(0, 0, 0, 0.500) calc(100% - var(--hero-fade) * 0.5), rgba(0, 0, 0, 0.402) calc(100% - var(--hero-fade) * 0.4375), rgba(0, 0, 0, 0.309) calc(100% - var(--hero-fade) * 0.375), rgba(0, 0, 0, 0.222) calc(100% - var(--hero-fade) * 0.3125), rgba(0, 0, 0, 0.146) calc(100% - var(--hero-fade) * 0.25), rgba(0, 0, 0, 0.084) calc(100% - var(--hero-fade) * 0.1875), rgba(0, 0, 0, 0.038) calc(100% - var(--hero-fade) * 0.125), rgba(0, 0, 0, 0.010) calc(100% - var(--hero-fade) * 0.0625), rgba(0, 0, 0, 0.000) 100%); -webkit-mask-image: var(--hero-mask); mask-image: var(--hero-mask); }
-/* The dark bands mid-page (the safety film, the navy bands) fade in from the page above and out into
-   the page below; their padding grows by the fade so no text sits in it. The footer rises out of the
-   page the same way at its top. */
-.safety-film, .surface-navy { --band-mask: linear-gradient(rgba(0, 0, 0, 0.000) 0, rgba(0, 0, 0, 0.010) calc(var(--band-fade) * 0.0625), rgba(0, 0, 0, 0.038) calc(var(--band-fade) * 0.125), rgba(0, 0, 0, 0.084) calc(var(--band-fade) * 0.1875), rgba(0, 0, 0, 0.146) calc(var(--band-fade) * 0.25), rgba(0, 0, 0, 0.222) calc(var(--band-fade) * 0.3125), rgba(0, 0, 0, 0.309) calc(var(--band-fade) * 0.375), rgba(0, 0, 0, 0.402) calc(var(--band-fade) * 0.4375), rgba(0, 0, 0, 0.500) calc(var(--band-fade) * 0.5), rgba(0, 0, 0, 0.598) calc(var(--band-fade) * 0.5625), rgba(0, 0, 0, 0.691) calc(var(--band-fade) * 0.625), rgba(0, 0, 0, 0.778) calc(var(--band-fade) * 0.6875), rgba(0, 0, 0, 0.854) calc(var(--band-fade) * 0.75), rgba(0, 0, 0, 0.916) calc(var(--band-fade) * 0.8125), rgba(0, 0, 0, 0.962) calc(var(--band-fade) * 0.875), rgba(0, 0, 0, 0.990) calc(var(--band-fade) * 0.9375), rgba(0, 0, 0, 1.000) calc(var(--band-fade) * 1.0), rgba(0, 0, 0, 1.000) calc(100% - var(--band-fade) * 1.0), rgba(0, 0, 0, 0.990) calc(100% - var(--band-fade) * 0.9375), rgba(0, 0, 0, 0.962) calc(100% - var(--band-fade) * 0.875), rgba(0, 0, 0, 0.916) calc(100% - var(--band-fade) * 0.8125), rgba(0, 0, 0, 0.854) calc(100% - var(--band-fade) * 0.75), rgba(0, 0, 0, 0.778) calc(100% - var(--band-fade) * 0.6875), rgba(0, 0, 0, 0.691) calc(100% - var(--band-fade) * 0.625), rgba(0, 0, 0, 0.598) calc(100% - var(--band-fade) * 0.5625), rgba(0, 0, 0, 0.500) calc(100% - var(--band-fade) * 0.5), rgba(0, 0, 0, 0.402) calc(100% - var(--band-fade) * 0.4375), rgba(0, 0, 0, 0.309) calc(100% - var(--band-fade) * 0.375), rgba(0, 0, 0, 0.222) calc(100% - var(--band-fade) * 0.3125), rgba(0, 0, 0, 0.146) calc(100% - var(--band-fade) * 0.25), rgba(0, 0, 0, 0.084) calc(100% - var(--band-fade) * 0.1875), rgba(0, 0, 0, 0.038) calc(100% - var(--band-fade) * 0.125), rgba(0, 0, 0, 0.010) calc(100% - var(--band-fade) * 0.0625), rgba(0, 0, 0, 0.000) 100%); -webkit-mask-image: var(--band-mask); mask-image: var(--band-mask); }
-.site-footer { --foot-mask: linear-gradient(rgba(0, 0, 0, 0.000) 0, rgba(0, 0, 0, 0.010) calc(var(--band-fade) * 0.0625), rgba(0, 0, 0, 0.038) calc(var(--band-fade) * 0.125), rgba(0, 0, 0, 0.084) calc(var(--band-fade) * 0.1875), rgba(0, 0, 0, 0.146) calc(var(--band-fade) * 0.25), rgba(0, 0, 0, 0.222) calc(var(--band-fade) * 0.3125), rgba(0, 0, 0, 0.309) calc(var(--band-fade) * 0.375), rgba(0, 0, 0, 0.402) calc(var(--band-fade) * 0.4375), rgba(0, 0, 0, 0.500) calc(var(--band-fade) * 0.5), rgba(0, 0, 0, 0.598) calc(var(--band-fade) * 0.5625), rgba(0, 0, 0, 0.691) calc(var(--band-fade) * 0.625), rgba(0, 0, 0, 0.778) calc(var(--band-fade) * 0.6875), rgba(0, 0, 0, 0.854) calc(var(--band-fade) * 0.75), rgba(0, 0, 0, 0.916) calc(var(--band-fade) * 0.8125), rgba(0, 0, 0, 0.962) calc(var(--band-fade) * 0.875), rgba(0, 0, 0, 0.990) calc(var(--band-fade) * 0.9375), rgba(0, 0, 0, 1.000) calc(var(--band-fade) * 1.0), #000 100%); -webkit-mask-image: var(--foot-mask); mask-image: var(--foot-mask); }
 .hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
-.hero-film-hint { position: absolute; inset-block-end: calc(var(--hero-fade) + 0.75rem); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hero-film-hint { position: absolute; inset-block-end: clamp(1.25rem, 3vw, 2rem); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
@@ -271,7 +255,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .about-photo[data-second] picture:last-child img { opacity: 1; }
 
 /* ---------- Safety: the team at work, filmed from the air (SafetyFilm) ---------- */
-.safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; min-height: clamp(34rem, 88svh, 46rem); display: flex; align-items: center; padding-block: calc(var(--section-y) + var(--band-fade)); }
+.safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; min-height: clamp(34rem, 88svh, 46rem); display: flex; align-items: center; padding-block: var(--section-y); }
 .safety-film > .container-x { width: 100%; }
 .safety-media { position: absolute; inset: 0; z-index: -1; overflow: clip; }
 .safety-media-inner { position: absolute; inset: -8% 0; will-change: translate; }
@@ -290,7 +274,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 @media (hover: hover) { .safety-points li:hover { background: rgba(255, 255, 255, 0.18); border-color: var(--accent-400); translate: -6px 0; } }
 /* On a phone the film sits above the text instead of behind it, so the team stays in view */
 @media (max-width: 47.99rem) {
-  .safety-film { display: block; min-height: 0; padding-block: 62vw calc(var(--section-y) + var(--band-fade)); }
+  .safety-film { display: block; min-height: 0; padding-block: 62vw var(--section-y); }
   .safety-media { inset: 0 0 auto 0; height: 84vw; }
   .safety-media img, .safety-media video { object-position: 42% 40%; }
   .safety-film::after { background: linear-gradient(to bottom, rgba(14, 31, 56, 0.3) 0, rgba(14, 31, 56, 0.05) 26vw, rgba(14, 31, 56, 0.75) 60vw, var(--navy-950) 82vw); }
@@ -528,7 +512,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
    the field of panels runs along the bottom, and the sun already stands on the horizon. */
 .site-footer { background: linear-gradient(190deg, var(--navy-900), var(--navy-950) 60%); color: #c9d7e8; position: relative; isolation: isolate; overflow: clip; --ground: clamp(5rem, 10vw, 8rem); --horizon: calc(100% - var(--ground)); padding-block-end: var(--ground); }
 .site-footer .hero-sun { animation: none; }
-.footer-grid { display: grid; gap: 2.5rem 2rem; grid-template-columns: 1fr; padding-block: calc(var(--section-y) + var(--band-fade) * 0.8) 2rem; }
+.footer-grid { display: grid; gap: 2.5rem 2rem; grid-template-columns: 1fr; padding-block: var(--section-y) 2rem; }
 @media (min-width: 48rem) { .footer-grid { grid-template-columns: 1.3fr repeat(3, 1fr); } }
 .footer-brand img { height: 3.75rem; width: auto; filter: brightness(0) invert(1); opacity: 0.95; }
 .footer-brand p { margin-block-start: 1rem; max-width: 20rem; font-size: 1rem; }
@@ -893,13 +877,13 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly
    and drifts behind the text on scroll; the title sits low, on a shade that deepens toward it.
    ============================================================ */
-.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: calc(var(--hero-fade) + clamp(1rem, 2.5vw, 2rem)); background: var(--navy-950); }
+.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: clamp(2rem, 4vw, 3.5rem); background: var(--navy-950); }
 .page-hero--photo > .container-x { width: 100%; }
 @media (max-width: 47.99rem) { .page-hero--photo { min-height: clamp(24rem, 60svh, 34rem); } }
 .page-hero-media { position: absolute; inset: 0; z-index: -1; will-change: translate; }
 .page-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
 @keyframes heroSettle { from { scale: 1.16; } }
-.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.2) 0%, rgba(14, 31, 56, 0.55) var(--hero-fade), rgba(14, 31, 56, 0.85) calc(var(--hero-fade) + 4rem), rgba(14, 31, 56, 0.8) calc(var(--hero-fade) + 14%), rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
+.page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.85) 0%, rgba(14, 31, 56, 0.8) 30%, rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
 .page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; }
 .page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; }
 .page-hero--photo .page-hero-meta { color: #d7e3f1; }
@@ -997,7 +981,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 /* Opening: the photo is washed as the page opens. The dusty copy on top is cut away from the right
    (from the top, on phones) behind a line of water; then a glint runs over the clean glass. The shade
    is lighter than on other photo heroes so the change shows above, and deepens from the breadcrumb down. */
-.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.2) 0%, rgba(14, 31, 56, 0.55) var(--hero-fade), rgba(14, 31, 56, 0.85) calc(var(--hero-fade) + 4rem), rgba(14, 31, 56, 0.78) calc(var(--hero-fade) + 12%), rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
+.wash-hero::after { background: linear-gradient(to top, rgba(14, 31, 56, 0.85) 0%, rgba(14, 31, 56, 0.78) 28%, rgba(14, 31, 56, 0.58) 62%, rgba(14, 31, 56, 0.16) 80%, rgba(14, 31, 56, 0.08) 88%, rgba(14, 31, 56, 0.5) 100%); }
 .wash-wipe { --wipe: 2.8s; --wipe-delay: 0.7s; --wipe-ease: cubic-bezier(0.45, 0, 0.2, 1); overflow: hidden; }
 .wash-wipe-dust { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); animation: wipeAcross var(--wipe) var(--wipe-ease) var(--wipe-delay) both; }
 .wash-wipe > img { filter: contrast(1.12) saturate(1.3); }
