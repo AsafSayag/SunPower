@@ -198,5 +198,25 @@
   "header_phone": {
     "_note": "The phone number in the site header (navbar) only. Requested 2026-11-29; other places keep 054-5622992.",
     "tel": "+972535554638"
+  },
+  "form_fixes": {
+    "_note": "Approved changes to form fields (applied by enhance.py). Key = page slug. Each entry: the labels of a run of fields, the fields that replace them, and why.",
+    "אודות-החברה-1": [
+      [
+        [
+          "שם פרטי",
+          "שם משפחה"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": false,
+            "placeholder": "שם מלא"
+          }
+        ],
+        "One full-name field instead of first and last name, as on the other forms; asked for by Ziv on 2026-11-30."
+      ]
+    ]
   }
 }

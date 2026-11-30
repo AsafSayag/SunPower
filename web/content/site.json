@@ -529,15 +529,9 @@
     [
      {
       "type": "text",
-      "label": "שם פרטי",
+      "label": "שם מלא",
       "required": false,
-      "placeholder": "שם פרטי"
-     },
-     {
-      "type": "text",
-      "label": "שם משפחה",
-      "required": false,
-      "placeholder": "שם משפחה"
+      "placeholder": "שם מלא"
      },
      {
       "type": "tel",
