@@ -299,6 +299,24 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .card p { color: var(--ink-700); font-size: 1.02rem; margin-block-start: 0.5rem; }
 .section-foot { margin-block-start: clamp(2rem, 4vw, 3rem); text-align: center; }
 
+/* ---------- Home: the company's figures (Home.tsx) ---------- */
+/* On the page itself, no card: four figures in a row (two by two on phones), held apart by thin
+   hairlines. The number leads in navy; its plus and unit are smaller, in the accent blue. */
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); row-gap: clamp(1.75rem, 4vw, 2.5rem); text-align: center; }
+@media (min-width: 48rem) { .stats { grid-template-columns: repeat(4, 1fr); } }
+.stats li { display: grid; gap: 0.5rem; align-content: start; padding-inline: clamp(0.75rem, 2vw, 1.5rem); }
+/* a shade darker than the usual hairline, so it still shows over the pale blue glow on the left of the page */
+.stats { --divider: color-mix(in srgb, var(--steel-300) 80%, var(--line)); }
+.stats li:nth-child(even) { border-inline-start: 1px solid var(--divider); }
+@media (min-width: 48rem) { .stats li:not(:first-child) { border-inline-start: 1px solid var(--divider); } }
+.stat-value { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(2.4rem, 4.6vw, 3.5rem); line-height: 1; color: var(--navy-900); direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.stat-mark { color: var(--accent-500); }
+.stat-value small { font-size: 0.36em; font-weight: 700; color: var(--accent-500); letter-spacing: 0.04em; margin-inline-start: 0.4em; }
+.stat-label { font-size: 1rem; line-height: 1.4; color: var(--ink-700); max-width: 14rem; margin-inline: auto; text-wrap: balance; }
+.stats li:nth-child(2).rv-in { transition-delay: 0.08s; }
+.stats li:nth-child(3).rv-in { transition-delay: 0.16s; }
+.stats li:nth-child(4).rv-in { transition-delay: 0.24s; }
+
 /* ---------- Before / after ---------- */
 .ba-section { padding-block-start: 0; }
 /* The pinned stage already leaves room under the picture, so the button below sits closer */
