@@ -15,7 +15,7 @@ import BeforeAfter from "@/components/home/BeforeAfter";
 import { articles } from "@/content/knowledge";
 import type { FormField } from "@/lib/forms";
 import { articlePath, KNOWLEDGE } from "@/lib/knowledge";
-import { home, type Img, type Page } from "@/lib/site";
+import { footerGroups, headerContact, home, type Img, type Page } from "@/lib/site";
 
 const MARKER = /(<div data-(?:calc|form|gallery)="[^"]*"><\/div>)/;
 const FORM = /<div data-form="(\d+)"><\/div>/;
@@ -94,6 +94,9 @@ const HERO: Record<string, HeroImage> = {
 // that follows its hero: that sentence finishes the introduction, and the figures then bear it out.
 const FIGURES = new Set(["אודות-החברה-1"]);
 const FORM_ID = "lead-form";
+// The office phone and the email, as beside the home page form.
+const office = headerContact.find((l) => l.href.startsWith("tel:"));
+const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
 const CONTACT = "צרו-קשר-1";
 // The automatic washing page has its own layout (AutoWash.tsx).
 const AUTO_WASH = "מערכת-שטיפה-אוטומטית";
@@ -278,9 +281,31 @@ export default function PageSections({ page }: { page: Page }) {
     const body = onlyHeading ? "" : intro ? before.slice(0, intro.index) : before;
     const side = onlyHeading ? before : intro ? intro[1] : "";
     if (body.trim()) add(`${i}-body`, body);
-    sections.push({ node: (
+    // On the company page the form closes the page with the office phone and email under its
+    // heading, for those who would rather call or write; its card runs down onto the footer.
+    const about = page.slug === ABOUT;
+    sections.push({ className: about ? "about-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
-        <div className="form-band-side prose" dangerouslySetInnerHTML={{ __html: side }} />
+        {about ? (
+          <div className="form-band-side">
+            <div className="prose" dangerouslySetInnerHTML={{ __html: side }} />
+            <ul className="contact-lines">
+              {[office, email].map((l) =>
+                l ? (
+                  <li key={l.href}>
+                    <a href={l.href}>
+                      <bdi className="contact-line-value" dir="ltr">
+                        {l.text}
+                      </bdi>
+                    </a>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          </div>
+        ) : (
+          <div className="form-band-side prose" dangerouslySetInnerHTML={{ __html: side }} />
+        )}
         <div className="form-card">
           <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
         </div>
