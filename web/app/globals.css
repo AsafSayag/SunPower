@@ -765,7 +765,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .split-side .calc-row input { accent-color: var(--accent-400); }
 .split-side .calc-row output { background: rgba(255, 255, 255, 0.06); border-color: rgba(169, 192, 216, 0.3); color: #fff; }
 .split-side .calc-scale { color: var(--steel-300); }
-.split-side .calc-result { color: var(--accent-400) !important; text-shadow: 0 0 22px rgba(143, 193, 239, 0.35); font-variant-numeric: tabular-nums; }
+.split-side .calc-result { color: var(--accent-400) !important; font-variant-numeric: tabular-nums; }
 .split-side .calc-note { border-color: rgba(169, 192, 216, 0.22); color: var(--steel-300); }
 
 .inner:not(.inner--plain) > .page-section.statement { background: var(--navy-900); }
@@ -895,8 +895,8 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .page-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
 @keyframes heroSettle { from { scale: 1.16; } }
 .page-hero--photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(14, 31, 56, 0.2) 0%, rgba(14, 31, 56, 0.55) var(--hero-fade), rgba(14, 31, 56, 0.85) calc(var(--hero-fade) + 4rem), rgba(14, 31, 56, 0.8) calc(var(--hero-fade) + 14%), rgba(14, 31, 56, 0.6) 60%, rgba(14, 31, 56, 0.36) 80%, rgba(14, 31, 56, 0.6) 100%), linear-gradient(to left, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.42) 45%, transparent 80%); }
-.page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
-.page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; text-shadow: 0 1px 14px rgba(8, 19, 38, 0.55); }
+.page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; }
+.page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; }
 .page-hero--photo .page-hero-meta { color: #d7e3f1; }
 /* The company's figures on a strip of glass */
 .page-hero-figures { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; max-width: 48rem; margin-block-start: 2rem; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); animation-delay: 0.24s; }
@@ -949,7 +949,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .contact-intro .breadcrumbs ol { justify-content: center; }
 .contact-intro .breadcrumbs ol, .contact-intro .breadcrumbs a { color: var(--steel-300); }
 .contact-intro .breadcrumbs [aria-current="page"] { color: #fff; }
-.contact-intro .h1 { color: #fff; font-size: clamp(2.75rem, 6.4vw, 4.75rem); line-height: 1.05; margin-block-start: 1rem; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
+.contact-intro .h1 { color: #fff; font-size: clamp(2.75rem, 6.4vw, 4.75rem); line-height: 1.05; margin-block-start: 1rem; }
 
 /* The ways to reach us, on the photo: a centred title and a row of links each with a round sign */
 .contact-talk { grid-column: 2; grid-row: 2; text-align: center; padding-block: clamp(1.5rem, 4vw, 2.25rem) clamp(2rem, 5vw, 3rem); }
@@ -1056,7 +1056,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 
 /* The form, as on the contact page; here the band sits mid-page, so it needs no room for the header */
 .wash-contact .contact-intro { padding-block-start: clamp(3.5rem, 8vw, 6rem); }
-.wash-contact-title { margin: 0 auto; max-width: 40rem; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.15; color: #fff; text-wrap: balance; text-shadow: 0 2px 30px rgba(8, 19, 38, 0.5); }
+.wash-contact-title { margin: 0 auto; max-width: 40rem; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.15; color: #fff; text-wrap: balance; }
 .wash-contact-sub { margin: 0; color: #d7e3f1; font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
 /* The browser's own arrow sits against the rounded edge; a drawn chevron keeps the same inset as the text. */
 .contact-card .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
