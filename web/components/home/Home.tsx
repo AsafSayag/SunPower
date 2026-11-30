@@ -23,12 +23,10 @@ const SAFETY_POINTS = [
 export default function Home({ fields }: { fields: FormField[] }) {
   const home = data!;
   const wa = headerContact.find((l) => l.href.includes("wa.me"));
-  const contactLinks = footerGroups[0]?.links.filter((l) => /^(tel:|mailto:)/.test(l.href)) ?? [];
-  // "054-2399782 - עיליי" shows as the name above the number; the words stay the same.
-  const lines = contactLinks.map((l) => {
-    const [value, name] = l.text.split(" - ");
-    return { href: l.href, value, name: name ?? null };
-  });
+  // Beside the form: the office phone (the site's main number, as in the header contacts) and the email.
+  const office = headerContact.find((l) => l.href.startsWith("tel:"));
+  const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
+  const lines = [office, email].filter((l) => l !== undefined).map((l) => ({ href: l.href, value: l.text, name: null as string | null }));
 
   return (
     <main id="main">
