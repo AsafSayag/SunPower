@@ -25,90 +25,51 @@ function Slider({ before, after }: { before: Img; after: Img }) {
   );
 }
 
-/* The scrub path, in the picture's own 1200 x 800 frame: rows from the top down, right to left and
-   back again with a round turn at each end, the way a panel brush is worked over a field.
-   Built from whole numbers so the server and the browser draw exactly the same thing. */
+/* The picture's own frame, and the brush that sweeps it from the top down.
+   The head is drawn in its own units, with its origin at the middle of the bristle tips, and scaled
+   so its bar is a little wider than the picture and one pass cleans all of it. HEAD_W sets its size:
+   a longer bar in its own units makes the bristles, bar and fitting smaller beside the picture. Built from whole numbers so the server and the browser draw the same. */
 const W = 1200;
 const H = 800;
-const ROWS = 3;
-const GAP = 266; // between rows; the scrub is wider than this, so the rows overlap with no gaps
-const TOP = (H - GAP * (ROWS - 1)) / 2;
-const LEFT = 90;
-const RIGHT = W - 90;
-const R = GAP / 2;
-const STRAIGHT = RIGHT - LEFT;
-const TURN = Math.PI * R;
-const LENGTH = ROWS * STRAIGHT + (ROWS - 1) * TURN;
-const PATH = Array.from({ length: ROWS }, (_, i) => {
-  const y = TOP + i * GAP;
-  const [from, to] = i % 2 ? [LEFT, RIGHT] : [RIGHT, LEFT];
-  const row = `${i === 0 ? `M${from} ${y}` : ""} L${to} ${y}`;
-  if (i === ROWS - 1) return row;
-  return `${row} A${R} ${R} 0 0 ${i % 2 ? 1 : 0} ${to} ${y + GAP}`;
-}).join(" ");
+const HEAD_W = 2000;
+const HALF = HEAD_W / 2; // the bar's half length; the bristles stop 20 short of its ends
+const SCALE = (W + 20) / HEAD_W;
+const BRISTLE = 130; // the bristles' length, in head units
+const SOFT = 24; // the soft edge of the clean part, in picture units
+const TRAVEL = H + BRISTLE * SCALE; // the tips go from the top edge until the bristles have left the bottom one
 
-/** Where the brush is after `t` (0-1) of the path. */
-function at(t: number) {
-  let d = Math.max(0, Math.min(1, t)) * LENGTH;
-  for (let i = 0; i < ROWS; i++) {
-    const y = TOP + i * GAP;
-    const rtl = i % 2 === 0;
-    if (d <= STRAIGHT || i === ROWS - 1) {
-      const s = Math.min(d, STRAIGHT);
-      return { x: rtl ? RIGHT - s : LEFT + s, y };
-    }
-    d -= STRAIGHT;
-    if (d <= TURN) {
-      const a = d / R; // round the end of the row, down to the next one
-      return { x: rtl ? LEFT - R * Math.sin(a) : RIGHT + R * Math.sin(a), y: y + R - R * Math.cos(a) };
-    }
-    d -= TURN;
-  }
-  return { x: LEFT, y: TOP + (ROWS - 1) * GAP };
-}
+/** A fixed pseudo-random number (0-999) for item `i`, so every visit draws the same brush. */
+const hash = (i: number, salt: number) => (Math.imul(i + salt, 2654435761) >>> 0) % 1000;
 
-/* Water drops left on the glass just behind the brush (in the head's own frame, behind is -x),
-   fixed so every visit draws the same. */
-const DROPS = Array.from({ length: 18 }, (_, i) => {
-  const h = (Math.imul(i + 7, 2654435761) >>> 0) % 1000;
-  return { x: -60 - (h % 150), y: -140 + ((h * 7) % 280), r: 3 + (h % 7) };
+/* The bristles' uneven tips, every 10 units along the bar. */
+const TIPS = (() => {
+  const pts: string[] = [];
+  const edge = HALF - 20;
+  for (let x = edge; x >= -edge; x -= 10) pts.push(`${x} ${(hash(x + 2000, 5) % 9) - 3}`);
+  return `M${-edge} ${-BRISTLE} L${edge} ${-BRISTLE} L${pts.join(" L")} Z`;
+})();
+/* Single strands, darker and lighter than the rest, scattered along the bristles. */
+const STRANDS = Array.from({ length: 90 }, (_, i) => {
+  const h = hash(i, 11);
+  return { x: -(HALF - 25) + ((h * 37) % (HEAD_W - 50)), w: 1.5 + (h % 3), dark: i % 3 !== 0, end: -4 + (h % 9) };
 });
-
-/** Where the brush is, and which way it is heading (degrees), after `t` of the path. */
-function along(t: number) {
-  const p = at(t);
-  const a = at(t - 0.004);
-  const b = at(t + 0.004);
-  return { ...p, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI };
-}
-
-const POLE_ANGLE = 78; // the pole runs down and a little to the side, out of the frame
-/* Bristle tips along the head's two long sides, uneven like a real brush. */
-const BRISTLES = Array.from({ length: 26 }, (_, i) => {
-  const h = (Math.imul(i + 3, 2654435761) >>> 0) % 100;
-  return { y: -94 + i * 7.5, front: 5 + (h % 9), back: 3 + ((h >> 3) % 6) };
+/* Water left on the glass behind the brush (above it), in picture units from the tips' line. */
+const DROPS = Array.from({ length: 26 }, (_, i) => {
+  const h = hash(i, 7);
+  return { x: 30 + ((h * 41) % (W - 60)), y: -30 - (h % 170), r: 3 + (h % 7) };
 });
-
-const WET = 0.05; // the freshly wet glass right behind the brush, as a share of the path
-const TRAIL = 0.18; // the thinner film of water further back, drying away
-/* Fine streaks of water along the stroke, at different heights across the brush's width. */
-const STREAKS = [
-  { dy: -128, w: 2, o: 0.35, len: 0.09 },
-  { dy: -96, w: 1.5, o: 0.22, len: 0.14 },
-  { dy: -55, w: 3, o: 0.3, len: 0.07 },
-  { dy: -18, w: 1.5, o: 0.2, len: 0.16 },
-  { dy: 24, w: 2.5, o: 0.32, len: 0.1 },
-  { dy: 63, w: 1.5, o: 0.22, len: 0.13 },
-  { dy: 101, w: 2, o: 0.3, len: 0.08 },
-  { dy: 131, w: 1.5, o: 0.2, len: 0.15 },
-];
+const STREAKS = Array.from({ length: 12 }, (_, i) => {
+  const h = hash(i, 23);
+  return { x: 60 + i * 98 + (h % 40), len: 120 + (h % 160), w: 1.5 + (h % 2), o: 0.18 + (h % 20) / 100 };
+});
 
 /** The featured comparison, scrubbed clean as the visitor scrolls, after a real panel being washed
-    with a soapy brush: the picture stays in place while a panel brush on a yellow telescopic pole
-    works over it row by row, the clean panels show along its path with brush-stroke edges, a film of water with fine
-    streaks and drops is left behind it, drying away, and once all of it is clean a gleam of
-    light runs over the glass. The page moves on once it is fully clean. Dragging with the mouse
-    (or the arrow keys) takes over from the scroll; with less motion it rests half done. */
+    with a soapy brush: the picture stays in place while a wide panel brush, its blue bristles down,
+    sweeps it straight from the top down. The clean
+    glass shows above it with a soft edge, under a film of water with fine streaks and drops that
+    dries away behind it; once all of it is clean a gleam of light runs over the glass. The page
+    moves on once it is fully clean. Dragging with the mouse (or the arrow keys) takes over from the
+    scroll; with less motion it rests half done. */
 function Featured({ before, after, heading }: { before: Img; after: Img; heading: string }) {
   const [clean, setClean] = useState(0); // how much of the path is scrubbed (0-100)
   const pin = useRef<HTMLDivElement>(null);
@@ -118,17 +79,7 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
   useEffect(() => {
     const el = pin.current!;
     const frameEl = box.current!;
-    // The brush scrubs only while it is moving, and rests when the page rests.
-    let idle = 0;
-    let last = -1;
-    const set = (v: number) => {
-      setClean(v);
-      if (v === last) return;
-      last = v;
-      frameEl.dataset.moving = "";
-      clearTimeout(idle);
-      idle = window.setTimeout(() => delete frameEl.dataset.moving, 220);
-    };
+    const set = (v: number) => setClean(v);
 
     // Mouse: drag up and down on the picture to scrub it by hand.
     let dragging = false;
@@ -153,7 +104,6 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
       frameEl.removeEventListener("pointermove", move);
       frameEl.removeEventListener("pointerup", up);
       frameEl.removeEventListener("pointercancel", up);
-      clearTimeout(idle);
     };
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -194,11 +144,9 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
   }, []);
 
   const t = clean / 100;
-  const brush = along(t);
+  const tips = t * TRAVEL; // the bristle tips' line, in picture units
+  const done = Math.min(H, Math.max(0, tips)); // how far down the glass is clean
   const working = t > 0 && t < 1;
-  // Dashes in the path's own units: older Safari ignores a normalised path length when it lays out dashes.
-  const reveal = { strokeDasharray: `${LENGTH} ${LENGTH}`, strokeDashoffset: LENGTH * (1 - t) };
-  const dash = (len: number) => ({ strokeDasharray: `${len * LENGTH} ${LENGTH * 3}`, strokeDashoffset: -(t - len) * LENGTH });
 
   return (
     <div ref={pin} className="ba-pin">
@@ -218,87 +166,83 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
             <img src={before.src} alt={before.alt} width={W} height={H} decoding="async" />
             <svg className="ba-scrub" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
-                {/* The clean path: a full stroke over a wider, fainter one, so its edges are soft. Plain
-                    strokes only, no SVG filter: Safari on phones draws filters in software, far too
-                    slowly to follow the scroll. */}
+                {/* The clean part: everything above the bristles, with a soft edge. */}
                 <mask id="scrub-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
                   <rect width={W} height={H} fill="#000" />
-                  <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" {...reveal}>
-                    <path d={PATH} strokeWidth="340" strokeOpacity="0.45" />
-                    <path d={PATH} strokeWidth="300" />
-                  </g>
+                  <rect width={W} height={Math.max(0, done - SOFT)} fill="#fff" />
+                  <rect y={Math.max(0, done - SOFT)} width={W} height={Math.min(SOFT, done)} fill="url(#scrub-edge)" />
                 </mask>
-                <linearGradient id="scrub-pole" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#ffe27a" />
-                  <stop offset="0.45" stopColor="#f2c230" />
-                  <stop offset="1" stopColor="#b8890f" />
+                <linearGradient id="scrub-edge" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#fff" />
+                  <stop offset="1" stopColor="#000" />
                 </linearGradient>
-                <linearGradient id="scrub-bristle" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#dfe6ee" />
-                  <stop offset="0.5" stopColor="#ffffff" />
-                  <stop offset="1" stopColor="#d3dce6" />
+                <linearGradient id="scrub-wet" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#e8f5ff" stopOpacity="0" />
+                  <stop offset="1" stopColor="#e8f5ff" stopOpacity="0.24" />
                 </linearGradient>
-                <linearGradient id="scrub-block" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#5a6573" />
-                  <stop offset="0.5" stopColor="#3a4350" />
-                  <stop offset="1" stopColor="#262d36" />
+                {/* the bar: light grey with a brighter top edge */}
+                <linearGradient id="scrub-bar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#f6f7f9" />
+                  <stop offset="0.38" stopColor="#eef0f3" />
+                  <stop offset="0.42" stopColor="#d9dde3" />
+                  <stop offset="1" stopColor="#cfd4db" />
                 </linearGradient>
+                {/* the bristles: fine strands in a few blues, side by side */}
+                <pattern id="scrub-strands" patternUnits="userSpaceOnUse" width="14" height="200">
+                  <rect width="14" height="200" fill="#2a7ad6" />
+                  <rect x="0" width="3" height="200" fill="#0d4fae" />
+                  <rect x="3" width="4" height="200" fill="#3a8ce8" />
+                  <rect x="7" width="2" height="200" fill="#0a2f6b" />
+                  <rect x="9" width="3" height="200" fill="#4f9ff2" />
+                  <rect x="12" width="2" height="200" fill="#1c68c9" />
+                </pattern>
               </defs>
 
               <image href={before.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
               <image href={after.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" mask="url(#scrub-mask)" />
 
               {working && (
-                <g className="ba-water" fill="none" strokeLinecap="butt" strokeLinejoin="round">
-                  {/* the wet film: a faint blue tint, brighter right behind the brush */}
-                  <path d={PATH} stroke="#bfe0ff" strokeOpacity="0.12" strokeWidth="290" {...dash(TRAIL)} />
-                  <path d={PATH} stroke="#e8f5ff" strokeOpacity="0.2" strokeWidth="290" {...dash(WET)} />
-                  {/* fine wet streaks the bristles leave along the stroke */}
+                <g className="ba-water" aria-hidden="true">
+                  {/* the wet film behind the brush, brightest right above the bristles */}
+                  <rect y={done - 220} width={W} height="220" fill="url(#scrub-wet)" />
+                  {/* fine streaks the bristles leave, running the way it moves */}
                   {STREAKS.map((k) => (
-                    <path key={k.dy} d={PATH} transform={`translate(0 ${k.dy})`} stroke="#ffffff" strokeOpacity={k.o} strokeWidth={k.w} {...dash(k.len)} />
+                    <line key={k.x} x1={k.x} x2={k.x} y1={done - k.len} y2={done} stroke="#ffffff" strokeOpacity={k.o} strokeWidth={k.w} strokeLinecap="round" />
+                  ))}
+                  {/* drops on the glass, each with a bright edge and a glint */}
+                  {DROPS.map((d, i) => (
+                    <g key={i}>
+                      <circle cx={d.x} cy={done + d.y} r={d.r} fill="#cfe8ff" fillOpacity="0.18" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" />
+                      <circle cx={d.x - d.r * 0.35} cy={done + d.y - d.r * 0.35} r={d.r * 0.28} fill="#ffffff" fillOpacity="0.9" />
+                    </g>
                   ))}
                 </g>
               )}
 
               {working && (
-                <g transform={`translate(${brush.x.toFixed(1)} ${brush.y.toFixed(1)})`} aria-hidden="true">
-                  {/* the telescopic pole, coming in from below the picture as if the worker stands there */}
-                  <g transform={`rotate(${POLE_ANGLE})`}>
-                    <rect x="10" y="-6" width="1500" height="22" rx="11" fill="#020814" opacity="0.22" />
-                    <rect x="0" y="-11" width="1500" height="22" rx="11" fill="url(#scrub-pole)" />
-                    <rect x="300" y="-12" width="26" height="24" rx="4" fill="#1d232b" />
-                    <rect x="620" y="-12" width="26" height="24" rx="4" fill="#1d232b" />
-                    <rect x="40" y="-14" width="70" height="28" rx="8" fill="#2a323c" />
-                  </g>
-                  {/* the brush head, its long side across the way it moves, scrubbing a little while it moves */}
-                  <g transform={`rotate(${brush.a.toFixed(1)})`}>
-                    {/* drops of water on the glass behind the head, each with a bright edge and a glint */}
-                    {DROPS.map((d, i) => (
-                      <g key={i}>
-                        <circle cx={d.x} cy={d.y} r={d.r} fill="#cfe8ff" fillOpacity="0.18" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" />
-                        <circle cx={d.x - d.r * 0.35} cy={d.y - d.r * 0.35} r={d.r * 0.28} fill="#ffffff" fillOpacity="0.9" />
-                      </g>
-                    ))}
-                    <g transform="scale(1.45)">
-                    <g className="ba-head">
-                      <rect x="-26" y="-104" width="70" height="208" rx="18" fill="#020814" opacity="0.25" />
-                      {/* soft white bristles, a fringe wider than the block that holds them */}
-                      <rect x="-30" y="-100" width="60" height="200" rx="14" fill="url(#scrub-bristle)" />
-                      <g stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.7">
-                        {BRISTLES.map((b) => (
-                          <g key={b.y}>
-                            <line x1="29" y1={b.y} x2={29 + b.front} y2={b.y} />
-                            <line x1="-29" y1={b.y} x2={-29 - b.back} y2={b.y} />
-                          </g>
-                        ))}
-                      </g>
-                      {/* the block, and the fitting the pole screws into */}
-                      <rect x="-15" y="-92" width="30" height="184" rx="9" fill="url(#scrub-block)" />
-                      <rect x="-12" y="-86" width="5" height="172" rx="2.5" fill="#ffffff" opacity="0.28" />
-                      <circle r="17" fill="#1d232b" />
-                      <circle r="8" fill="#f2c230" />
+                <g transform={`translate(${W / 2} ${tips.toFixed(1)}) scale(${SCALE.toFixed(4)})`} aria-hidden="true">
+                  <g>
+                    {/* a soft shadow under the head on the glass */}
+                    <rect x={-(HALF - 10)} y="-198" width={HEAD_W - 20} height="212" rx="34" fill="#020814" opacity="0.18" transform="translate(10 12)" />
+                    {/* the bristles: blue strands with uneven tips and a band of sheen */}
+                    <path d={TIPS} fill="url(#scrub-strands)" />
+                    <g strokeLinecap="butt">
+                      {STRANDS.map((k, i) => (
+                        <line key={i} x1={k.x} x2={k.x} y1={-BRISTLE} y2={k.end} stroke={k.dark ? "#061f47" : "#7cbaff"} strokeOpacity={k.dark ? 0.55 : 0.5} strokeWidth={k.w} />
+                      ))}
                     </g>
+                    <rect x={-(HALF - 20)} y="-94" width={HEAD_W - 40} height="20" fill="#ffffff" opacity="0.16" />
+                    {/* the bar that holds them */}
+                    <rect x={-HALF} y="-200" width={HEAD_W} height="72" rx="36" fill="url(#scrub-bar)" stroke="#aab1ba" strokeWidth="2.5" />
+                    {/* the fitting on top of the bar: a plate, a ribbed stem and a knob */}
+                    <rect x="-76" y="-214" width="152" height="32" rx="7" fill="#25282d" />
+                    <rect x="-26" y="-280" width="52" height="70" rx="12" fill="#25282d" />
+                    <g stroke="#3d4249" strokeWidth="2.5">
+                      {[-14, -7, 0, 7, 14].map((x) => (
+                        <line key={x} x1={x} x2={x} y1="-271" y2="-214" />
+                      ))}
                     </g>
+                    <circle cy="-292" r="14" fill="#25282d" />
                   </g>
                 </g>
               )}

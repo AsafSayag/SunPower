@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MainNav from "@/components/MainNav";
 import Picture from "@/components/Picture";
 import { logo, nav } from "@/lib/site";
 
@@ -17,32 +18,7 @@ export default function SiteHeader() {
         <label htmlFor="nav-toggle" className="nav-toggle" aria-hidden="true">
           <span />
         </label>
-        <nav className="main-nav" aria-label="ניווט ראשי">
-          <ul>
-            {items.map((item) =>
-              item.children ? (
-                <li key={item.text} className="has-sub">
-                  <button type="button" className="nav-link" aria-haspopup="true">
-                    {item.text}
-                  </button>
-                  <ul className="sub-nav">
-                    {item.children.map((c) => (
-                      <li key={c.href}>
-                        <Link href={c.href}>{c.text}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ) : (
-                <li key={item.href}>
-                  <Link href={item.href} className="nav-link">
-                    {item.text}
-                  </Link>
-                </li>
-              ),
-            )}
-          </ul>
-        </nav>
+        <MainNav items={items} />
         <div className="header-actions">
           {contact && (
             <Link href={contact.href} className="btn btn--primary">

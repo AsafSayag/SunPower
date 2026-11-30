@@ -44,7 +44,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
               </a>
               {wa && (
                 <a href={wa.href} className="btn" target="_blank" rel="noopener noreferrer">
-                  {wa.text}
+                  כתבו לנו בוואטסאפ
                 </a>
               )}
             </div>

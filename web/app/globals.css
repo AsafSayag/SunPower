@@ -139,18 +139,19 @@ p, li { text-wrap: pretty; }
 
 /* ---------- Header ---------- */
 /* At the top of the page the header is part of the background. Once the visitor scrolls it
-   becomes a floating pill (data-scrolled, set by HeaderState). On the home page (the page with the
-   opening film) it is the white pill from the start. */
+   becomes a floating pill (data-scrolled, set by HeaderState). On the home page the top shows only
+   the categories, in a clear glass pill over the opening film; the logo and the contact button come
+   in with the white pill once the visitor scrolls (see "Home: the opening header" below). */
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; isolation: isolate; color: var(--navy-900); transition: color 0.32s ease; }
 .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 1px solid transparent; border-radius: 0; background: transparent; opacity: 0; transition: opacity 0.38s ease, inset 0.38s var(--ease-brand), border-radius 0.38s var(--ease-brand), background-color 0.38s ease, box-shadow 0.38s ease; }
-.site-header:is([data-scrolled="true"], :root:has(.hero-film) *)::before, .site-header:has(.nav-toggle-input:checked)::before { inset: 8px max(clamp(12px, 2.5vw, 32px), calc(var(--gutter) - 3rem)); border-radius: 999px; border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.94); box-shadow: 0 10px 30px -12px rgba(14, 31, 56, 0.3); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); opacity: 1; }
+.site-header[data-scrolled="true"]::before, .site-header:has(.nav-toggle-input:checked)::before { inset: 8px max(clamp(12px, 2.5vw, 32px), calc(var(--gutter) - 3rem)); border-radius: 999px; border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.94); box-shadow: 0 10px 30px -12px rgba(14, 31, 56, 0.3); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); opacity: 1; }
 .site-header:has(.nav-toggle-input:checked)::before { border-radius: 24px; background: #fff; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header:is([data-scrolled="true"], :root:has(.hero-film) *)::before { background: #fff; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header[data-scrolled="true"]::before { background: #fff; } }
 .header-row { transition: min-height 0.32s var(--ease-brand); }
 .header-logo img { transition: height 0.32s var(--ease-brand), filter 0.32s ease; }
-.site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .header-row { min-height: 4.75rem; }
-.site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .header-logo img { height: 2.65rem; }
-.site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .container-x, .site-header:has(.nav-toggle-input:checked) .container-x { padding-inline: max(var(--gutter), calc(clamp(12px, 2.5vw, 32px) + 1.5rem)); } /* the pill hugs the content width with 3rem to spare; inside it, the logo and button line up with the page */
+.site-header[data-scrolled="true"] .header-row { min-height: 4.75rem; }
+.site-header[data-scrolled="true"] .header-logo img { height: 2.65rem; }
+.site-header[data-scrolled="true"] .container-x, .site-header:has(.nav-toggle-input:checked) .container-x { padding-inline: calc(max(clamp(12px, 2.5vw, 32px), calc(var(--gutter) - 3rem)) + clamp(1.5rem, 2.2vw, 2rem)); } /* the pill hugs the content width with 3rem to spare; inside it, the logo and button sit 1.5rem (phones) to 2rem from its rounded ends */
 /* Over the dark inner-page hero the header reads in white, with a soft shade behind it. */
 /* The shade reaches well below the header and fades out on an ease-in-out curve, so it shows no edge.
    It spans the 1px clear border too (background-origin): otherwise the shade tiles into that strip and
@@ -171,10 +172,12 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
   .header-actions { justify-self: end; }
 }
 .header-logo img { width: auto; height: 3.3rem; display: block; }
-.main-nav > ul { display: flex; align-items: center; gap: 0.25rem; }
-.nav-link { position: relative; display: block; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 1rem; color: var(--navy-900); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit; }
+.main-nav > ul { display: flex; align-items: center; gap: clamp(0.5rem, 1.4vw, 1.5rem); }
+.nav-link { position: relative; display: block; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 1.125rem; color: var(--navy-900); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit; }
 .nav-link::after { content: ""; position: absolute; inset-inline: 0.75rem; inset-block-end: 0.2rem; height: 2px; background: var(--accent-500); transform: scaleX(0); transition: transform 0.3s var(--ease-brand); }
-.nav-link:hover::after, .nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after { transform: scaleX(1); }
+.nav-link:hover::after, .nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after, .has-sub[data-current] > .nav-link::after { transform: scaleX(1); }
+/* The page the visitor is on (MainNav): its link underlined in blue, its text in the accent blue on the white header */
+.nav-link[aria-current="page"], .has-sub[data-current] > .nav-link { color: var(--accent-700); }
 .has-sub { position: relative; }
 /* The usual thin chevron after the label, in the text's colour; it turns up while the submenu is open */
 .has-sub > .nav-link { display: inline-flex; align-items: center; gap: 0.45rem; }
@@ -183,12 +186,27 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 @media (min-width: 62.01rem) { .has-sub[data-closed] > .nav-link::before { transform: translateY(-0.15em) rotate(45deg); } }
 .sub-nav { position: absolute; inset-inline-start: 0; top: 100%; min-width: 15rem; padding: 0.5rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s var(--ease-brand), visibility 0.25s; }
 .has-sub:hover .sub-nav, .has-sub:focus-within .sub-nav { opacity: 1; visibility: visible; transform: none; }
+/* Home: the opening header. Over the film, before any scroll and with the menu closed, only the
+   categories show, white in a clear glass pill; the logo and the contact button keep their places
+   (so the menu does not move) but stay hidden until the white pill arrives. On phones, where the
+   categories sit behind the menu button, the button alone shows, in the same glass. */
+.header-logo, .header-actions { transition: opacity 0.35s ease, visibility 0.35s; }
+.main-nav > ul { transition: background-color 0.35s ease, border-color 0.35s ease; }
+body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) :is(.header-logo, .header-actions) { opacity: 0; visibility: hidden; }
+body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-link { color: #fff; }
+body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle { background: rgba(14, 31, 56, 0.6); border-color: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span, body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::before, body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-toggle-input:checked)) .nav-toggle span::after { background: #fff; } /* listed apart: :is() cannot hold the ::before and ::after lines */
+@media (min-width: 62.01rem) {
+  .main-nav > ul { border: 1px solid transparent; border-radius: 999px; }
+  body:has(.hero-film) .site-header:not([data-scrolled="true"]) .main-nav > ul { padding: 0.3rem 0.9rem; background: rgba(14, 31, 56, 0.6); border-color: rgba(255, 255, 255, 0.3); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+}
 /* Set by HeaderState after a pick in the menu; cleared once the pointer leaves the item. */
 @media (min-width: 62.01rem) { .has-sub[data-closed] .sub-nav { opacity: 0; visibility: hidden; transform: translateY(6px); } }
 .sub-nav a { display: block; padding: 0.55rem 0.75rem; border-radius: 9px; color: var(--navy-900); text-decoration: none; font-weight: 600; font-size: 0.98rem; }
 .sub-nav a:hover { background: var(--ice-050); }
+.sub-nav a[aria-current="page"] { background: var(--ice-050); color: var(--accent-700); font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 0.75rem; }
-.header-actions .btn { padding: 0.7rem 1.25rem; font-size: 0.95rem; }
+.header-actions .btn { padding: 0.75rem 1.4rem; font-size: 1.125rem; }
 .nav-toggle-input { position: absolute; opacity: 0; pointer-events: none; }
 .nav-toggle { display: none; }
 @media (max-width: 62rem) {
@@ -201,11 +219,11 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
   .nav-toggle-input:focus-visible + .nav-toggle { outline: 2px solid var(--blue-500); outline-offset: 3px; }
   /* Padding instead of a centred minimum height: the logo and the button sit 1rem from the top
      whether the menu is closed (one line) or open (the row wraps onto more lines below them). */
-  .header-row, .site-header:is([data-scrolled="true"], :root:has(.hero-film) *) .header-row { flex-wrap: wrap; gap: 0.75rem; min-height: 0; padding-block: 1rem; }
+  .header-row, .site-header[data-scrolled="true"] .header-row { flex-wrap: wrap; gap: 0.75rem; min-height: 0; padding-block: 1rem; }
   .main-nav, .header-actions { display: none; flex-basis: 100%; margin: 0; }
   .nav-toggle-input:checked ~ .main-nav, .nav-toggle-input:checked ~ .header-actions { display: block; }
   .main-nav > ul { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.5rem; }
-  .nav-link { padding: 0.8rem 0.25rem; font-size: 1.1rem; }
+  .nav-link { padding: 0.8rem 0.25rem; font-size: 1.125rem; }
   .sub-nav { position: static; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; padding: 0 1rem 0.5rem; background: transparent; }
   .header-actions { padding-block-end: 1.25rem; }
   .header-actions .btn { width: 100%; margin-block-start: 0.75rem; }
@@ -333,17 +351,14 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .ba--feature .ba-line { width: 3px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.7); }
 .ba--feature .ba-line::after { width: 3rem; height: 3rem; font-size: 1.15rem; }
 /* The featured comparison, scrubbed clean by scroll (BeforeAfter, Featured): the before and after
-   pictures and the scrub drawn in one SVG that fills the frame. The brush head scrubs to and fro only
-   while it moves ([data-moving]); when the picture is all clean ([data-done]) a gleam of light runs over it once. */
+   pictures and the scrub drawn in one SVG that fills the frame. The brush moves straight down with the
+   scroll; when the picture is all clean ([data-done]) a gleam of light runs over it once. */
 .ba--scrub { cursor: ns-resize; }
 .ba-scrub { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ba-head { animation: baScrub 0.28s ease-in-out infinite alternate paused; }
-.ba--scrub[data-moving] .ba-head { animation-play-state: running; }
-@keyframes baScrub { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
 .ba-gleam { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0.15) 54%, transparent 64%); background-size: 260% 100%; background-position: 130% 0; }
 .ba--scrub[data-done] .ba-gleam { animation: baGleam 1.4s var(--ease-brand) 0.1s both; }
 @keyframes baGleam { 0% { opacity: 1; background-position: 130% 0; } 85% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
-@media (prefers-reduced-motion: reduce) { .ba-head, .ba--scrub[data-done] .ba-gleam { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ba--scrub[data-done] .ba-gleam { animation: none; } }
 .ba-keys { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .ba--scrub:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
 .ba-pin[data-pin="true"] { height: calc(100svh + 90vh); }
@@ -731,7 +746,7 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 /* The header floats over the page, so every page opening leaves room for it. */
 :root { --header-h: 4.75rem; }
 .page-hero { padding-block-start: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.5rem)); }
-@media (max-width: 62rem) { .site-header:is([data-scrolled="true"], :root:has(.hero-film) *):not(:has(.nav-toggle-input:checked))::before { border-radius: 20px; } }
+@media (max-width: 62rem) { .site-header[data-scrolled="true"]:not(:has(.nav-toggle-input:checked))::before { border-radius: 20px; } }
 .page-hero .breadcrumbs ol, .page-hero .breadcrumbs a { color: var(--steel-300); }
 .page-hero .breadcrumbs [aria-current="page"] { color: #fff; }
 @media (max-width: 47.99rem) { .ba--feature { aspect-ratio: 1; } }
