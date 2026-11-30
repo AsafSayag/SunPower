@@ -4,6 +4,7 @@ import AutoWash from "@/components/AutoWash";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FormJump from "@/components/FormJump";
 import FeatureCarousel from "@/components/FeatureCarousel";
+import Founders, { type Founder } from "@/components/Founders";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
 import PageHero, { type HeroImage } from "@/components/PageHero";
@@ -67,6 +68,15 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
+// The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
+// that section then stands on its own, without the two field photos the old page set beside it.
+const WHY = "למה אנחנו כאן";
+// Roles and bios to come from the client (30.11.2026); until then each card shows the name and
+// "מייסד שותף".
+const FOUNDERS: Founder[] = [
+  { name: "אוריין", role: "מייסד שותף", photo: "founder-orian", alt: "אוריין, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות" },
+  { name: "עיליי", role: "מייסד שותף", photo: "founder-ilay", alt: "עיליי, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות" },
+];
 // The photo that opens each page, from the company's own drone footage. Pages not listed here
 // (the washing page with its comparison, and the legal documents) keep the drawn field of panels.
 const HERO: Record<string, HeroImage> = {
@@ -237,6 +247,25 @@ export default function PageSections({ page }: { page: Page }) {
     else sections.push({ node: <Blocks key={key} html={html} page={page} /> });
   };
   blocks.forEach((block, i) => {
+    if (page.slug === ABOUT && block.includes(WHY)) {
+      sections.push({
+        className: "founders-band",
+        node: (
+          <>
+            <div className="section-head section-head--center reveal">
+              <h2 className="h2 heading-accent heading-accent--center">האנשים שמאחורי החברה</h2>
+            </div>
+            <Founders people={FOUNDERS} />
+            <p className="section-foot founders-foot">
+              <a href={`#${FORM_ID}`} className="btn btn--primary btn--arrow">
+                מוזמנים להתייעץ איתנו
+              </a>
+            </p>
+          </>
+        ),
+      });
+      block = block.replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
+    }
     const form = block.match(FORM);
     if (!form) {
       add(`${i}`, block);
