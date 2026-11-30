@@ -3,7 +3,6 @@ import HeroField from "@/components/HeroField";
 
 /** A field photo behind the hero. `name` is a file pair in /public/media: <name>-960.webp and <name>-1920.webp. */
 export type HeroImage = { name: string; alt: string; focus?: string };
-export type HeroFigure = { value: string; label: string; suffix?: string; unit?: string };
 
 type Props = {
   trail: { name: string; path?: string }[];
@@ -16,13 +15,11 @@ type Props = {
   actions?: React.ReactNode;
   aside?: React.ReactNode;
   image?: HeroImage;
-  /** The company's figures, counted up when the hero opens. */
-  figures?: HeroFigure[];
 };
 
 /** Opening band of every inner page: breadcrumb, the page's single H1 and an optional lead.
     With `image` the band opens on a photo from the field; without it, on the drawn field of panels. */
-export default function PageHero({ trail, title, titleHtml, lead, meta, statementHtml, actions, aside, image, figures }: Props) {
+export default function PageHero({ trail, title, titleHtml, lead, meta, statementHtml, actions, aside, image }: Props) {
   const cls = ["page-hero", aside && "page-hero--split", image && "page-hero--photo"].filter(Boolean).join(" ");
   return (
     <header className={cls}>
@@ -56,20 +53,6 @@ export default function PageHero({ trail, title, titleHtml, lead, meta, statemen
         {lead && <div className="page-hero-lead reveal-immediate">{lead}</div>}
         {statementHtml && <h2 className="page-hero-statement reveal-immediate" dangerouslySetInnerHTML={{ __html: statementHtml }} />}
         {actions && <div className="page-hero-actions reveal-immediate">{actions}</div>}
-        {figures && (
-          <ul className="page-hero-figures reveal-immediate">
-            {figures.map((f) => (
-              <li key={f.label}>
-                <span className="fig-value">
-                  <span data-countup={f.value}>{f.value}</span>
-                  {f.suffix}
-                  {f.unit && <small>{f.unit}</small>}
-                </span>
-                <span className="fig-label">{f.label}</span>
-              </li>
-            ))}
-          </ul>
-        )}
         </div>
         {aside && <div className="page-hero-aside reveal-immediate">{aside}</div>}
       </div>

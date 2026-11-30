@@ -1,7 +1,7 @@
 import Link from "next/link";
 import CoverageMap from "@/components/CoverageMap";
 import LeadForm from "@/components/LeadForm";
-import type { HeroFigure } from "@/components/PageHero";
+import StatsBand, { type Stat } from "@/components/StatsBand";
 import Picture from "@/components/Picture";
 import AboutStory from "@/components/home/AboutStory";
 import BeforeAfter from "@/components/home/BeforeAfter";
@@ -99,18 +99,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
           as it comes into view (Motion.tsx, data-countup). */}
       <div className="section stats-band">
         <div className="container-x">
-          <ul className="stats">
-            {(home.stats as HeroFigure[]).map((s) => (
-              <li key={s.label} className="reveal">
-                <span className="stat-value">
-                  <span data-countup={s.value}>{s.value}</span>
-                  <span className="stat-mark">{s.suffix}</span>
-                  {s.unit && <small>{s.unit}</small>}
-                </span>
-                <span className="stat-label">{s.label}</span>
-              </li>
-            ))}
-          </ul>
+          <StatsBand stats={home.stats as Stat[]} />
         </div>
       </div>
 

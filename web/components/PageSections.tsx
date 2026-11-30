@@ -6,7 +6,8 @@ import FormJump from "@/components/FormJump";
 import FeatureCarousel from "@/components/FeatureCarousel";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
-import PageHero, { type HeroFigure, type HeroImage } from "@/components/PageHero";
+import PageHero, { type HeroImage } from "@/components/PageHero";
+import StatsBand, { type Stat } from "@/components/StatsBand";
 import RoofCalculator from "@/components/RoofCalculator";
 import WashCalculator from "@/components/WashCalculator";
 import BeforeAfter from "@/components/home/BeforeAfter";
@@ -45,6 +46,16 @@ function Blocks({ html, page }: { html: string; page: Page }) {
         const g = part.match(/^<div data-gallery="(\d+)"/);
         if (g) return <Gallery key={i} items={galleries[Number(g[1])]} as={page.slug.startsWith("פרויקטים") ? "h3" : "p"} />;
         if (!part.trim()) return null;
+        // On the company page a block's photos stand beside its text rather than under it.
+        const media = page.slug === ABOUT ? part.indexOf('<div class="media-row"') : -1;
+        if (media > 0) {
+          return (
+            <div key={i} className="about-split">
+              <div className="prose" dangerouslySetInnerHTML={{ __html: part.slice(0, media) }} />
+              <div className="about-media" dangerouslySetInnerHTML={{ __html: part.slice(media) }} />
+            </div>
+          );
+        }
         return <Fragment key={i}><div className="prose" dangerouslySetInnerHTML={{ __html: part }} /></Fragment>;
       })}
     </>
@@ -54,6 +65,8 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 // Service pages laid out with the richer modules: opening statement and a comparison in the hero,
 // text beside its calculator, key statements as a dark band, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
+// The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
+const ABOUT = "אודות-החברה-1";
 // The photo that opens each page, from the company's own drone footage. Pages not listed here
 // (the washing page with its comparison, and the legal documents) keep the drawn field of panels.
 const HERO: Record<string, HeroImage> = {
@@ -67,7 +80,8 @@ const HERO: Record<string, HeroImage> = {
   "מנטר-מערכות-סולאריות": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
   "מנהלת-משרד1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
 };
-// The about page opens with the company's four figures (the same ones the home page shows).
+// The about page shows the company's four figures, as the home page does, right after the sentence
+// that follows its hero: that sentence finishes the introduction, and the figures then bear it out.
 const FIGURES = new Set(["אודות-החברה-1"]);
 const FORM_ID = "lead-form";
 const CONTACT = "צרו-קשר-1";
@@ -245,9 +259,12 @@ export default function PageSections({ page }: { page: Page }) {
     ) });
     if (after.trim()) add(`${i}-after`, after);
   });
+  if (FIGURES.has(page.slug) && home?.stats) {
+    sections.splice(1, 0, { className: "stats-band", node: <StatsBand stats={home.stats as Stat[]} /> });
+  }
 
   return (
-    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : "inner"}>
+    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : "inner"}>
       <PageHero
         trail={[{ name: page.crumb }]}
         titleHtml={h1?.[1] ?? page.crumb}
@@ -261,7 +278,6 @@ export default function PageSections({ page }: { page: Page }) {
           ) : undefined
         }
         image={HERO[page.slug]}
-        figures={FIGURES.has(page.slug) ? (home?.stats as HeroFigure[] | undefined) : undefined}
         aside={compare ? <BeforeAfter before={compare.before as Img} after={compare.after as Img} /> : undefined}
       />
       {sections.map((s, i) => (

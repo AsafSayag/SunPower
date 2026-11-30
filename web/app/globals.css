@@ -778,6 +778,41 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .inner--service .prose > a:only-child { text-decoration: none; border: 1.5px solid var(--navy-900); border-radius: 999px; padding: 0.8rem 1.75rem; transition: background 0.35s, color 0.35s, transform 0.35s var(--ease-brand); }
 @media (hover: hover) { .inner--service .prose > a:only-child:hover { background: var(--navy-900); color: #fff; transform: translateY(-2px); } }
 
+/* ============================================================
+   The company page (PageSections, .inner--about), laid out as an editorial page; its text is the
+   converted text, untouched. The paragraph after the hero is the page's lead, centred and larger.
+   A section with photos sets them beside its text (.about-split), the sides swapping from one such
+   section to the next; a section of text alone sets its heading beside its paragraphs.
+   ============================================================ */
+.inner--about > .page-section:first-of-type .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
+.inner--about > .page-section:first-of-type .prose p { max-width: none; font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.65; font-weight: 600; color: var(--navy-900); text-wrap: balance; }
+
+/* The section of text alone ("our vision") is a dark band that breaks the run of light sections,
+   in the colours of the statement band on the service page. */
+.inner--about > .page-section:has(> .container-x > .prose > h2) { background: var(--navy-900); }
+.inner--about > .page-section:has(> .container-x > .prose > h2) .prose h2 { color: #fff; }
+.inner--about > .page-section:has(> .container-x > .prose > h2) .prose h2::after { background: var(--accent-400); }
+.inner--about > .page-section:has(> .container-x > .prose > h2) .prose :is(p, li) { color: #d7e3f1; }
+.inner--about > .page-section:has(> .container-x > .prose > h2) .prose :is(strong, b) { color: #fff; }
+.inner--about > .page-section:has(> .container-x > .prose > h2) .prose a:not(.btn) { color: #fff; }
+
+.about-split { display: grid; gap: clamp(1.75rem, 4vw, 2.5rem); grid-template-columns: minmax(0, 1fr); align-items: center; }
+.about-media .media-row { margin: 0; }
+.about-media .media-row[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.about-media .media-row[data-count="2"] img { aspect-ratio: 4 / 5; }
+.about-media .media-row[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.about-media .media-row[data-count="1"] img { aspect-ratio: 4 / 3; object-fit: cover; }
+@media (min-width: 62rem) {
+  .about-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(3rem, 6vw, 6rem); }
+  /* the next section with photos mirrors the one before it */
+  .inner--about .page-section:has(.about-split) ~ .page-section:has(.about-split) .about-media { order: -1; }
+  /* text alone: the heading on one side, the paragraphs on the other */
+  .inner--about .page-section > .container-x > .prose:has(> h2) { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.6fr); column-gap: clamp(3rem, 6vw, 6rem); align-items: start; }
+  .inner--about .page-section > .container-x > .prose:has(> h2) > h2 { grid-column: 1; grid-row: 1 / span 20; margin: 0; }
+  .inner--about .page-section > .container-x > .prose:has(> h2) > :not(h2) { grid-column: 2; }
+  .inner--about .page-section > .container-x > .prose:has(> h2) > h2 + * { margin-block-start: 0; }
+}
+
 .form-jump { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 54; opacity: 0; visibility: hidden; transform: translateY(1rem); transition: opacity 0.35s, transform 0.35s var(--ease-brand), visibility 0.35s; }
 .form-jump[data-show="true"] { opacity: 1; visibility: visible; transform: none; }
 /* On a phone the service hero stacks, so its lines and blocks get more air */
@@ -893,13 +928,6 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .page-hero--photo .h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.05; max-width: 17ch; margin-block-start: 1rem; }
 .page-hero--photo .page-hero-lead { max-width: 42rem; color: #e6eef7; }
 .page-hero--photo .page-hero-meta { color: #d7e3f1; }
-/* The company's figures on a strip of glass */
-.page-hero-figures { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; max-width: 48rem; margin-block-start: 2rem; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); animation-delay: 0.24s; }
-@media (min-width: 48rem) { .page-hero-figures { grid-template-columns: repeat(4, 1fr); } }
-.page-hero-figures li { display: grid; gap: 0.2rem; align-content: start; padding: 0.9rem 1rem 1rem; background: rgba(14, 31, 56, 0.62); }
-.fig-value { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.05; color: var(--accent-400); direction: ltr; unicode-bidi: isolate; text-align: right; font-variant-numeric: tabular-nums; }
-.fig-value small { font-size: 0.42em; font-weight: 700; color: #c3d3e6; letter-spacing: 0.04em; margin-inline-start: 0.35em; }
-.fig-label { font-size: 0.92rem; line-height: 1.3; color: #d7e3f1; }
 
 /* ============================================================
    Small things: reading progress, page change, pointer light and hover on cards and pictures.
