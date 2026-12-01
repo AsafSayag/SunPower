@@ -405,19 +405,26 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .section-foot { margin-block-start: clamp(2rem, 4vw, 3rem); text-align: center; }
 
 /* ---------- Home: the company's figures (Home.tsx) ---------- */
-/* On the page itself, no card: four figures in a row (two by two on phones), held apart by thin
-   hairlines. The number leads in navy; its plus and unit are smaller, in the accent blue. */
-.stats { display: grid; grid-template-columns: repeat(2, 1fr); row-gap: clamp(1.75rem, 4vw, 2.5rem); text-align: center; }
+/* On the page itself, no card: four figures in a row (two by two on phones), the numbers set large
+   as the band's headline. Each number is filled with a gradient from navy to the accent blue; its
+   plus and unit stay solid accent. A short accent rule sits between number and label, and the
+   figures are held apart by hairlines that fade out at both ends. The number's size follows its
+   column's width (cqi), so the longest one ("1150+ MWP") keeps clear of the hairlines at any width. */
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); row-gap: clamp(2.5rem, 6vw, 3.5rem); text-align: center; padding-block: clamp(0.5rem, 2vw, 1.5rem); }
 @media (min-width: 48rem) { .stats { grid-template-columns: repeat(4, 1fr); } }
-.stats li { display: grid; gap: 0.5rem; align-content: start; padding-inline: clamp(0.75rem, 2vw, 1.5rem); }
+.stats li { display: grid; justify-items: center; align-content: start; gap: clamp(0.85rem, 1.6vw, 1.15rem); padding-inline: clamp(0.5rem, 2vw, 1.5rem); padding-block: clamp(0.25rem, 1vw, 0.75rem); container-type: inline-size; }
 /* a shade darker than the usual hairline, so it still shows over the pale blue glow on the left of the page */
-.stats { --divider: color-mix(in srgb, var(--steel-300) 80%, var(--line)); }
-.stats li:nth-child(even) { border-inline-start: 1px solid var(--divider); }
-@media (min-width: 48rem) { .stats li:not(:first-child) { border-inline-start: 1px solid var(--divider); } }
-.stat-value { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(2.4rem, 4.6vw, 3.5rem); line-height: 1; color: var(--navy-900); direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
-.stat-mark { color: var(--accent-500); }
-.stat-value small { font-size: 0.36em; font-weight: 700; color: var(--accent-500); letter-spacing: 0.04em; margin-inline-start: 0.4em; }
-.stat-label { font-size: 1rem; line-height: 1.4; color: var(--ink-700); max-width: 14rem; margin-inline: auto; text-wrap: balance; }
+.stats { --divider: color-mix(in srgb, var(--steel-300) 85%, var(--line)); }
+.stats li:nth-child(even) { border-inline-start: 1px solid; border-image: linear-gradient(to bottom, transparent, var(--divider) 22%, var(--divider) 78%, transparent) 1; }
+@media (min-width: 48rem) { .stats li:not(:first-child) { border-inline-start: 1px solid; border-image: linear-gradient(to bottom, transparent, var(--divider) 22%, var(--divider) 78%, transparent) 1; } }
+.stat-value { display: inline-flex; align-items: baseline; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(2.2rem, 27cqi, 5.25rem); line-height: 1; letter-spacing: -0.035em; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; color: var(--navy-900); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .stat-value { background: linear-gradient(180deg, var(--navy-900) 25%, var(--accent-700) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-block-end: 0.06em; }
+}
+.stat-mark { color: var(--accent-500); font-weight: 600; margin-inline-start: 0.04em; }
+.stat-value small { font-size: 0.3em; font-weight: 700; color: var(--accent-500); letter-spacing: 0.06em; margin-inline-start: 0.45em; }
+.stat-label { font-size: clamp(0.98rem, 1.3vw, 1.1rem); font-weight: 500; line-height: 1.45; color: var(--ink-700); max-width: 14rem; text-wrap: balance; }
+.stat-label::before { content: ""; display: block; width: 1.75rem; height: 2px; border-radius: 2px; background: var(--accent-500); margin: 0 auto clamp(0.75rem, 1.4vw, 1rem); opacity: 0.85; }
 .stats li:nth-child(2).rv-in { transition-delay: 0.08s; }
 .stats li:nth-child(3).rv-in { transition-delay: 0.16s; }
 .stats li:nth-child(4).rv-in { transition-delay: 0.24s; }
