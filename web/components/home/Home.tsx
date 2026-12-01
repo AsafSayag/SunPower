@@ -1,5 +1,4 @@
 import Link from "next/link";
-import CoverageMap from "@/components/CoverageMap";
 import LeadForm from "@/components/LeadForm";
 import StatsBand, { type Stat } from "@/components/StatsBand";
 import Picture from "@/components/Picture";
@@ -7,6 +6,7 @@ import AboutStory from "@/components/home/AboutStory";
 import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
 import LogoCarousel from "@/components/home/LogoCarousel";
+import ProjectsMap from "@/components/home/ProjectsMap";
 import SafetyFilm from "@/components/home/SafetyFilm";
 import ServicePanels from "@/components/home/ServicePanels";
 import SafetyPoints,{ type SafetyPoint } from "@/components/home/SafetyPoints";
@@ -141,15 +141,10 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      <section className="section">
+      {/* A navy band, so the map stands apart from the light sections round it */}
+      <section className="section surface-navy pmap-band">
         <div className="container-x">
-          <CoverageMap
-            regionList={false}
-            photos={[
-              { name: "crew-washing", alt: "שני אנשי צוות סאן פאוור שוטפים פאנלים סולאריים על גג, צילום אווירי" },
-              { name: "crew-rooftop", alt: "צוות סאן פאוור על גג תעשייתי מכוסה פאנלים סולאריים" },
-            ]}
-          />
+          <ProjectsMap />
         </div>
       </section>
 

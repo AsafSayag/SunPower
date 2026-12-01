@@ -1,0 +1,152 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { COVERAGE_TITLE, COVERAGE_TEXT } from "@/components/CoverageMap";
+import { mapProjects } from "@/content/projectsMap";
+import { DEAD_SEA, KINNERET, OUTLINE, smooth } from "@/lib/israelMap";
+
+// The map's own projection: the country alone, with a little room round it.
+const S = 150;
+const x = (lon: number) => 14 + (lon - 34.2) * 0.853 * S;
+const y = (lat: number) => 14 + (33.38 - lat) * S;
+const W = Math.ceil(x(35.95)) + 14;
+const H = Math.ceil(y(29.45)) + 14;
+const LAND = smooth(OUTLINE, x, y);
+
+/** The home page's coverage section: the heading and text above, and under them the country as a
+    plain, flat map with the company's systems marked on it by small round points. Pointing at a point on a
+    computer, or tapping it on a phone, opens a card with the system's photo, name, place and a
+    short text; another tap, a tap elsewhere or Escape closes it. The points are buttons, so the
+    cards open from the keyboard too. The points are in content/projectsMap.ts. */
+export default function ProjectsMap() {
+  const [open, setOpen] = useState<number | null>(null);
+  const [place, setPlace] = useState<{ left: number; top: number; mode: "side" | "above" | "below" } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const id = useId();
+
+  const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const show = useCallback((i: number) => {
+    window.clearTimeout(closeTimer.current);
+    setOpen(i);
+  }, []);
+  const hideSoon = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(null), 320); // time to move the pointer over to the card
+  };
+
+  // Place the card by its point. Where there is room beside the country (wide screens), level with
+  // the point on that side, west of the country first (away from the text beside the map), so it
+  // covers no other point; otherwise (phones) centred over the point, kept within the stage, under it
+  // in the upper half of the country and above it in the lower.
+  useEffect(() => {
+    if (open === null || !stage.current || !card.current) return setPlace(null);
+    const s = stage.current.getBoundingClientRect();
+    const point = stage.current.querySelector<HTMLElement>(`[data-pin="${open}"]`)!.getBoundingClientRect();
+    const map = stage.current.querySelector<HTMLElement>(".pmap-country")!.getBoundingClientRect();
+    const [cw, ch] = [card.current.offsetWidth, card.current.offsetHeight];
+    const cy = point.top + point.height / 2 - s.top;
+    const top = Math.min(Math.max(cy - ch / 2, 8), s.height - ch - 8);
+    // (the room counts up to the window's edge: the card may run out of the stage into the margin)
+    if (map.left > cw + 40) return setPlace({ left: map.left - s.left - 24 - cw, top, mode: "side" });
+    if (document.documentElement.clientWidth - map.right > cw + 40) return setPlace({ left: map.right - s.left + 24, top, mode: "side" });
+    const cx = point.left + point.width / 2 - s.left;
+    const left = Math.min(Math.max(cx - cw / 2, 8), s.width - cw - 8);
+    const below = cy < s.height * 0.5;
+    setPlace({ left, top: below ? point.bottom - s.top + 12 : point.top - s.top - 12, mode: below ? "below" : "above" });
+  }, [open]);
+
+  // A tap anywhere but on a point or the card, or Escape, closes the card.
+  useEffect(() => {
+    if (open === null) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.(".pmap-pin, .pmap-card")) setOpen(null);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  const p = open === null ? null : mapProjects[open];
+
+  return (
+    <div className="pmap">
+      <div className="section-head section-head--center reveal">
+        <h2 id="coverage-title" className="h2 heading-accent heading-accent--center">
+          {COVERAGE_TITLE}
+        </h2>
+        <p className="pmap-intro">{COVERAGE_TEXT}</p>
+      </div>
+
+      <div className="pmap-stage reveal" ref={stage}>
+        <div className="pmap-country" style={{ aspectRatio: `${W} / ${H}` }}>
+          <svg className="pmap-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            <path d={LAND} className="pmap-land" />
+            <path d={smooth(DEAD_SEA, x, y)} className="pmap-water" clipPath={`url(#${id}-clip)`} />
+            <ellipse cx={x(KINNERET.lon)} cy={y(KINNERET.lat)} rx="8" ry="14" className="pmap-water" />
+            <defs>
+              <clipPath id={`${id}-clip`}>
+                <path d={LAND} />
+              </clipPath>
+            </defs>
+          </svg>
+
+          <ul className="pmap-pins">
+            {mapProjects.map((pr, i) => (
+              <li key={`${pr.place}-${i}`} style={{ left: `${(x(pr.lon) / W) * 100}%`, top: `${(y(pr.lat) / H) * 100}%`, "--i": i } as React.CSSProperties}>
+                <button
+                  type="button"
+                  className="pmap-pin"
+                  data-pin={i}
+                  aria-expanded={open === i}
+                  aria-controls={`${id}-card`}
+                  aria-label={`${pr.name}, ${pr.place}`}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && hovers() && show(i)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && hovers() && hideSoon()}
+                  // Keyboard focus opens the card; a tap's focus does not, the tap's click does.
+                  onFocus={(e) => e.currentTarget.matches(":focus-visible") && show(i)}
+                  onClick={(e) => {
+                    // A mouse click lands on a card the hover already opened: leave it open.
+                    if (e.detail > 0 && hovers()) return show(i);
+                    setOpen((o) => (o === i ? null : i));
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div
+          ref={card}
+          id={`${id}-card`}
+          className="pmap-card"
+          role="region"
+          aria-live="polite"
+          aria-label={p ? `${p.name}, ${p.place}` : undefined}
+          data-open={p && place ? "" : undefined}
+          data-mode={place?.mode}
+          style={place ? { left: place.left, top: place.top } : undefined}
+          onPointerEnter={(e) => e.pointerType === "mouse" && open !== null && show(open)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && hovers() && hideSoon()}
+        >
+          {p && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/media/${p.photo}-960.${p.jpg ? "jpg" : "webp"}`} alt="" width={960} height={540} decoding="async" />
+              <div className="pmap-card-body">
+                <p className="pmap-card-name">{p.name}</p>
+                <p className="pmap-card-place">{p.place}</p>
+                <p className="pmap-card-text">{p.text}</p>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

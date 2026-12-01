@@ -109,6 +109,7 @@ p, li { text-wrap: pretty; }
    picture band has no padding of its own, so it is set apart by a margin of the other half. */
 body:has(.hero-film) :is(.hero-film, .service-panels) { margin-block-end: var(--section-y); }
 body:has(.hero-film) .safety-film { margin-block-start: var(--section-y); }
+body:has(.hero-film) .pmap-band { margin-block: var(--section-y); }
 /* The same on the inner pages. Their picture and dark bands: the photo or navy header that opens
    each page, the navy statement band (service page), the navy bands of the company page and the
    navy bands (automatic washing, knowledge centre). The header is set apart from what follows; the
@@ -511,16 +512,60 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
 .section:not(.surface-navy) .coverage-leader { stroke: color-mix(in srgb, var(--blue-500) 45%, transparent); }
 .section:not(.surface-navy) .coverage-leader-end { fill: var(--blue-500); }
 @media (hover: hover) { .section:not(.surface-navy) .coverage-pin:hover .coverage-label { fill: var(--accent-700); } }
-/* Home: a more compact module. The map is smaller, and on wider screens two field photos sit
-   side by side under the text; phones show the text and the map only. */
-.coverage--photos { gap: 1.5rem; }
-.coverage--photos .coverage-map { max-height: 30rem; max-width: 19rem; margin-inline: auto; }
-.coverage-photos { display: none; }
-@media (min-width: 48rem) {
-  .coverage--photos { grid-template-columns: 1fr minmax(15rem, 21rem); gap: clamp(2rem, 4vw, 3.5rem); }
-  .coverage--photos .coverage-map { max-width: none; max-height: 32rem; }
-  .coverage-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-block-start: 1.5rem; }
-  .coverage-photo { aspect-ratio: 4 / 3; background: var(--photo) center / cover no-repeat; border-radius: var(--radius-card); box-shadow: 0 18px 40px -24px rgba(2, 8, 20, 0.8); }
+/* ---------- Home: the country with the company's systems (ProjectsMap.tsx) ----------
+   On a navy band. The heading and text, then the country as a plain flat shape in a light blue
+   with a fine edge, no shadow or texture. The systems are small round points that drop in one
+   after another; pointing at one, tapping it or focusing it opens a white card with the system's
+   photo, name, place and text, beside the map, over the point or under it. */
+.pmap-intro { color: #d7e3f1; max-width: 44rem; margin: 1rem auto 0; }
+.pmap .heading-accent::after { background: var(--accent-400); }
+.pmap-stage { position: relative; isolation: isolate; display: grid; place-items: center; margin-block-start: clamp(1rem, 3vw, 2rem); padding-block: clamp(0.5rem, 2vw, 1.5rem); }
+.pmap-country { position: relative; height: clamp(28rem, 74svh, 44rem); max-width: 100%; }
+.pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pmap-land { fill: #c3d5ea; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; stroke-linejoin: round; }
+.pmap-water { fill: var(--navy-700); }
+.pmap-pins { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.pmap-pins li { position: absolute; translate: -50% -50%; animation: pmapDrop 0.7s var(--ease-brand) calc(0.3s + var(--i) * 0.08s) both; } /* the drop is on the item, so the tile's own transform stays free for hover */
+/* A point: a small brand-blue dot ringed in white over a soft halo that breathes; the button
+   round it is larger than the dot, so it is easy to tap. Pointed at or open, the dot grows and
+   turns navy and the halo holds still. */
+.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
+.pmap-pin::before { content: ""; width: 0.72rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 2.5px #fff, 0 3px 10px rgba(14, 31, 56, 0.35); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
+.pmap-pin::after { content: ""; position: absolute; inset: 0.2rem; z-index: -1; border-radius: 50%; background: rgba(74, 138, 209, 0.24); animation: pmapBreath 3.4s ease-in-out calc(var(--i) * 0.3s) infinite; pointer-events: none; transition: background-color 0.3s; }
+.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.4); background: var(--navy-900); }
+.pmap-pin:is(:hover, [aria-expanded="true"])::after { animation: none; transform: scale(1.15); background: rgba(74, 138, 209, 0.3); }
+.pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
+.pmap-pins li:has(.pmap-pin:is(:hover, :focus-visible, [aria-expanded="true"])) { z-index: 2; }
+.pmap-card { position: absolute; z-index: 5; top: 0; left: 0; width: min(17.5rem, calc(100% - 16px)); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lift), 0 0 0 1px rgba(14, 31, 56, 0.06);
+  opacity: 0; visibility: hidden; transform: translateY(calc(-100% + 8px)); transition: opacity 0.22s ease, transform 0.3s var(--ease-brand), visibility 0.22s; } /* above the tile: its foot at `top` */
+.pmap-card[data-open] { opacity: 1; visibility: visible; transform: translateY(-100%); }
+.pmap-card:is([data-mode="below"], [data-mode="side"]) { transform: translateY(-8px); } /* under or beside the point: its head at `top` */
+.pmap-card[data-mode="side"] { transform: translateX(-10px); }
+.pmap-card:is([data-mode="below"], [data-mode="side"])[data-open] { transform: none; }
+.pmap-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.pmap-card-body { padding: 0.85rem 1rem 1rem; }
+.pmap-card p { margin: 0; }
+.pmap-card-name { font-weight: 700; font-size: 1.05rem; line-height: 1.3; color: var(--navy-900); }
+.pmap-card-place { font-size: 0.88rem; font-weight: 600; color: var(--accent-700); margin-block-start: 0.1rem !important; }
+.pmap-card-text { font-size: 0.92rem; line-height: 1.55; color: var(--ink-700); margin-block-start: 0.45rem !important; }
+@keyframes pmapDrop { from { opacity: 0; transform: translateY(-14px) scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes pmapBreath { 0%, 100% { transform: scale(0.55); opacity: 0.5; } 50% { transform: scale(1); opacity: 1; } }
+/* Wide screens: the text and the map side by side and centred as a pair, the text first (on the
+   right), the map on its left, the heading and its line aligned to the start. A point's card opens
+   in the free space west of the map. */
+@media (min-width: 62rem) {
+  .pmap { display: grid; grid-template-columns: minmax(0, 28rem) auto; justify-content: center; align-items: center; column-gap: clamp(3rem, 7vw, 7rem); }
+  .pmap > .section-head { margin: 0; text-align: start; }
+  .pmap > .section-head .heading-accent--center::after { inset-inline-start: 0; transform: none; }
+  .pmap-intro { margin-inline: 0; }
+  .pmap-stage { margin-block-start: 0; }
+}
+@media (max-width: 47.99rem) {
+  .pmap-country { height: min(34rem, 150vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pmap-pins li, .pmap-pin::after { animation: none; }
+  .pmap-card { transition: none; }
 }
 /* The land: a soft glow, a shadow slab below, the surface, a light across it, then the lit edge */
 .coverage-aura { fill: var(--accent-400); opacity: 0.16; }
