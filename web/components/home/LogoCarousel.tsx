@@ -6,7 +6,7 @@ import { useDrift } from "@/components/useDrift";
 import type { Img } from "@/lib/site";
 
 const SPEED = 48; // pixels per second, the same steady pace in both rows
-const REPEAT = 2; // each loop unit repeats the row's logos, so a unit is wider than the screen
+const REPEAT = 1; // each row has enough logos to be wider than the screen, so a logo never shows twice at once
 const UNITS = 3; // units laid end to end; the row scrolls through the middle one and wraps
 
 /** Clients' logos on white cards in two rows that drift in opposite directions without end.

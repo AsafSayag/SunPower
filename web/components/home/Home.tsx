@@ -12,6 +12,7 @@ import ServicePanels from "@/components/home/ServicePanels";
 import SafetyPoints,{ type SafetyPoint } from "@/components/home/SafetyPoints";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
 import WhySteps from "@/components/home/WhySteps";
+import { clientLogos } from "@/content/clients";
 import type { FormField } from "@/lib/forms";
 import { footerGroups, headerContact, home as data, type Img } from "@/lib/site";
 
@@ -123,7 +124,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
           <div className="section-head section-head--center reveal">
             <h2 className="h2 heading-accent heading-accent--center">{home.clients.title}</h2>
           </div>
-          <LogoCarousel logos={home.clients.logos as Img[]} label={home.clients.title} />
+          <LogoCarousel logos={clientLogos} label={home.clients.title} />
           <div className="quotes">
             {home.clients.testimonials.map((t) => (
               <figure key={t.name} className="card quote reveal">
