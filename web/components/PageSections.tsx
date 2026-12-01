@@ -278,6 +278,17 @@ export default function PageSections({ page }: { page: Page }) {
   if (opening) rest = rest.replace(opening[0], "");
   const compare = service ? home?.gallery[1] : undefined;
 
+  // On the company page the lead opens the first section instead of the hero, beside the sentence
+  // that already follows it, so the photo carries only the title.
+  // There its first sentence stands as the statement and the second becomes its own paragraph; every
+  // paragraph before the first H2 keeps its last two words together, so no line ends on a lone word.
+  const leadInHero = page.slug !== ABOUT;
+  if (lead && !leadInHero) {
+    const cut = rest.search(/<h2>/);
+    const opening = (lead.replace(/<br>\s*/, "</p><p>") + rest.slice(0, cut)).replace(/ ([^\s<>]+[^\s]*)<\/p>/g, "&nbsp;$1</p>");
+    rest = opening + rest.slice(cut);
+  }
+
   const blocks = rest.split(/(?=<h2>)/).filter((b) => b.trim());
   const plain = blocks.length > 6; // long documents (privacy policy) read better as one column
   const forms = page.forms as FormField[][];
@@ -367,7 +378,7 @@ export default function PageSections({ page }: { page: Page }) {
       <PageHero
         trail={[{ name: page.crumb }]}
         titleHtml={h1?.[1] ?? page.crumb}
-        lead={lead ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
+        lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
         statementHtml={opening?.[1]}
         actions={
           service && forms.length > 0 ? (

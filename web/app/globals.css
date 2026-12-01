@@ -1002,12 +1002,17 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 
 /* ============================================================
    The company page (PageSections, .inner--about), laid out as an editorial page; its text is the
-   converted text, untouched. The paragraph after the hero is the page's lead, centred and larger.
+   converted text, untouched. The first section holds the page's lead and the sentence after it, centred.
    A section with photos sets them beside its text (.about-split), the sides swapping from one such
    section to the next; a section of text alone sets its heading beside its paragraphs.
    ============================================================ */
 .inner--about > .page-section:first-of-type .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
-.inner--about > .page-section:first-of-type .prose p { max-width: none; font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.65; font-weight: 600; color: var(--navy-900); text-wrap: balance; }
+.inner--about > .page-section:first-of-type .prose p { max-width: 44rem; margin-inline: auto; font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.75; color: var(--ink-700); text-wrap: pretty; }
+/* The statement: the lead's first sentence, large and bold; a short accent rule; then the rest as body text. */
+.inner--about > .page-section:first-of-type .prose p:first-child { max-width: 46rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.45; font-weight: 700; color: var(--navy-950); text-wrap: balance; }
+.inner--about > .page-section:first-of-type .prose p:nth-child(2)::before { content: ""; display: block; width: 3rem; height: 3px; border-radius: 3px; background: var(--accent-500); margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem); }
+.inner--about > .page-section:first-of-type .prose p:nth-child(2) { margin-block-start: clamp(1.5rem, 3vw, 2.25rem); }
+.inner--about > .page-section:first-of-type .prose p + p:not(:nth-child(2)) { margin-block-start: 0.85rem; }
 
 /* The section of text alone ("our vision") is a dark band that breaks the run of light sections,
    in the colours of the statement band on the service page. "למה אנחנו כאן", text alone too since
