@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import AutoWash from "@/components/AutoWash";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FormJump from "@/components/FormJump";
-import FeatureCarousel from "@/components/FeatureCarousel";
+import ServiceMosaic, { type MosaicItem } from "@/components/ServiceMosaic";
 import Founders, { type Founder } from "@/components/Founders";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
@@ -22,22 +22,52 @@ const FORM = /<div data-form="(\d+)"><\/div>/;
 // Up to three short blocks right before a form are its introduction.
 const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 
-// Pages whose grid of service cards is shown as an endless drifting row instead of a grid.
-const FEATURE_CAROUSEL = new Set(["תחזוקה-כוללת1"]);
+// Pages whose grid of service cards is shown as a photo mosaic (ServiceMosaic) instead of a grid.
+// The cards carry only small icons, so each service is shown with a photo from the company's own
+// field footage in /public/media, chosen by the card's title.
+const MOSAIC_PHOTOS: Record<string, Record<string, MosaicItem["photo"]>> = {
+  "תחזוקה-כוללת1": {
+    "ניטור וקבלת החלטות": media("roof-long", "jpg", 960, 1440),
+    "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
+    "מערך ניהולי ללקוח": media("roof-wide", "webp", 960, 1920),
+    "תחזוקת שבר": media("crew-rooftop", "jpg", 640, 960),
+    "גיזום שדות קרקעיים ומאגרי מים": media("reservoir-wide", "webp", 960, 1920),
+    "איתור תקלות בצילום תרמי": media("panels-close", "webp", 960, 1920),
+    "תיקון ליקויי בטיחות": media("crew-washing", "jpg", 640, 960),
+  },
+};
 const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
+const FEATURE = /<h3 class="feature-title">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g;
+
+function media(name: string, ext: string, small: number, large: number): MosaicItem["photo"] {
+  return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w` };
+}
+
+const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+/** The cards of a feature grid, each with its photo. Every card needs one: a card without a photo
+    would drop out of the page, so its absence fails the build instead. */
+function mosaicItems(cards: string, photos: Record<string, MosaicItem["photo"]>): MosaicItem[] {
+  return [...cards.matchAll(FEATURE)].map(([, h, p]) => {
+    const title = text(h);
+    if (!photos[title]) throw new Error(`No mosaic photo for the card "${title}"`);
+    return { title, text: text(p), photo: photos[title] };
+  });
+}
 
 function Blocks({ html, page }: { html: string; page: Page }) {
   const galleries = (page as Page & { galleries?: GalleryItem[][] }).galleries ?? [];
   return (
     <>
       {html.split(MARKER).map((part, i) => {
-        const grid = FEATURE_CAROUSEL.has(page.slug) ? part.match(FEATURE_GRID) : null;
+        const photos = MOSAIC_PHOTOS[page.slug];
+        const grid = photos ? part.match(FEATURE_GRID) : null;
         if (grid) {
           const [before, after] = [part.slice(0, grid.index), part.slice(grid.index! + grid[0].length)];
           return (
             <Fragment key={i}>
               {before.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: before }} />}
-              <FeatureCarousel cards={grid[1]} />
+              <ServiceMosaic items={mosaicItems(grid[1], photos!)} />
               {after.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: after }} />}
             </Fragment>
           );

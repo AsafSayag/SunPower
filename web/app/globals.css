@@ -707,8 +707,8 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .prose .feature-title::after { display: none; }
 .prose .feature-title { font-size: 1.25rem; margin: 0 0 0.4rem; padding: 0; max-width: none; }
 .feature p { margin: 0; font-size: 1.02rem; color: var(--ink-700); }
-/* The service cards as an endless drifting row (FeatureCarousel, useDrift): the row clips its track
-   and fades out at both ends; each copy of the cards reads right to left. */
+/* An endless drifting row of cards (CardCarousel, useDrift): the row clips its track and fades out
+   at both ends; each copy of the cards reads right to left. */
 .feature-carousel { margin-block: 2rem; }
 .feature-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.5rem 2rem; margin-block-end: -1.5rem; cursor: grab; user-select: none; -webkit-user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
@@ -718,6 +718,41 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .feature-unit { direction: rtl; }
 .feature-unit .feature { flex: 0 0 auto; width: clamp(15.5rem, 24vw, 19rem); }
 .feature-unit img { pointer-events: none; -webkit-user-drag: none; }
+/* A page's service cards as a photo mosaic (ServiceMosaic.tsx), full width, all of them always in
+   view: three columns of squares in two rows beside one tall tile (the last card), split by thin
+   white lines. Each tile shows its photo under a shade, the name at the foot; under the pointer, or
+   when tapped or focused, the shade deepens, the photo eases in and the card's text opens. The tiles
+   rise in one after another as they come into view (Motion.tsx, .reveal).
+   It runs out over the page's side margins to the screen's edges (up to the widest page, 1920px).
+   Phones: the tall tile on top as a wide picture, the squares two by two under it. */
+.mosaic { list-style: none; padding: 0; margin-block: 2rem; margin-inline: calc(-1 * var(--gutter)); display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr; grid-template-rows: 1fr 1fr; gap: 3px; height: clamp(34rem, calc(100svh - 5rem), 52rem); background: #fff; }
+.mosaic-tile { position: relative; isolation: isolate; overflow: clip; margin: 0; background: var(--navy-950); color: #fff; outline: none; }
+.mosaic-tile:last-child { grid-column: 4; grid-row: 1 / span 2; }
+.mosaic-tile img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand); }
+.mosaic-tile::before, .mosaic-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity 0.44s ease-out; }
+.mosaic-tile::before { background: linear-gradient(to top, rgba(14, 31, 56, 0.92) 0%, rgba(14, 31, 56, 0.6) 30%, rgba(14, 31, 56, 0.18) 65%, rgba(14, 31, 56, 0.1) 100%); }
+.mosaic-tile::after { background: rgba(14, 31, 56, 0.78); opacity: 0; }
+.mosaic-text { position: absolute; inset-inline: clamp(1rem, 1.8vw, 1.75rem); inset-block-end: clamp(1rem, 1.8vw, 1.75rem); }
+.mosaic-title { margin: 0; padding: 0; max-width: none; color: #fff; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; font-size: clamp(1.1rem, 1.6vw, 1.6rem); text-wrap: balance; }
+.mosaic-tile:last-child .mosaic-title { font-size: clamp(1.4rem, 2.4vw, 2.5rem); }
+.mosaic-summary { margin: 0; max-width: 30rem; max-height: 0; overflow: hidden; opacity: 0; color: #e3ecf6; font-size: 0.98rem; line-height: 1.55; transition: max-height 0.44s ease-out, opacity 0.44s ease-out, margin 0.44s ease-out; }
+.mosaic-tile:is(:hover, :focus-within, :focus)::before { opacity: 0; }
+.mosaic-tile:is(:hover, :focus-within, :focus)::after { opacity: 1; }
+.mosaic-tile:is(:hover, :focus-within, :focus) img { transform: none; }
+.mosaic-tile:is(:hover, :focus-within, :focus) .mosaic-summary { max-height: 12rem; opacity: 1; margin-block-start: 0.5rem; }
+.mosaic-tile:focus-visible { box-shadow: inset 0 0 0 3px var(--accent-400); }
+@media (max-width: 47.99rem) {
+  .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; height: auto; }
+  .mosaic-tile { aspect-ratio: 1; }
+  .mosaic-tile:last-child { order: -1; grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 10; }
+  .mosaic-text { inset-inline: 0.85rem; inset-block-end: 0.85rem; }
+  .mosaic-title { font-size: clamp(1rem, 4.4vw, 1.2rem); }
+  .mosaic-tile:last-child .mosaic-title { font-size: clamp(1.3rem, 6vw, 1.75rem); }
+  .mosaic-summary { font-size: 0.86rem; line-height: 1.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-tile img, .mosaic-summary, .mosaic-tile::before, .mosaic-tile::after { transition: none; }
+}
 /* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
    about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
 .card-carousel .feature-track, .card-carousel-unit { list-style: none; margin: 0; padding: 0; }
