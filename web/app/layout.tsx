@@ -44,6 +44,16 @@ const googleSansHebrew = localFont({
   ],
 });
 
+/* Bebas Neue, tall condensed capitals, only for the English slogan in the home page's opening film
+   (HeroVideo). Latin letters only; kept in app/fonts like Google Sans. */
+const bebasNeue = localFont({
+  src: "./fonts/bebas-neue-latin.woff2",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+  variable: "--font-slogan",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // The existing Search Console property is verified by this tag on the old site.
@@ -60,7 +70,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he-IL" dir="rtl" className={googleSans.variable}>
+    <html lang="he-IL" dir="rtl" className={`${googleSans.variable} ${bebasNeue.variable}`}>
       <body>
         {/* The backdrop of every light section: a very pale sky with slow drifting light. */}
         <div className="page-aura" aria-hidden="true">
