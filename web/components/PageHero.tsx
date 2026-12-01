@@ -1,8 +1,9 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import HeroField from "@/components/HeroField";
 
-/** A field photo behind the hero. `name` is a file pair in /public/media: <name>-960.webp and <name>-1920.webp. */
-export type HeroImage = { name: string; alt: string; focus?: string };
+/** A field photo behind the hero. `name` is a file pair in /public/media: <name>-960.webp and <name>-1920.webp.
+    `shade: "black"` lays a black gradient over it instead of the navy one, for bright photos. */
+export type HeroImage = { name: string; alt: string; focus?: string; shade?: "black" };
 
 type Props = {
   trail: { name: string; path?: string }[];
@@ -20,7 +21,7 @@ type Props = {
 /** Opening band of every inner page: breadcrumb, the page's single H1 and an optional lead.
     With `image` the band opens on a photo from the field; without it, on the drawn field of panels. */
 export default function PageHero({ trail, title, titleHtml, lead, meta, statementHtml, actions, aside, image }: Props) {
-  const cls = ["page-hero", aside && "page-hero--split", image && "page-hero--photo"].filter(Boolean).join(" ");
+  const cls = ["page-hero", aside && "page-hero--split", image && "page-hero--photo", image?.shade === "black" && "page-hero--black"].filter(Boolean).join(" ");
   return (
     <header className={cls}>
       {image ? (
