@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { footerGroups, getPage } from "@/lib/site";
+
+/** Photo for each service, from the company's own field footage in /public/media
+    (a smaller and a larger file each). Keyed by the service page's slug. */
+const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = {
+  "שטיפת-מערכות-סולאריות": {
+    src: "/media/crew-washing-960.jpg",
+    srcSet: "/media/crew-washing-640.jpg 640w, /media/crew-washing-960.jpg 960w",
+  },
+  "מערכת-שטיפה-אוטומטית": {
+    src: "/media/panels-close-1920.webp",
+    srcSet: "/media/panels-close-960.webp 960w, /media/panels-close-1920.webp 1920w",
+  },
+  "תחזוקה-כוללת1": {
+    src: "/media/roof-team-1920.webp",
+    srcSet: "/media/roof-team-960.webp 960w, /media/roof-team-1920.webp 1920w",
+    focus: "40% 35%",
+  },
+  "יזמות-משותפת1": {
+    src: "/media/reservoir-sunny-1672.webp",
+    srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
+  },
+};
+
+/** The four services as tall photo columns side by side. The one under the pointer (or keyboard
+    focus) widens and darkens, and the page's own summary opens under its name. On phones and
+    tablets the columns stack as wide rows. Names and summaries come from the converted site. */
+export default function ServicePanels() {
+  const group = footerGroups.find((g) => g.title === "השירותים שלנו");
+  if (!group) return null;
+  const items = group.links.map((l) => {
+    const slug = decodeURIComponent(l.href).replace(/^\/|\/$/g, "");
+    return { href: l.href, name: l.text, text: getPage(slug)?.description ?? "", photo: PHOTOS[slug] };
+  });
+
+  return (
+    <section className="service-panels" aria-labelledby="service-panels-title">
+      <div className="container-x">
+        <div className="section-head section-head--center reveal">
+          <h2 id="service-panels-title" className="h2 heading-accent heading-accent--center">
+            {group.title}
+          </h2>
+        </div>
+      </div>
+      <ul className="sp-panels">
+        {items.map((s) => (
+          <li key={s.href} className="sp-panel reveal">
+            <Link href={s.href}>
+              {s.photo && (
+                <span className="sp-panel-media" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={s.photo.src}
+                    srcSet={s.photo.srcSet}
+                    sizes="(min-width: 62rem) 50vw, 100vw"
+                    alt=""
+                    width={1920}
+                    height={1080}
+                    loading="lazy"
+                    decoding="async"
+                    style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
+                  />
+                </span>
+              )}
+              <span className="sp-panel-text">
+                <span className="sp-panel-name">{s.name}</span>
+                {s.text && <span className="sp-panel-summary">{s.text}</span>}
+              </span>
+              <svg className="sp-panel-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

@@ -8,7 +8,8 @@ import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
 import LogoCarousel from "@/components/home/LogoCarousel";
 import SafetyFilm from "@/components/home/SafetyFilm";
-import SafetyPoints, { type SafetyPoint } from "@/components/home/SafetyPoints";
+import ServicePanels from "@/components/home/ServicePanels";
+import SafetyPoints,{ type SafetyPoint } from "@/components/home/SafetyPoints";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
 import WhySteps from "@/components/home/WhySteps";
 import type { FormField } from "@/lib/forms";
@@ -80,6 +81,10 @@ export default function Home({ fields }: { fields: FormField[] }) {
         <AboutStory title={home.about.title} paragraphs={home.about.paragraphs} cta={home.about.cta} />
       </section>
 
+      <ServicePanels />
+
+      <WhySteps title={home.why.title} items={home.why.items} />
+
       <section className="safety-film" aria-labelledby="safety-title">
         <SafetyFilm />
         <div className="container-x">
@@ -92,8 +97,6 @@ export default function Home({ fields }: { fields: FormField[] }) {
           </div>
         </div>
       </section>
-
-      <WhySteps title={home.why.title} items={home.why.items} />
 
       <section className="section ba-section surface-alt">
         <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="שטיפת מאגר ענות" />
