@@ -48,6 +48,9 @@
   --container: calc(1600px + 2 * var(--gutter));
   /* The one vertical rhythm of the site: the space at the top and bottom of every band. */
   --section-y: clamp(2.25rem, 4.5vw, 3.75rem);
+  /* The home page's rhythm, wider, as landing pages of this kind space their sections: 48px on a
+     phone (96px between two sections), growing to 80px from about 1340px wide (160px between). */
+  --section-y-home: clamp(3rem, 6vw, 5rem);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -101,6 +104,14 @@ p, li { text-wrap: pretty; }
 /* ---------- Layout ---------- */
 .container-x { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section-y); position: relative; isolation: isolate; }
+/* Every band of the home page (the page with the opening film) takes the home rhythm, the footer too.
+   One gap everywhere: from the end of one section to the start of the next is twice --section-y,
+   whether the neighbour is text or a full-width picture band (the opening film, the services strip,
+   the safety film). A text band brings half of it as its own padding; a picture band has no padding
+   of its own, so it is set apart by a margin of the other half. */
+body:has(.hero-film) { --section-y: var(--section-y-home); }
+body:has(.hero-film) :is(.hero-film, .service-panels) { margin-block-end: var(--section-y); }
+body:has(.hero-film) .safety-film { margin-block-start: var(--section-y); }
 .surface-alt { background: var(--surface-alt); }
 .surface-navy { background: var(--navy-900); color: #fff; }
 .surface-navy .h2, .surface-navy .h3 { color: #fff; }
@@ -439,6 +450,11 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 @media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 115vh); } }
 .ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
 .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - var(--header-h) - 11.5rem) * 1.5)); }
+/* Home: the stage opens the full gap below the safety film (twice --section-y, which also clears the
+   header once it is pinned) and its content starts there rather than centring, so the gap is the
+   same on every screen; the picture shrinks to keep the stage within the screen. */
+body:has(.hero-film) .ba-pin[data-pin="true"] .ba-stage { justify-content: flex-start; padding-block-start: max(calc(2 * var(--section-y)), calc(var(--header-h) + 1rem)); }
+body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - 2 * var(--section-y) - 8rem) * 1.5)); }
 /* On phones the comparison is far shorter than the screen; a full-height stage would leave a screen's
    worth of empty space around it. There the stage is as tall as its content and sticks under the
    header, and an empty block after it gives the scroll it stays pinned for. */
@@ -446,6 +462,7 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
   .ba-pin[data-pin="true"] { height: auto; }
   .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 90vh; }
   .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
+  body:has(.hero-film) .ba-pin[data-pin="true"] .ba-stage { padding-block-start: calc(2 * var(--section-y)); }
 }
 
 /* ---------- Clients ---------- */
@@ -562,7 +579,7 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 
 /* ---------- Contact ---------- */
 .contact-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: start; grid-template-columns: 1fr; }
-@media (min-width: 56rem) { .contact-grid { grid-template-columns: 1fr 1fr; } .contact-side { align-self: center; } }
+@media (min-width: 56rem) { .contact-grid { grid-template-columns: 1fr 1fr; } .contact-side { align-self: center; } body:has(.hero-film) .contact-side { align-self: start; } } /* home: the heading starts where every other band's does */
 /* Beside the form: each way to reach us is a round blue icon (the same as on the contact page)
    and the detail beside it, the name small above the number; no card around them. The block is
    centred: the office phone and the email side by side (stacked, centred, where they do not fit),
