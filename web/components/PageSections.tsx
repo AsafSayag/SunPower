@@ -71,11 +71,26 @@ const ABOUT = "אודות-החברה-1";
 // The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
 // that section then stands on its own, without the two field photos the old page set beside it.
 const WHY = "למה אנחנו כאן";
-// Roles and bios to come from the client (30.11.2026); until then each card shows the name and
-// "מייסד שותף".
+// The founders' bios, in the client's words (01.12.2026).
 const FOUNDERS: Founder[] = [
-  { name: "אוריין", role: "מייסד שותף", photo: "founder-orian", alt: "אוריין, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות" },
-  { name: "עיליי", role: "מייסד שותף", photo: "founder-ilay", alt: "עיליי, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות" },
+  {
+    name: "אוריין",
+    bio: [
+      "בעל תואר ראשון בשיווק ומנהל עסקים, איש של אנשים ושל פתרונות. הוא מאמין שבבסיס של כל שיתוף פעולה טוב עומדים יחס אישי, זמינות ושקיפות מלאה מול הלקוח.",
+      "הוא אוהב שהכול מסודר ומקצועי ומקפיד על כל פרט, ממענה ללקוח ועד סיום העבודה בשטח. ומחוץ לעבודה? שחקן טניס לא רע בכלל",
+    ],
+    photo: "founder-orian",
+    alt: "אוריין, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
+  },
+  {
+    name: "עילי",
+    bio: [
+      "עילי שירת ביחידת קומנדו וממשיך לשרת כלוחם פעיל במילואים. את המשמעת, הדיוק והאחריות שרכש בשירות הוא מביא איתו לכל פרויקט.",
+      "כמייסד וכמנהל המקצועי של החברה הוא מפתח פתרונות תחזוקה עצמאיים ויצירתיים, ופועל בנחישות כדי שכל מערכת תעבוד במיטבה.",
+    ],
+    photo: "founder-ilay",
+    alt: "עילי, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
+  },
 ];
 // The photo that opens each page, from the company's own drone footage. Pages not listed here
 // (the washing page with its comparison, and the legal documents) keep the drawn field of panels.

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const PHOTOS = [
-  { name: "team-arms", width: 1068, height: 708, alt: "אוריין ועיליי, מייסדי סאן פאוור, בחולצות לבנות וידיים שלובות", focus: "52% 50%" },
-  { name: "team-thumbs", width: 1528, height: 1016, alt: "אוריין ועיליי, מייסדי סאן פאוור, מחייכים ומצביעים אל המצלמה", focus: "50% 50%" },
+  { name: "team-arms", width: 1068, height: 708, alt: "אוריין ועילי, מייסדי סאן פאוור, בחולצות לבנות וידיים שלובות", focus: "52% 50%" },
+  { name: "team-thumbs", width: 1528, height: 1016, alt: "אוריין ועילי, מייסדי סאן פאוור, מחייכים ומצביעים אל המצלמה", focus: "50% 50%" },
 ];
 
 /** The founders: the formal photo first, and once the whole frame is on screen (its middle at about
