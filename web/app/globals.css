@@ -38,6 +38,8 @@
   --accent-700: #1d5592;
   /* Warm light of the sun, used only as a glow on dark surfaces */
   --sun-400: #ffc46b;
+  /* The bright leaf green of the logo */
+  --leaf-500: #58a44c;
 
   --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Page width, as the client set it: side padding 16px on a 390px phone, 80px at 1440px and 160px
@@ -262,7 +264,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .hero-film-logo { width: clamp(7.5rem, 12vw, 11rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1s var(--ease-brand) 0.2s both; }
 .hero-film-slogan { margin: 0; font-family: var(--font-slogan), "Arial Narrow", sans-serif; font-size-adjust: none; font-weight: 400; font-size: clamp(2.1rem, 4.4vw, 5rem); line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35); }
 .hero-film-slogan span { display: inline-block; animation: brandRise 1s var(--ease-brand) 0.45s both; }
-.hero-film-slogan span + span { animation-delay: 0.65s; color: var(--accent-400); }
+.hero-film-slogan span + span { animation-delay: 0.65s; color: var(--leaf-500); }
 @media (max-width: 36rem) { .hero-film-slogan span { display: block; } }
 @keyframes brandRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
