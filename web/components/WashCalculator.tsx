@@ -20,7 +20,7 @@ export default function WashCalculator() {
   const [kw, setKw] = useState(100);
 
   return (
-    <section className="calc" dir="rtl">
+    <section id="wash-calc" className="calc" dir="rtl" aria-labelledby="wash-calc-title">
       <h2 id="wash-calc-title">לחישוב הרווח השנתי שלך לפי גודל המערכת בקילוואט (KW)</h2>
       <div className="calc-row">
         <output htmlFor="washRange">{fmt.format(kw)}</output>

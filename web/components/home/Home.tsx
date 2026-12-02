@@ -186,7 +186,8 @@ export default function Home({ fields }: { fields: FormField[] }) {
                 </li>
               ))}
             </ul>
-            <Link href={home.contact.calc.href} className="btn btn--arrow">
+            {/* Straight to the calculator on the washing page (WashCalculator.tsx, #wash-calc), not to that page's top */}
+            <Link href={`${home.contact.calc.href}#wash-calc`} className="btn btn--arrow">
               {home.contact.calc.text}
             </Link>
           </div>
