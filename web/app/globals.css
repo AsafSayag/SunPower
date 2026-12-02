@@ -447,6 +447,8 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .ba-tag { position: absolute; inset-block-end: 0.75rem; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: rgba(14, 31, 56, 0.72); color: #fff; pointer-events: none; }
 .ba-tag--before { inset-inline-end: 0.75rem; }
 .ba-tag--after { inset-inline-start: 0.75rem; background: var(--accent-500); color: var(--navy-950); }
+/* The washing page's projects show their photos without the "לפני" and "אחרי" badges */
+.inner--service .ba-tag { display: none; }
 /* Featured comparison: held in place while the scroll washes the panel (data-pin is set by the script,
    so without it, or with reduced motion, this is a plain section). */
 .ba-stage { padding-block-start: var(--section-y); background: var(--surface-alt); }
