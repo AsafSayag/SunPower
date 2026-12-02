@@ -25,49 +25,28 @@ function Slider({ before, after }: { before: Img; after: Img }) {
   );
 }
 
-/* The picture's own frame, and the brush that sweeps it from the top down.
-   The head is drawn in its own units, with its origin at the middle of the bristle tips, and scaled
-   so its bar is a little wider than the picture and one pass cleans all of it. HEAD_W sets its size:
-   a longer bar in its own units makes the bristles, bar and fitting smaller beside the picture. Built from whole numbers so the server and the browser draw the same. */
+/* The picture's own frame, and the bar that sweeps it from the top down, in picture units.
+   A slim dark bar a little wider than the picture, with a blue light hanging under it that fades
+   down and toward the ends. Built from whole numbers so the server and the browser draw the same. */
 const W = 1200;
 const H = 800;
-const HEAD_W = 2000;
-const HALF = HEAD_W / 2; // the bar's half length; the bristles stop 20 short of its ends
-const SCALE = (W + 20) / HEAD_W;
-const BRISTLE = 130; // the bristles' length, in head units
-const SOFT = 24; // the soft edge of the clean part, in picture units
-const TRAVEL = H + BRISTLE * SCALE; // the tips go from the top edge until the bristles have left the bottom one
+const BAR = 14; // the bar's thickness
+const GLOW = 110; // how far the light reaches under the bar
+const SOFT = 24; // the soft edge of the clean part
+const TRAVEL = H + BAR + GLOW; // the bar goes from the top edge until its light has left the bottom one
 
-/** A fixed pseudo-random number (0-999) for item `i`, so every visit draws the same brush. */
+/** A fixed pseudo-random number (0-999) for item `i`, so every visit draws the same light. */
 const hash = (i: number, salt: number) => (Math.imul(i + salt, 2654435761) >>> 0) % 1000;
 
-/* The bristles' uneven tips, every 10 units along the bar. */
-const TIPS = (() => {
-  const pts: string[] = [];
-  const edge = HALF - 20;
-  for (let x = edge; x >= -edge; x -= 10) pts.push(`${x} ${(hash(x + 2000, 5) % 9) - 3}`);
-  return `M${-edge} ${-BRISTLE} L${edge} ${-BRISTLE} L${pts.join(" L")} Z`;
-})();
-/* Single strands, darker and lighter than the rest, scattered along the bristles. */
-const STRANDS = Array.from({ length: 90 }, (_, i) => {
+/* Fine streaks of light in the glow, of uneven length and brightness. */
+const RAYS = Array.from({ length: 260 }, (_, i) => {
   const h = hash(i, 11);
-  return { x: -(HALF - 25) + ((h * 37) % (HEAD_W - 50)), w: 1.5 + (h % 3), dark: i % 3 !== 0, end: -4 + (h % 9) };
-});
-/* Water left on the glass behind the brush (above it), in picture units from the tips' line. */
-const DROPS = Array.from({ length: 26 }, (_, i) => {
-  const h = hash(i, 7);
-  return { x: 30 + ((h * 41) % (W - 60)), y: -30 - (h % 170), r: 3 + (h % 7) };
-});
-const STREAKS = Array.from({ length: 12 }, (_, i) => {
-  const h = hash(i, 23);
-  return { x: 60 + i * 98 + (h % 40), len: 120 + (h % 160), w: 1.5 + (h % 2), o: 0.18 + (h % 20) / 100 };
+  return { x: 40 + ((h * 37 + i * 7) % (W - 80)), len: 14 + (h % 38), w: 0.6 + (h % 3) * 0.4, o: 0.12 + (h % 30) / 100 };
 });
 
-/** The featured comparison, scrubbed clean as the visitor scrolls, after a real panel being washed
-    with a soapy brush: the picture stays in place while a wide panel brush, its blue bristles down,
-    sweeps it straight from the top down. The clean
-    glass shows above it with a soft edge, under a film of water with fine streaks and drops that
-    dries away behind it; once all of it is clean a gleam of light runs over the glass. The page
+/** The featured comparison, scrubbed clean as the visitor scrolls: the picture stays in place while
+    a slim bar with a blue light under it sweeps it from the top down, the clean glass showing above
+    it with a soft edge. Once all of it is clean a gleam of light runs over the glass. The page
     moves on once it is fully clean. Dragging with the mouse (or the arrow keys) takes over from the
     scroll; with less motion it rests half done. */
 function Featured({ before, after, heading }: { before: Img; after: Img; heading: string }) {
@@ -144,8 +123,8 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
   }, []);
 
   const t = clean / 100;
-  const tips = t * TRAVEL; // the bristle tips' line, in picture units
-  const done = Math.min(H, Math.max(0, tips)); // how far down the glass is clean
+  const bar = t * TRAVEL - GLOW; // the bar's lower edge, in picture units
+  const done = Math.min(H, Math.max(0, bar)); // how far down the glass is clean
   const working = t > 0 && t < 1;
 
   return (
@@ -176,74 +155,47 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
                   <stop offset="0" stopColor="#fff" />
                   <stop offset="1" stopColor="#000" />
                 </linearGradient>
-                <linearGradient id="scrub-wet" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#e8f5ff" stopOpacity="0" />
-                  <stop offset="1" stopColor="#e8f5ff" stopOpacity="0.24" />
-                </linearGradient>
-                {/* the bar: light grey with a brighter top edge */}
+                {/* the bar: dark graphite, a light top edge and a darker underside */}
                 <linearGradient id="scrub-bar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#f6f7f9" />
-                  <stop offset="0.38" stopColor="#eef0f3" />
-                  <stop offset="0.42" stopColor="#d9dde3" />
-                  <stop offset="1" stopColor="#cfd4db" />
+                  <stop offset="0" stopColor="#8a929c" />
+                  <stop offset="0.18" stopColor="#4a525c" />
+                  <stop offset="0.6" stopColor="#2a3038" />
+                  <stop offset="1" stopColor="#161a20" />
                 </linearGradient>
-                {/* the bristles: fine strands in a few blues, side by side */}
-                <pattern id="scrub-strands" patternUnits="userSpaceOnUse" width="14" height="200">
-                  <rect width="14" height="200" fill="#2a7ad6" />
-                  <rect x="0" width="3" height="200" fill="#0d4fae" />
-                  <rect x="3" width="4" height="200" fill="#3a8ce8" />
-                  <rect x="7" width="2" height="200" fill="#0a2f6b" />
-                  <rect x="9" width="3" height="200" fill="#4f9ff2" />
-                  <rect x="12" width="2" height="200" fill="#1c68c9" />
-                </pattern>
+                {/* the light under it: strong blue at the bar, fading down */}
+                <linearGradient id="scrub-glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#2f86e0" stopOpacity="1" />
+                  <stop offset="0.3" stopColor="#5fa4ea" stopOpacity="0.8" />
+                  <stop offset="0.55" stopColor="#a9cbf0" stopOpacity="0.45" />
+                  <stop offset="1" stopColor="#dbe8f7" stopOpacity="0" />
+                </linearGradient>
+                {/* the light fades toward both ends of the bar */}
+                <linearGradient id="scrub-ends" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#000" />
+                  <stop offset="0.05" stopColor="#fff" />
+                  <stop offset="0.95" stopColor="#fff" />
+                  <stop offset="1" stopColor="#000" />
+                </linearGradient>
+                <mask id="scrub-glow-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={GLOW}>
+                  <rect width={W} height={GLOW} fill="url(#scrub-ends)" />
+                </mask>
               </defs>
 
               <image href={before.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
               <image href={after.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" mask="url(#scrub-mask)" />
 
               {working && (
-                <g className="ba-water" aria-hidden="true">
-                  {/* the wet film behind the brush, brightest right above the bristles */}
-                  <rect y={done - 220} width={W} height="220" fill="url(#scrub-wet)" />
-                  {/* fine streaks the bristles leave, running the way it moves */}
-                  {STREAKS.map((k) => (
-                    <line key={k.x} x1={k.x} x2={k.x} y1={done - k.len} y2={done} stroke="#ffffff" strokeOpacity={k.o} strokeWidth={k.w} strokeLinecap="round" />
-                  ))}
-                  {/* drops on the glass, each with a bright edge and a glint */}
-                  {DROPS.map((d, i) => (
-                    <g key={i}>
-                      <circle cx={d.x} cy={done + d.y} r={d.r} fill="#cfe8ff" fillOpacity="0.18" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" />
-                      <circle cx={d.x - d.r * 0.35} cy={done + d.y - d.r * 0.35} r={d.r * 0.28} fill="#ffffff" fillOpacity="0.9" />
-                    </g>
-                  ))}
-                </g>
-              )}
-
-              {working && (
-                <g transform={`translate(${W / 2} ${tips.toFixed(1)}) scale(${SCALE.toFixed(4)})`} aria-hidden="true">
-                  <g>
-                    {/* a soft shadow under the head on the glass */}
-                    <rect x={-(HALF - 10)} y="-198" width={HEAD_W - 20} height="212" rx="34" fill="#020814" opacity="0.18" transform="translate(10 12)" />
-                    {/* the bristles: blue strands with uneven tips and a band of sheen */}
-                    <path d={TIPS} fill="url(#scrub-strands)" />
-                    <g strokeLinecap="butt">
-                      {STRANDS.map((k, i) => (
-                        <line key={i} x1={k.x} x2={k.x} y1={-BRISTLE} y2={k.end} stroke={k.dark ? "#061f47" : "#7cbaff"} strokeOpacity={k.dark ? 0.55 : 0.5} strokeWidth={k.w} />
-                      ))}
-                    </g>
-                    <rect x={-(HALF - 20)} y="-94" width={HEAD_W - 40} height="20" fill="#ffffff" opacity="0.16" />
-                    {/* the bar that holds them */}
-                    <rect x={-HALF} y="-200" width={HEAD_W} height="72" rx="36" fill="url(#scrub-bar)" stroke="#aab1ba" strokeWidth="2.5" />
-                    {/* the fitting on top of the bar: a plate, a ribbed stem and a knob */}
-                    <rect x="-76" y="-214" width="152" height="32" rx="7" fill="#25282d" />
-                    <rect x="-26" y="-280" width="52" height="70" rx="12" fill="#25282d" />
-                    <g stroke="#3d4249" strokeWidth="2.5">
-                      {[-14, -7, 0, 7, 14].map((x) => (
-                        <line key={x} x1={x} x2={x} y1="-271" y2="-214" />
-                      ))}
-                    </g>
-                    <circle cy="-292" r="14" fill="#25282d" />
+                <g transform={`translate(0 ${bar.toFixed(1)})`} aria-hidden="true">
+                  {/* the light under the bar, with fine streaks */}
+                  <g mask="url(#scrub-glow-mask)">
+                    <rect width={W} height={GLOW} fill="url(#scrub-glow)" />
+                    {RAYS.map((r, i) => (
+                      <line key={i} x1={r.x} x2={r.x} y1="0" y2={r.len} stroke="#ffffff" strokeOpacity={r.o} strokeWidth={r.w} />
+                    ))}
                   </g>
+                  {/* the bar, with a soft shadow */}
+                  <rect x="-10" y={-BAR + 3} width={W + 20} height={BAR} rx={BAR / 2} fill="#020814" opacity="0.25" />
+                  <rect x="-10" y={-BAR} width={W + 20} height={BAR} rx={BAR / 2} fill="url(#scrub-bar)" />
                 </g>
               )}
             </svg>
