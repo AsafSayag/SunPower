@@ -47,6 +47,9 @@ const SAFETY_POINTS: SafetyPoint[] = [
   },
 ];
 
+// The reviews are the clients' own words, not quotations: shown without the quote marks they were written with.
+const unquote = (text: string) => text.trim().replace(/^["״“”]+|["״“”]+$/g, "").trim();
+
 export default function Home({ fields }: { fields: FormField[] }) {
   const home = data!;
   const wa = headerContact.find((l) => l.href.includes("wa.me"));
@@ -142,7 +145,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
             {testimonials.map((t) => (
               <li key={t.name}>
                 <figure className="card quote">
-                  <blockquote>{t.quote}</blockquote>
+                  <blockquote>{unquote(t.quote)}</blockquote>
                   <figcaption>
                     {t.image ? (
                       <Picture image={{ ...t.image, alt: "" }} sizes="52px" className={t.image.width > t.image.height ? "quote-logo--wide" : undefined} />

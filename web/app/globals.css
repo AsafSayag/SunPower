@@ -512,7 +512,20 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
 /* The testimonials as an endless row (CardCarousel), three to a screen on a wide one */
 .quote-carousel { margin-block: 0; }
 .quote-carousel .card-carousel-unit > li { display: flex; }
-.quote-carousel .card { width: clamp(17.5rem, calc((min(100vw, var(--container)) - 2 * var(--gutter) - 2 * 1.25rem) / 3), 30rem); padding: 1.75rem 1.5rem; gap: 1.25rem; }
+/* Each card lies wide, like the client-logo cards: the logo on the start side, the words and the name beside it
+   (two classes, to win over the narrow upright cards of .card-carousel further down; right to left, as the row itself runs left to right) */
+.card-carousel.quote-carousel .card { direction: rtl; width: clamp(19rem, 86vw, 36rem); padding: 1.5rem 1.6rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1.25rem; row-gap: 0.9rem; }
+.quote-carousel .quote figcaption { display: contents; }
+.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 4.25rem; height: 4.25rem; }
+.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; }
+.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.8rem; }
+/* On a phone the words take the whole width of the card, with the logo beside the name under them */
+@media (max-width: 36rem) {
+  .card-carousel.quote-carousel .card { column-gap: 0.85rem; padding: 1.25rem; }
+  .quote-carousel .quote blockquote { grid-column: 1 / -1; }
+  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 3.25rem; height: 3.25rem; }
+  .quote-carousel .quote figcaption > div { align-self: center; border: 0; padding: 0; }
+}
 
 /* ---------- Coverage map ---------- */
 .coverage { display: grid; gap: 2rem; align-items: center; grid-template-columns: 1fr; }
