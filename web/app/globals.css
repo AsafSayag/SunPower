@@ -1106,6 +1106,44 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
    footer's content moves down by the same amount so nothing hides under the card. */
 .footer-overlap { --overlap: clamp(5rem, 12vw, 9rem); z-index: 2; padding-block-end: 0; }
 /* (the selector outweighs the rule that clears the last element's bottom margin in a section) */
+/* The washing page's contact section, after the client's reference (gscapital.co.il/contact): on the
+   light page the question large in navy, the line under it, then the office phone and email; on the
+   other side a field photo running to the edge of the screen, its inner edge cut on a slant, and on it
+   the form as a card of frosted blue glass: fields as white-edged pills, the button white. On a
+   phone the text comes first, then the photo across the width with the card on it. */
+.service-contact .form-band { position: static; isolation: auto; overflow: visible; background: none; border-radius: 0; padding: 0; gap: clamp(2rem, 5vw, 4rem); }
+.service-contact .form-band .form-band-side p { color: var(--ink-700); font-size: clamp(1.05rem, 1.4vw, 1.2rem); margin: 0; }
+.service-contact .form-band .form-band-side p:first-child { margin-block-end: clamp(0.85rem, 2vw, 1.25rem); color: var(--navy-950); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.service-contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; }
+.form-stage { position: relative; isolation: isolate; }
+.form-stage-photo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.service-contact .form-card { position: relative; border: 0; border-radius: 28px; padding: clamp(1.5rem, 3.5vw, 2.75rem); color: #fff; background: linear-gradient(170deg, color-mix(in srgb, var(--accent-700) 86%, transparent) 35%, color-mix(in srgb, var(--accent-500) 55%, transparent) 95%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(6, 16, 31, 0.55); }
+.service-contact .form-card:focus-within { box-shadow: 0 30px 60px -30px rgba(6, 16, 31, 0.55); }
+/* Each field shows its placeholder only; the label text stays for screen readers. */
+.service-contact .lead-form label:not(.accept) { font-size: 0; font-size-adjust: none; gap: 0; }
+.service-contact .lead-form input:not([type="checkbox"]) { font-size: 1rem; font-size-adjust: var(--type-adjust); background: transparent; border: 1px solid rgba(255, 255, 255, 0.85); color: #fff; }
+.service-contact .lead-form input::placeholder { color: rgba(255, 255, 255, 0.82); }
+.service-contact .lead-form input:focus { background: rgba(255, 255, 255, 0.1); border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18); }
+.service-contact .lead-form .accept, .service-contact .lead-form .accept a, .service-contact .lead-form [role="status"] { color: #fff; }
+.service-contact .lead-form .accept input { accent-color: var(--accent-400); }
+.service-contact .lead-form .btn { background: #fff; border-color: #fff; color: var(--navy-950); box-shadow: none; }
+@media (hover: hover) { .service-contact .lead-form .btn:hover { background: var(--accent-400); border-color: var(--accent-400); } }
+@media (min-width: 36rem) {
+  .service-contact .lead-form { grid-template-columns: 1fr 1fr; }
+  .service-contact .lead-form > :is(.accept, button, [role="status"], label:has(> input[type="email"])) { grid-column: 1 / -1; }
+}
+@media (min-width: 56rem) {
+  /* the photo is placed by the section: from the slant to the edge of the screen, the band's full height */
+  .inner--service > .page-section.service-contact { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .service-contact .form-stage { position: static; }
+  .service-contact .form-stage-photo { inset: 0; inset-inline-start: auto; width: 44%; clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%); }
+  .service-contact .form-card { max-width: 36rem; margin-inline-start: auto; }
+}
+@media (max-width: 55.99rem) {
+  .inner--service > .page-section.service-contact { padding-block-end: 0; }
+  .service-contact .form-stage { margin-inline: calc(-1 * var(--gutter)); padding: clamp(2.5rem, 8vw, 3.5rem) var(--gutter); }
+}
+
 :is(.section, .page-section).footer-overlap :is(.contact-grid, .form-band) > .form-card { position: relative; margin-block-end: calc(-1 * var(--overlap)); border-color: transparent; box-shadow: 0 30px 70px -30px rgba(14, 31, 56, 0.45), 0 12px 30px -12px rgba(14, 31, 56, 0.2); }
 body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(var(--section-y) + clamp(5rem, 12vw, 9rem)); }
 

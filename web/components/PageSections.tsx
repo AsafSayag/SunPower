@@ -398,11 +398,14 @@ export default function PageSections({ page }: { page: Page }) {
     const side = onlyHeading ? before : intro ? intro[1] : "";
     if (body.trim()) add(`${i}-body`, body);
     // On the company page the form closes the page with the office phone and email under its
-    // heading, for those who would rather call or write; its card runs down onto the footer.
+    // heading, for those who would rather call or write; its card runs down onto the footer. The
+    // washing page has the same, laid out like the client's reference (gscapital.co.il/contact):
+    // the text on the light page, the form as a glass card on a field photo cut on a slant.
     const about = page.slug === ABOUT;
-    sections.push({ className: about ? "about-contact footer-overlap" : undefined, node: (
+    const withLines = about || service;
+    sections.push({ className: about ? "about-contact footer-overlap" : service ? "service-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
-        {about ? (
+        {withLines ? (
           <div className="form-band-side">
             <div className="prose" dangerouslySetInnerHTML={{ __html: side }} />
             <ul className="contact-lines">
@@ -422,9 +425,19 @@ export default function PageSections({ page }: { page: Page }) {
         ) : (
           <div className="form-band-side prose" dangerouslySetInnerHTML={{ __html: side }} />
         )}
-        <div className="form-card">
-          <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
-        </div>
+        {service ? (
+          <div className="form-stage">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="form-stage-photo" src="/media/roof-long-1440.jpg" srcSet="/media/roof-long-960.jpg 960w, /media/roof-long-1440.jpg 1440w" sizes="(min-width: 56rem) 50vw, 100vw" alt="" width={1440} height={810} loading="lazy" decoding="async" />
+            <div className="form-card">
+              <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
+            </div>
+          </div>
+        ) : (
+          <div className="form-card">
+            <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
+          </div>
+        )}
       </div>
     ) });
     if (after.trim()) add(`${i}-after`, after);
