@@ -151,6 +151,7 @@ const FORM_ID = "lead-form";
 // The pages whose contact section is laid out like the washing page's, each with its field photo.
 const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number; height: number; focus?: string }> = {
   "שטיפת-מערכות-סולאריות": { src: "/media/roof-long-1440.jpg", srcSet: "/media/roof-long-960.jpg 960w, /media/roof-long-1440.jpg 1440w", width: 1440, height: 810 },
+  "יזמות-משותפת1": { src: "/media/reservoir-sunny-1672.webp", srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w", width: 1672, height: 940 },
   "תחזוקה-כוללת1": { src: "/media/roof-inspection-1254.jpg", srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w", width: 1254, height: 1254, focus: "50% 40%" },
 };
 // The office phone and the email, as beside the home page form.
@@ -400,8 +401,16 @@ export default function PageSections({ page }: { page: Page }) {
     const after = block.slice(form.index! + form[0].length);
     const intro = before.match(FORM_INTRO);
     const onlyHeading = /^\s*<h2>[\s\S]*<\/h2>\s*$/.test(before);
-    const body = onlyHeading ? "" : intro ? before.slice(0, intro.index) : before;
-    const side = onlyHeading ? before : intro ? intro[1] : "";
+    let body = onlyHeading ? "" : intro ? before.slice(0, intro.index) : before;
+    let side = onlyHeading ? before : intro ? intro[1] : "";
+    const stage = CONTACT_STAGE[page.slug];
+    // Beside a staged form the first line stands as the heading; a line wholly in bold there closes
+    // the section above (the development page's "יציבות, שקיפות..."), so it goes back to that section.
+    const closer = stage && !onlyHeading ? side.match(/^\s*<p><strong>(?:(?!<\/p>)[\s\S])*<\/strong><\/p>\s*/) : null;
+    if (closer && side.slice(closer[0].length).trim()) {
+      body += closer[0];
+      side = side.slice(closer[0].length);
+    }
     if (body.trim()) add(`${i}-body`, body);
     // On the company page the form closes the page with the office phone and email under its
     // heading, for those who would rather call or write; its card runs down onto the footer. The
@@ -409,7 +418,6 @@ export default function PageSections({ page }: { page: Page }) {
     // (gscapital.co.il/contact): the text on the light page, the form as a glass card on a field
     // photo cut on a slant.
     const about = page.slug === ABOUT;
-    const stage = CONTACT_STAGE[page.slug];
     const withLines = about || !!stage;
     sections.push({ className: about ? "about-contact footer-overlap" : stage ? "service-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
