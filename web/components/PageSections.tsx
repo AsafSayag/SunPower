@@ -375,7 +375,9 @@ export default function PageSections({ page }: { page: Page }) {
       <PageHero
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
-        statementHtml={opening?.[1]}
+        // "לא קבלן שטיפות | שותף תפעולי..." on two lines: the bar breaks the line, and stays in the
+        // heading for readers and search engines, hidden on screen.
+        statementHtml={opening?.[1].replace(/\s*\|\s*/, '<span class="visually-hidden"> | </span><br>')}
         image={HERO[page.slug]}
         film={service}
       />
