@@ -2,9 +2,8 @@ import LeadForm from "@/components/LeadForm";
 import type { FormField } from "@/lib/forms";
 import type { Page } from "@/lib/site";
 
-/* The automatic washing page, laid out in its own order: an opening photo that is washed clean as the
-   page opens, how it works, the kit, the system in the field, the benefits, then the form (as on the
-   contact page). Every word comes from the converted page: each part is
+/* The automatic washing page, laid out in its own order: an opening film of the sprinklers at work,
+   how it works, the kit, the system in the field, the benefits, then the form (as on the contact page). Every word comes from the converted page: each part is
    cut out of its HTML below, and a part that is not found stops the build rather than going missing.
    The one exception is the tagline, which the old site showed as a picture of text; it is set here as
    live text with the same words. */
@@ -60,23 +59,22 @@ const Icon = ({ d }: { d: string }) => (
   </svg>
 );
 
-const HERO = { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" };
-
-/** The opening photo, washed as the page opens: a dusty copy of it lies on top, and a line of water
-    runs across (down, on phones), taking the dust with it and leaving the clean panels behind.
-    The clean photo is the real one; the dusty copy is the same photo, toned and hazed in CSS. */
-function WashWipe() {
-  const src = `/media/${HERO.name}-1920.webp`;
-  const srcSet = `/media/${HERO.name}-960.webp 960w, /media/${HERO.name}-1920.webp 1920w`;
+/** The opening film: the system's sprinklers washing the panels, in an endless silent loop (the
+    client's own footage, cut out of a presentation recording, 02.12.2026), in the same short banner
+    as the other service pages. Both cuts are taken around a sprinkler spraying the panels: a wide
+    strip for the banner's shape, and a closer one at the phone hero's shape. The poster shows at
+    once, and stays alone for visitors who asked for less motion. */
+function WashFilm() {
   return (
-    <div className="page-hero-media wash-wipe" data-parallax="hero">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} srcSet={srcSet} sizes="100vw" alt={HERO.alt} width={1920} height={1080} fetchPriority="high" decoding="async" />
-      <div className="wash-wipe-dust" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} srcSet={srcSet} sizes="100vw" alt="" width={1920} height={1080} decoding="async" />
-      </div>
-      <span className="wash-wipe-line" aria-hidden="true" />
+    <div className="page-hero-media wash-film" data-parallax="hero">
+      <picture>
+        <source media="(max-width: 47.99rem)" srcSet="/video/autowash-poster-mobile.jpg" />
+        <img src="/video/autowash-poster-1800.jpg" alt="ממטרות מערכת השטיפה האוטומטית מתיזות מים על פאנלים סולאריים" width={1800} height={440} fetchPriority="high" decoding="async" />
+      </picture>
+      <video muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1}>
+        <source media="(max-width: 47.99rem)" src="/video/autowash-mobile.mp4" type="video/mp4" />
+        <source src="/video/autowash-1800.mp4" type="video/mp4" />
+      </video>
     </div>
   );
 }
@@ -89,7 +87,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
   return (
     <main id="main" className="wash-page">
       <header className="page-hero page-hero--photo page-hero--banner wash-hero">
-        <WashWipe />
+        <WashFilm />
         <div className="container-x">
           <div className="page-hero-main">
             <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: t.title }} />
