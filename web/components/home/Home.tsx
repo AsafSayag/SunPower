@@ -78,6 +78,16 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
+      {/* Client logos right after the opening, before the company introduces itself */}
+      <section className="section">
+        <div className="container-x">
+          <div className="section-head section-head--center reveal">
+            <h2 className="h2 heading-accent heading-accent--center">{home.clients.title}</h2>
+          </div>
+          <LogoCarousel logos={clientLogos} label={home.clients.title} />
+        </div>
+      </section>
+
       <section className="section surface-alt">
         <AboutStory title={home.about.title} paragraphs={home.about.paragraphs} cta={home.about.cta} />
       </section>
@@ -121,10 +131,6 @@ export default function Home({ fields }: { fields: FormField[] }) {
 
       <section className="section">
         <div className="container-x">
-          <div className="section-head section-head--center reveal">
-            <h2 className="h2 heading-accent heading-accent--center">{home.clients.title}</h2>
-          </div>
-          <LogoCarousel logos={clientLogos} label={home.clients.title} />
           <div className="quotes">
             {home.clients.testimonials.map((t) => (
               <figure key={t.name} className="card quote reveal">
