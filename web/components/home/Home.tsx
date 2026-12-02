@@ -131,6 +131,9 @@ export default function Home({ fields }: { fields: FormField[] }) {
 
       <section className="section">
         <div className="container-x">
+          <div className="section-head section-head--center reveal">
+            <h2 className="h2 heading-accent heading-accent--center">מה הלקוחות שלנו מספרים</h2>
+          </div>
           <div className="quotes">
             {home.clients.testimonials.map((t) => (
               <figure key={t.name} className="card quote reveal">
