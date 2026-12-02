@@ -96,6 +96,9 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
+// The company page and the service pages open on a short banner hero (PageHero `banner`); the
+// automatic washing page, a service page too, sets it on its own hero (AutoWash.tsx).
+const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1"]);
 // The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
 // that section then stands on its own, without the two field photos the old page set beside it.
 const WHY = "למה אנחנו כאן";
@@ -380,6 +383,7 @@ export default function PageSections({ page }: { page: Page }) {
         statementHtml={opening?.[1].replace(/\s*\|\s*/, '<span class="visually-hidden"> | </span><br>')}
         image={HERO[page.slug]}
         film={service}
+        banner={BANNER.has(page.slug)}
       />
       {sections.map((s, i) => (
         <section key={i} className={s.className ? `page-section ${s.className}` : "page-section"}>

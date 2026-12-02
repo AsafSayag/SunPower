@@ -41,6 +41,7 @@ export default function KnowledgeHub() {
     <main id="main" className="inner knowledge knowledge-hub">
       <JsonLd data={ld} />
       <PageHero
+        banner
         title="מרכז הידע"
         lead={
           <p>

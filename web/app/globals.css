@@ -998,6 +998,11 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 @media (min-width: 62rem) { .page-hero--split > .container-x { grid-template-columns: 1.05fr 0.95fr; } }
 .page-hero-statement { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.2rem, 2.2vw, 1.6rem); line-height: 1.4; color: #fff; text-wrap: balance; max-width: 34ch; margin-block-start: 1.25rem; padding-inline-start: 1rem; border-inline-start: 3px solid var(--accent-500); }
 .page-hero-statement strong { font-weight: inherit; }
+/* The short banner hero (about, knowledge centre, service pages), sized like the client's reference
+   (gscapital.co.il/about): the header plus a little space over the title, about a twentieth of the
+   width under the last line, and no minimum height or drawn ground below. */
+.page-hero.page-hero--banner { --ground: 0px; min-height: 0; padding-block: max(calc(var(--header-h) + 0.75rem), 9vw) max(1.75rem, 5vw); }
+.page-hero--banner .h1 { margin-block-start: 0; }
 .page-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 1.75rem; }
 .page-hero-aside .ba { box-shadow: var(--shadow-lift); border-color: rgba(255, 255, 255, 0.28); }
 .page-hero-aside { animation-delay: 0.2s; }

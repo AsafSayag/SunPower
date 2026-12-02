@@ -88,7 +88,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
 
   return (
     <main id="main" className="wash-page">
-      <header className="page-hero page-hero--photo wash-hero">
+      <header className="page-hero page-hero--photo page-hero--banner wash-hero">
         <WashWipe />
         <div className="container-x">
           <div className="page-hero-main">
