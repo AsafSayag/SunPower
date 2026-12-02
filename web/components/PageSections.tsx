@@ -102,6 +102,10 @@ const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמו
 // The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
 // that section then stands on its own, without the two field photos the old page set beside it.
 const WHY = "למה אנחנו כאן";
+// Under it, "החזון שלנו" and "מה מייחד אותנו" stand side by side as one section, without the
+// drawing the old page set beside the second.
+const VISION = "החזון שלנו";
+const UNIQUE = "מה מייחד אותנו";
 // The founders' roles and bios, in the client's words (01.12 and 02.12.2026).
 const FOUNDERS: Founder[] = [
   {
@@ -326,6 +330,33 @@ export default function PageSections({ page }: { page: Page }) {
         ),
       });
       block = block.replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
+      // The section's first sentence stands on its own as the page's claim, set large (.about-claim).
+      block = block.replace(/<p>([^<]*?\.)\s+/, '<p class="about-claim">$1</p><p>');
+      sections.push({ className: "about-why", node: <Blocks key={`${i}`} html={block} page={page} /> });
+      return;
+    }
+    // "מה מייחד אותנו" runs on into the drawing, then the form's heading and the form; its text goes
+    // beside the vision, and the form stays where it is.
+    const uniqueText = (b: string) => {
+      const end = b.search(/<div class="media-row"|<h3>|<div data-form=/);
+      return end < 0 ? b : b.slice(0, end);
+    };
+    if (page.slug === ABOUT && block.includes(VISION)) {
+      const unique = blocks.find((b) => b.includes(UNIQUE));
+      sections.push({
+        className: "about-pair",
+        node: (
+          <div className="about-pair-grid">
+            <div className="prose reveal" dangerouslySetInnerHTML={{ __html: block }} />
+            {unique && <div className="prose reveal" dangerouslySetInnerHTML={{ __html: uniqueText(unique) }} />}
+          </div>
+        ),
+      });
+      return;
+    }
+    if (page.slug === ABOUT && block.includes(UNIQUE)) {
+      block = block.slice(uniqueText(block).length).replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
+      if (!block.trim()) return;
     }
     const form = block.match(FORM);
     if (!form) {
