@@ -931,8 +931,8 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 @media (max-width: 47.99rem) { .ba--feature { aspect-ratio: 1; } }
 
 /* ============================================================
-   Service pages (inner--service): statement and comparison in the hero, text beside its
-   calculator, key statements as a dark band, a button that follows to the form.
+   Service pages (inner--service): statement and comparison in the hero, the calculator across the
+   grid with the text after it, key statements as a dark band, a button that follows to the form.
    ============================================================ */
 .page-hero--split > .container-x { display: grid; gap: clamp(1.75rem, 4vw, 3.5rem); align-items: center; grid-template-columns: 1fr; }
 @media (min-width: 62rem) { .page-hero--split > .container-x { grid-template-columns: 1.05fr 0.95fr; } }
@@ -947,20 +947,37 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .page-hero-aside .ba { box-shadow: var(--shadow-lift); border-color: rgba(255, 255, 255, 0.28); }
 .page-hero-aside { animation-delay: 0.2s; }
 
-.split { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: start; grid-template-columns: 1fr; }
-@media (min-width: 62rem) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); } .split-side { position: sticky; top: 7rem; } }
-.split-text p { font-size: 1.15rem; line-height: 1.85; }
-.split-text p:first-child { margin-block-start: 0; }
+/* The washing page opens on its calculator, across the grid, as a monitoring screen in the language
+   of the statistics panel on the home page: no rule along its top; the input on one side and the
+   result on the other on a wide screen, one under the other on a phone. */
+.calc-band .calc { max-width: none; background: var(--navy-950); border-color: var(--navy-700); border-radius: 24px; box-shadow: var(--shadow-lift); isolation: isolate; padding: clamp(1.5rem, 4vw, 3rem); }
+.calc-band .calc::before { content: none; }
+.calc-band .calc h2 { color: #fff; }
+.calc-band .calc p { color: #d7e3f1; }
+.calc-band .calc-row input { accent-color: var(--accent-400); }
+.calc-band .calc-row output { background: rgba(255, 255, 255, 0.06); border-color: rgba(169, 192, 216, 0.3); color: #fff; }
+.calc-band .calc-scale { color: var(--steel-300); margin-block-end: 0; }
+.calc-band .calc-result { color: var(--accent-400) !important; font-variant-numeric: tabular-nums; }
+.calc-band .calc-note { border-color: rgba(169, 192, 216, 0.22); color: var(--steel-300); }
+.calc-band .calc-output { margin-block-start: clamp(1.5rem, 4vw, 2rem); }
+@media (min-width: 56rem) {
+  .calc-band .calc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
+  .calc-band .calc h2#wash-calc-title { font-size: clamp(1.35rem, 2vw, 1.75rem); }
+  .calc-band .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid rgba(169, 192, 216, 0.22); }
+  .calc-band .calc-result { font-size: clamp(3rem, 5.5vw, 4.5rem); }
+}
 
-/* The calculator as a monitoring screen, in the language of the statistics panel on the home page */
-.split-side .calc { max-width: none; background: var(--navy-950); border-color: var(--navy-700); border-radius: 24px; box-shadow: var(--shadow-lift); isolation: isolate; }
-.split-side .calc h2 { color: #fff; }
-.split-side .calc p { color: #d7e3f1; }
-.split-side .calc-row input { accent-color: var(--accent-400); }
-.split-side .calc-row output { background: rgba(255, 255, 255, 0.06); border-color: rgba(169, 192, 216, 0.3); color: #fff; }
-.split-side .calc-scale { color: var(--steel-300); }
-.split-side .calc-result { color: var(--accent-400) !important; font-variant-numeric: tabular-nums; }
-.split-side .calc-note { border-color: rgba(169, 192, 216, 0.22); color: var(--steel-300); }
+/* The text that follows it: the first sentence as the lead, large in the display face, the rest as
+   body text beside it on a wide screen, under it on a phone. */
+.service-intro .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+.service-intro .prose p { margin: 0; font-size: 1.15rem; line-height: 1.85; color: var(--ink-700); }
+.service-intro .prose p + p { margin-block-start: 1rem; }
+.service-intro .prose .service-lead { margin-block-end: clamp(1.25rem, 3vw, 1.75rem); font-family: var(--font-display), sans-serif; font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; color: var(--navy-950); text-wrap: balance; }
+@media (min-width: 62rem) {
+  .service-intro .prose { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .service-intro .prose .service-lead { grid-row: 1 / span 2; margin: 0; }
+  .service-intro .prose .service-lead + p { margin-block-start: 0; }
+}
 
 .inner:not(.inner--plain) > .page-section.statement { background: var(--navy-900); }
 .statement .prose { display: grid; gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }

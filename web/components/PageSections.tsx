@@ -92,7 +92,7 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 }
 
 // Service pages laid out with the richer modules: opening statement and a comparison in the hero,
-// text beside its calculator, key statements as a dark band, and a button that follows to the form.
+// the calculator first and the text after it, key statements as a dark band, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
@@ -217,15 +217,15 @@ function serviceBands(html: string, page: Page): Band[] {
     const marker = part.startsWith("<div data-");
     const statement = marker ? null : part.match(STATEMENT);
     if (!marker && !statement && next.startsWith("<div data-calc=")) {
+      // The calculator opens the page right after the hero, across the grid; the text that stood
+      // beside it follows, its first sentence as the lead and the rest as body text.
       flush();
       bands.push({
-        node: (
-          <div className="split">
-            <div className="prose split-text reveal" dangerouslySetInnerHTML={{ __html: part }} />
-            <div className="split-side reveal">{next.startsWith('<div data-calc="roof"') ? <RoofCalculator /> : <WashCalculator />}</div>
-          </div>
-        ),
+        className: "calc-band",
+        node: <div className="reveal">{next.startsWith('<div data-calc="roof"') ? <RoofCalculator /> : <WashCalculator />}</div>,
       });
+      const intro = part.replace(/<p>([\s\S]*?)<br>\s*/, '<p class="service-lead">$1</p><p>').replace(/<br>\s*/g, "</p><p>");
+      bands.push({ className: "service-intro", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: intro }} /> });
       i++;
     } else if (statement) {
       flush();
