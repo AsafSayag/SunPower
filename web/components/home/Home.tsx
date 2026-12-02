@@ -2,6 +2,7 @@ import Link from "next/link";
 import LeadForm from "@/components/LeadForm";
 import StatsBand, { type Stat } from "@/components/StatsBand";
 import Picture from "@/components/Picture";
+import CardCarousel from "@/components/CardCarousel";
 import AboutStory from "@/components/home/AboutStory";
 import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
@@ -13,6 +14,7 @@ import SafetyPoints,{ type SafetyPoint } from "@/components/home/SafetyPoints";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
 import WhySteps from "@/components/home/WhySteps";
 import { clientLogos } from "@/content/clients";
+import { moreTestimonials, type Testimonial } from "@/content/testimonials";
 import type { FormField } from "@/lib/forms";
 import { footerGroups, headerContact, home as data, type Img } from "@/lib/site";
 
@@ -51,6 +53,8 @@ export default function Home({ fields }: { fields: FormField[] }) {
   // Beside the form: the office phone (the site's main number, as in the header contacts) and the email.
   const office = headerContact.find((l) => l.href.startsWith("tel:"));
   const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
+  // The old site's testimonials, then the ones the client added (content/testimonials.ts)
+  const testimonials: Testimonial[] = [...(home.clients.testimonials as Testimonial[]), ...moreTestimonials];
   const lines = [office, email].filter((l) => l !== undefined).map((l) => ({ href: l.href, value: l.text, name: null as string | null }));
 
   return (
@@ -134,20 +138,28 @@ export default function Home({ fields }: { fields: FormField[] }) {
           <div className="section-head section-head--center reveal">
             <h2 className="h2 heading-accent heading-accent--center">מה הלקוחות שלנו מספרים</h2>
           </div>
-          <div className="quotes">
-            {home.clients.testimonials.map((t) => (
-              <figure key={t.name} className="card quote reveal">
-                <blockquote>{t.quote}</blockquote>
-                <figcaption>
-                  <Picture image={{ ...(t.image as Img), alt: "" }} sizes="52px" />
-                  <div>
-                    <div className="quote-name">{t.name}</div>
-                    <div className="quote-role">{t.role}</div>
-                  </div>
-                </figcaption>
-              </figure>
+          <CardCarousel label="מה הלקוחות שלנו מספרים" className="quote-carousel">
+            {testimonials.map((t) => (
+              <li key={t.name}>
+                <figure className="card quote">
+                  <blockquote>{t.quote}</blockquote>
+                  <figcaption>
+                    {t.image ? (
+                      <Picture image={{ ...t.image, alt: "" }} sizes="52px" className={t.image.width > t.image.height ? "quote-logo--wide" : undefined} />
+                    ) : (
+                      <span className="quote-logo--initials" aria-hidden="true" lang="en">
+                        {t.initials}
+                      </span>
+                    )}
+                    <div>
+                      <div className="quote-name">{t.name}</div>
+                      <div className="quote-role">{t.role}</div>
+                    </div>
+                  </figcaption>
+                </figure>
+              </li>
             ))}
-          </div>
+          </CardCarousel>
         </div>
       </section>
 
