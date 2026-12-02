@@ -134,7 +134,8 @@ const FOUNDERS: Founder[] = [
 // safety film (PageHero `film`).
 const HERO: Record<string, HeroImage> = {
   "אודות-החברה-1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
-  "תחזוקה-כוללת1": { name: "roof-team", alt: "צוות סאן פאוור בקסדות ורתמות עובד על גג סולארי", focus: "40% 35%" },
+  // Close on two technicians' hands, testing and fastening a rooftop system (supplied by the client, 02.12.2026)
+  "תחזוקה-כוללת1": { name: "maintenance-hands", jpg: 1672, alt: "טכנאי סאן פאוור בודק במכשיר מדידה ושני מהדק פאנל סולארי על גג", focus: "50% 40%" },
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
   "יזמות-משותפת1": { name: "reservoir-grid", alt: "מערכת סולארית צפה רחבת היקף, צילום אווירי" },
   "צרו-קשר-1": { name: "roof-wide", alt: "גג סולארי רחב עם צוות סאן פאוור בעבודה, צילום אווירי", focus: "12% 45%" },

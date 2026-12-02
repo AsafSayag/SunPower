@@ -1,9 +1,10 @@
 import HeroField from "@/components/HeroField";
 import SafetyFilm from "@/components/home/SafetyFilm";
 
-/** A field photo behind the hero. `name` is a file pair in /public/media: <name>-960.webp and <name>-1920.webp.
+/** A field photo behind the hero. `name` is a file pair in /public/media: <name>-960.webp and <name>-1920.webp,
+    or, with `jpg`, <name>-960.jpg and <name>-<jpg>.jpg (a photo supplied as JPEG, kept at its own width).
     `shade: "black"` lays a black gradient over it instead of the navy one, for bright photos. */
-export type HeroImage = { name: string; alt: string; focus?: string; shade?: "black" };
+export type HeroImage = { name: string; alt: string; focus?: string; shade?: "black"; jpg?: number };
 
 type Props = {
   title?: string;
@@ -34,12 +35,12 @@ export default function PageHero({ title, titleHtml, lead, meta, statementHtml, 
         <div className="page-hero-media" data-parallax="hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/media/${image.name}-1920.webp`}
-            srcSet={`/media/${image.name}-960.webp 960w, /media/${image.name}-1920.webp 1920w`}
+            src={image.jpg ? `/media/${image.name}-${image.jpg}.jpg` : `/media/${image.name}-1920.webp`}
+            srcSet={image.jpg ? `/media/${image.name}-960.jpg 960w, /media/${image.name}-${image.jpg}.jpg ${image.jpg}w` : `/media/${image.name}-960.webp 960w, /media/${image.name}-1920.webp 1920w`}
             sizes="100vw"
             alt={image.alt}
-            width={1920}
-            height={1080}
+            width={image.jpg ?? 1920}
+            height={image.jpg ? Math.round((image.jpg * 9) / 16) : 1080}
             fetchPriority="high"
             decoding="async"
             style={image.focus ? { objectPosition: image.focus } : undefined}
