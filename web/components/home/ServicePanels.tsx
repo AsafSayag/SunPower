@@ -12,10 +12,11 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = 
     src: "/media/panels-close-1920.webp",
     srcSet: "/media/panels-close-960.webp 960w, /media/panels-close-1920.webp 1920w",
   },
+  // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
-    src: "/media/roof-team-1920.webp",
-    srcSet: "/media/roof-team-960.webp 960w, /media/roof-team-1920.webp 1920w",
-    focus: "40% 35%",
+    src: "/media/roof-inspection-1254.jpg",
+    srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w",
+    focus: "55% 45%",
   },
   "יזמות-משותפת1": {
     src: "/media/reservoir-sunny-1672.webp",
