@@ -1,4 +1,3 @@
-import Breadcrumbs from "@/components/Breadcrumbs";
 import LeadForm from "@/components/LeadForm";
 import type { FormField } from "@/lib/forms";
 import type { Page } from "@/lib/site";
@@ -82,7 +81,7 @@ function WashWipe() {
   );
 }
 
-export default function AutoWash({ page, forms, crumb, related, formId }: { page: Page; forms: FormField[][]; crumb: string; related: React.ReactNode; formId: string }) {
+export default function AutoWash({ page, forms, related, formId }: { page: Page; forms: FormField[][]; related: React.ReactNode; formId: string }) {
   const t = parse(page.html);
   // Four of the five photos: the fifth (7-2) is nearly the same shot as the first (2-2), so it is left out.
   const field = [t.photos[0], t.photos[1], t.photos[3], t.photos[2]];
@@ -93,7 +92,6 @@ export default function AutoWash({ page, forms, crumb, related, formId }: { page
         <WashWipe />
         <div className="container-x">
           <div className="page-hero-main">
-            <Breadcrumbs trail={[{ name: crumb }]} />
             <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: t.title }} />
             <div className="page-hero-lead reveal-immediate">
               <p dangerouslySetInnerHTML={{ __html: t.lead }} />

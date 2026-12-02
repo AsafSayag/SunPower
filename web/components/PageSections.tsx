@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import AutoWash from "@/components/AutoWash";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import FormJump from "@/components/FormJump";
 import ServiceMosaic, { type MosaicItem } from "@/components/ServiceMosaic";
 import Founders, { type Founder } from "@/components/Founders";
@@ -171,7 +170,6 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
           )}
         </div>
         <div className="contact-intro">
-          <Breadcrumbs trail={[{ name: page.crumb }]} />
           <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: titleHtml }} />
         </div>
         {blocks.map((block, i) => {
@@ -294,7 +292,7 @@ export default function PageSections({ page }: { page: Page }) {
   const forms = page.forms as FormField[][];
 
   if (page.slug === AUTO_WASH) {
-    return <AutoWash page={page} forms={forms} crumb={page.crumb} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
+    return <AutoWash page={page} forms={forms} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
   }
   if (page.slug === CONTACT) {
     return <ContactStage page={page} titleHtml={h1?.[1] ?? page.crumb} blocks={blocks} forms={forms} />;
@@ -376,7 +374,6 @@ export default function PageSections({ page }: { page: Page }) {
   return (
     <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : "inner"}>
       <PageHero
-        trail={[{ name: page.crumb }]}
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
         statementHtml={opening?.[1]}
