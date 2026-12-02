@@ -10,11 +10,10 @@ import PageHero, { type HeroImage } from "@/components/PageHero";
 import StatsBand, { type Stat } from "@/components/StatsBand";
 import RoofCalculator from "@/components/RoofCalculator";
 import WashCalculator from "@/components/WashCalculator";
-import BeforeAfter from "@/components/home/BeforeAfter";
 import { articles } from "@/content/knowledge";
 import type { FormField } from "@/lib/forms";
 import { articlePath, KNOWLEDGE } from "@/lib/knowledge";
-import { footerGroups, headerContact, home, type Img, type Page } from "@/lib/site";
+import { footerGroups, headerContact, home, type Page } from "@/lib/site";
 
 const MARKER = /(<div data-(?:calc|form|gallery)="[^"]*"><\/div>)/;
 const FORM = /<div data-form="(\d+)"><\/div>/;
@@ -122,7 +121,8 @@ const FOUNDERS: Founder[] = [
   },
 ];
 // The photo that opens each page, from the company's own drone footage. Pages not listed here
-// (the washing page with its comparison, and the legal documents) keep the drawn field of panels.
+// (the legal documents) keep the drawn field of panels; the washing page opens on the home page's
+// safety film (PageHero `film`).
 const HERO: Record<string, HeroImage> = {
   "אודות-החברה-1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
   "תחזוקה-כוללת1": { name: "roof-team", alt: "צוות סאן פאוור בקסדות ורתמות עובד על גג סולארי", focus: "40% 35%" },
@@ -274,7 +274,6 @@ export default function PageSections({ page }: { page: Page }) {
   const service = SERVICE.has(page.slug);
   const opening = service && !lead ? rest.match(/^\s*<h2>([\s\S]*?)<\/h2>/) : null;
   if (opening) rest = rest.replace(opening[0], "");
-  const compare = service ? home?.gallery[1] : undefined;
 
   // On the company page the lead opens the first section instead of the hero, beside the sentence
   // that already follows it, so the photo carries only the title.
@@ -377,15 +376,8 @@ export default function PageSections({ page }: { page: Page }) {
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
         statementHtml={opening?.[1]}
-        actions={
-          service && forms.length > 0 ? (
-            <a href={`#${FORM_ID}`} className="btn btn--primary">
-              {FORM_CTA}
-            </a>
-          ) : undefined
-        }
         image={HERO[page.slug]}
-        aside={compare ? <BeforeAfter before={compare.before as Img} after={compare.after as Img} /> : undefined}
+        film={service}
       />
       {sections.map((s, i) => (
         <section key={i} className={s.className ? `page-section ${s.className}` : "page-section"}>

@@ -1,4 +1,5 @@
 import HeroField from "@/components/HeroField";
+import SafetyFilm from "@/components/home/SafetyFilm";
 
 /** A field photo behind the hero. `name` is a file pair in /public/media: <name>-960.webp and <name>-1920.webp.
     `shade: "black"` lays a black gradient over it instead of the navy one, for bright photos. */
@@ -14,15 +15,19 @@ type Props = {
   actions?: React.ReactNode;
   aside?: React.ReactNode;
   image?: HeroImage;
+  /** Open on the home page's safety film (the team at work on a roof, from the air) instead of a photo */
+  film?: boolean;
 };
 
 /** Opening band of every inner page: the page's single H1 and an optional lead.
     With `image` the band opens on a photo from the field; without it, on the drawn field of panels. */
-export default function PageHero({ title, titleHtml, lead, meta, statementHtml, actions, aside, image }: Props) {
-  const cls = ["page-hero", aside && "page-hero--split", image && "page-hero--photo", image?.shade === "black" && "page-hero--black"].filter(Boolean).join(" ");
+export default function PageHero({ title, titleHtml, lead, meta, statementHtml, actions, aside, image, film }: Props) {
+  const cls = ["page-hero", aside && "page-hero--split", (image || film) && "page-hero--photo", image?.shade === "black" && "page-hero--black"].filter(Boolean).join(" ");
   return (
     <header className={cls}>
-      {image ? (
+      {film ? (
+        <SafetyFilm eager />
+      ) : image ? (
         <div className="page-hero-media" data-parallax="hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

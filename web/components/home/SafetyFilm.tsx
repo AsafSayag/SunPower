@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 /* Backdrop of the safety section: the company's own team at work on a roof, filmed from the air.
    The still paints with the page. The short film (1.8 MB) is fetched only when the section comes
    near the screen, plays only while it is on screen, and never for visitors who asked for less
-   motion or data. */
-export default function SafetyFilm() {
+   motion or data. The washing page opens on it too (PageHero `film`), where the still is the page's
+   main image (`eager`). */
+export default function SafetyFilm({ eager = false }: { eager?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
@@ -52,8 +53,8 @@ export default function SafetyFilm() {
           alt="צוות סאן פאוור בקסדות ורתמות שוטף פאנלים על גג, צילום אווירי"
           width={1920}
           height={1080}
-          loading="lazy"
           decoding="async"
+          {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
         />
         {load && (
           <video
