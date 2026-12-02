@@ -952,6 +952,19 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 /* The washing page opens on its calculator, across the grid, as a monitoring screen in the language
    of the statistics panel on the home page: no rule along its top; the input on one side and the
    result on the other on a wide screen, one under the other on a phone. */
+/* The roof-rent calculator on the development page: the full width of the grid, with no rule along
+   its top; the input on one side and the results on the other on a wide screen, one under the other
+   on a phone. */
+.calc.calc--roof { max-width: none; padding: clamp(1.5rem, 4vw, 3rem); }
+.calc.calc--roof::before { content: none; }
+.calc--roof .calc-output { margin-block-start: clamp(1.25rem, 3vw, 1.75rem); }
+@media (min-width: 56rem) {
+  .calc.calc--roof { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
+  .calc--roof h2#roof-calc-title { font-size: clamp(1.35rem, 2vw, 1.75rem); }
+  .calc--roof .calc-scale { margin-block-end: 0; }
+  .calc--roof .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid var(--line); }
+}
+
 .calc-band .calc { max-width: none; background: var(--navy-950); border-color: var(--navy-700); border-radius: 24px; box-shadow: var(--shadow-lift); isolation: isolate; padding: clamp(1.5rem, 4vw, 3rem); }
 .calc-band .calc::before { content: none; }
 .calc-band .calc h2 { color: #fff; }
