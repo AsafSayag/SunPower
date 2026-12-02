@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { COVERAGE_TITLE, COVERAGE_TEXT } from "@/components/CoverageMap";
 import { mapProjects } from "@/content/projectsMap";
-import { DEAD_SEA, KINNERET, OUTLINE, smooth } from "@/lib/israelMap";
+import { OUTLINE, smooth } from "@/lib/israelMap";
 
 // The map's own projection: the country alone, with a little room round it.
 const S = 150;
@@ -12,9 +12,19 @@ const y = (lat: number) => 14 + (33.38 - lat) * S;
 const W = Math.ceil(x(35.95)) + 14;
 const H = Math.ceil(y(29.45)) + 14;
 const LAND = smooth(OUTLINE, x, y);
+const [EYEBROW, REST] = COVERAGE_TITLE.split(/:\s*/);
 
-/** The home page's coverage section: the heading and text above, and under them the country as a
-    plain, flat map with the company's systems marked on it by small round points. Pointing at a point on a
+/* Three of the kinds of system the text names, in photos from the site; captioned by kind, not by
+   place, until photos of named projects are supplied. */
+const KINDS: { src: string; alt: string; caption: string; focus?: string }[] = [
+  { src: "/media/roof-long-960.jpg", alt: "מערכת סולארית על גג מבנה חקלאי", caption: "גגות" },
+  { src: "/media/reservoir-sunny-960.webp", alt: "מערכת סולארית צפה על מאגר מים", caption: "מאגרי מים" },
+  { src: "/media/roof-wide-960.webp", alt: "צוות סאן פאוור שוטף פאנלים על גג", caption: "צוותים בשטח", focus: "12% 50%" },
+];
+
+/** The home page's coverage section: on navy, the heading, the text and three photos of the kinds of
+    system; beside them on the light page (under them on a phone), the country as a fine blue
+    outline with the company's systems marked on it by small points. Pointing at a point on a
     computer, or tapping it on a phone, opens a card with the system's photo, name, place and a
     short text; another tap, a tap elsewhere or Escape closes it. The points are buttons, so the
     cards open from the keyboard too. The points are in content/projectsMap.ts. */
@@ -36,10 +46,10 @@ export default function ProjectsMap() {
     closeTimer.current = window.setTimeout(() => setOpen(null), 320); // time to move the pointer over to the card
   };
 
-  // Place the card by its point. Where there is room beside the country (wide screens), level with
-  // the point on that side, west of the country first (away from the text beside the map), so it
-  // covers no other point; otherwise (phones) centred over the point, kept within the stage, under it
-  // in the upper half of the country and above it in the lower.
+  // Place the card by its point. Where there is room beside the country, level with the point on
+  // that side, west of the country first (away from the text beside the map), so it covers no other
+  // point; otherwise centred over the point within the map's panel, under it in the upper half of
+  // the country and above it in the lower.
   useEffect(() => {
     if (open === null || !stage.current || !card.current) return setPlace(null);
     const s = stage.current.getBoundingClientRect();
@@ -50,7 +60,10 @@ export default function ProjectsMap() {
     const top = Math.min(Math.max(cy - ch / 2, 8), s.height - ch - 8);
     // (the room counts up to the window's edge: the card may run out of the stage into the margin)
     if (map.left > cw + 40) return setPlace({ left: map.left - s.left - 24 - cw, top, mode: "side" });
-    if (document.documentElement.clientWidth - map.right > cw + 40) return setPlace({ left: map.right - s.left + 24, top, mode: "side" });
+    // East of the country only while the text is above the map, not beside it on that side.
+    const head = stage.current.parentElement!.querySelector<HTMLElement>(".section-head")!.getBoundingClientRect();
+    const textBeside = head.bottom > s.top + 1;
+    if (!textBeside && document.documentElement.clientWidth - map.right > cw + 40) return setPlace({ left: map.right - s.left + 24, top, mode: "side" });
     const cx = point.left + point.width / 2 - s.left;
     const left = Math.min(Math.max(cx - cw / 2, 8), s.width - cw - 8);
     const below = cy < s.height * 0.5;
@@ -77,23 +90,33 @@ export default function ProjectsMap() {
   return (
     <div className="pmap">
       <div className="section-head section-head--center reveal">
+        {/* The title's first part ("פריסה ארצית") as a small line over the rest; the colon stays in
+            the heading for readers and search engines, hidden on screen. */}
         <h2 id="coverage-title" className="h2 heading-accent heading-accent--center">
-          {COVERAGE_TITLE}
+          <span className="pmap-eyebrow">
+            {EYEBROW}
+            <span className="visually-hidden">:</span>
+          </span>{" "}
+          {REST}
         </h2>
         <p className="pmap-intro">{COVERAGE_TEXT}</p>
+        <ul className="pmap-kinds">
+          {KINDS.map((k) => (
+            <li key={k.caption}>
+              <figure>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={k.src} alt={k.alt} width={960} height={540} loading="lazy" decoding="async" style={k.focus ? { objectPosition: k.focus } : undefined} />
+                <figcaption>{k.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="pmap-stage reveal" ref={stage}>
         <div className="pmap-country" style={{ aspectRatio: `${W} / ${H}` }}>
           <svg className="pmap-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
             <path d={LAND} className="pmap-land" />
-            <path d={smooth(DEAD_SEA, x, y)} className="pmap-water" clipPath={`url(#${id}-clip)`} />
-            <ellipse cx={x(KINNERET.lon)} cy={y(KINNERET.lat)} rx="8" ry="14" className="pmap-water" />
-            <defs>
-              <clipPath id={`${id}-clip`}>
-                <path d={LAND} />
-              </clipPath>
-            </defs>
           </svg>
 
           <ul className="pmap-pins">

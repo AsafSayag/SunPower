@@ -88,6 +88,8 @@ body {
   outline: 2px solid var(--blue-500); outline-offset: 3px; border-radius: 4px;
 }
 .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+/* Read by screen readers and search engines, not shown */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; inset-inline-start: 1rem; top: -4rem; z-index: 100; background: var(--navy-900); color: #fff; padding: 0.6rem 1rem; border-radius: 0.5rem; transition: top 0.2s var(--ease-brand); }
 .skip-link:focus { top: 1rem; }
 
@@ -111,7 +113,6 @@ p, li { text-wrap: pretty; }
    picture band has no padding of its own, so it is set apart by a margin of the other half. */
 body:has(.hero-film) :is(.hero-film, .service-panels) { margin-block-end: var(--section-y); }
 body:has(.hero-film) .safety-film { margin-block-start: var(--section-y); }
-body:has(.hero-film) .pmap-band { margin-block: var(--section-y); }
 /* The same on the inner pages. Their picture and dark bands: the photo or navy header that opens
    each page, the navy statement band (service page), the navy bands of the company page and the
    navy bands (automatic washing, knowledge centre). The header is set apart from what follows; the
@@ -534,23 +535,35 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
    with a fine edge, no shadow or texture. The systems are small round points that drop in one
    after another; pointing at one, tapping it or focusing it opens a white card with the system's
    photo, name, place and text, beside the map, over the point or under it. */
-.pmap-intro { color: #d7e3f1; max-width: 44rem; margin: 1rem auto 0; }
+.pmap-intro { color: #d7e3f1; max-width: 34rem; margin: 1.25rem auto 0; font-size: clamp(1.2rem, 1.6vw, 1.35rem); line-height: 1.75; }
+/* The heading: "פריסה ארצית" as a small line over "מהגליל ועד אילת", which stands larger */
+.pmap .h2 { font-size: clamp(2.25rem, 4.2vw, 3.4rem); line-height: 1.1; color: #fff; }
 .pmap .heading-accent::after { background: var(--accent-400); }
-.pmap-stage { position: relative; isolation: isolate; display: grid; place-items: center; margin-block-start: clamp(1rem, 3vw, 2rem); padding-block: clamp(0.5rem, 2vw, 1.5rem); }
-.pmap-country { position: relative; height: clamp(28rem, 74svh, 44rem); max-width: 100%; }
+.pmap-eyebrow { display: block; margin-block-end: 0.6rem; font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 700; letter-spacing: 0.04em; color: var(--accent-400); }
+/* Three photos of the kinds of system under the text, each with its kind below it: tall, softly
+   rounded, the middle one set a little lower so the row does not read as a grid of tiles */
+.pmap-kinds { list-style: none; margin: clamp(1.75rem, 3vw, 2.5rem) auto 0; padding: 0; max-width: 34rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.4vw, 1rem); }
+.pmap-kinds li:nth-child(2) { translate: 0 clamp(0.75rem, 1.6vw, 1.25rem); }
+.pmap-kinds figure { margin: 0; }
+.pmap-kinds img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(12px, 1.4vw, 18px); box-shadow: 0 18px 36px -18px rgba(2, 8, 20, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08); transition: transform 0.6s var(--ease-brand); }
+.pmap-kinds figcaption { margin-block-start: 0.6rem; font-size: 0.95rem; font-weight: 600; color: #d7e3f1; text-align: center; }
+@media (hover: hover) { .pmap-kinds li:hover img { transform: scale(1.03); } }
+.pmap-stage { position: relative; isolation: isolate; display: grid; place-items: center; margin-block-start: clamp(2rem, 6vw, 3rem); }
+/* The band: the text and photos on navy, the map in blue lines on the light page. On a phone the
+   navy holds the text and photos across the full width and ends on a slant above the map. */
+.pmap-band { padding-block-start: 0; }
+.pmap > .section-head { position: relative; isolation: isolate; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: var(--section-y) var(--gutter) calc(var(--section-y) + 2.5rem); }
+.pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
+.pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; }
 .pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pmap-land { fill: #c3d5ea; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; stroke-linejoin: round; }
-.pmap-water { fill: var(--navy-700); }
+.pmap-land { fill: none; stroke: var(--accent-500); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pmap-pins { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .pmap-pins li { position: absolute; translate: -50% -50%; animation: pmapDrop 0.7s var(--ease-brand) calc(0.3s + var(--i) * 0.08s) both; } /* the drop is on the item, so the tile's own transform stays free for hover */
-/* A point: a small brand-blue dot ringed in white over a soft halo that breathes; the button
-   round it is larger than the dot, so it is easy to tap. Pointed at or open, the dot grows and
-   turns navy and the halo holds still. */
-.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
-.pmap-pin::before { content: ""; width: 0.72rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 2.5px #fff, 0 3px 10px rgba(14, 31, 56, 0.35); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
-.pmap-pin::after { content: ""; position: absolute; inset: 0.2rem; z-index: -1; border-radius: 50%; background: rgba(74, 138, 209, 0.24); animation: pmapBreath 3.4s ease-in-out calc(var(--i) * 0.3s) infinite; pointer-events: none; transition: background-color 0.3s; }
-.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.4); background: var(--navy-900); }
-.pmap-pin:is(:hover, [aria-expanded="true"])::after { animation: none; transform: scale(1.15); background: rgba(74, 138, 209, 0.3); }
+/* A point: a small brand-blue dot ringed in white, on the outlined country; the button round it is
+   larger than the dot, so it is easy to tap. Pointed at or open, the dot grows a little and turns navy. */
+.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 1.75rem; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
+.pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
+.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--navy-900); }
 .pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 .pmap-pins li:has(.pmap-pin:is(:hover, :focus-visible, [aria-expanded="true"])) { z-index: 2; }
 .pmap-card { position: absolute; z-index: 5; top: 0; left: 0; width: min(17.5rem, calc(100% - 16px)); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lift), 0 0 0 1px rgba(14, 31, 56, 0.06);
@@ -566,22 +579,28 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
 .pmap-card-place { font-size: 0.88rem; font-weight: 600; color: var(--accent-700); margin-block-start: 0.1rem !important; }
 .pmap-card-text { font-size: 0.92rem; line-height: 1.55; color: var(--ink-700); margin-block-start: 0.45rem !important; }
 @keyframes pmapDrop { from { opacity: 0; transform: translateY(-14px) scale(0.7); } to { opacity: 1; transform: none; } }
-@keyframes pmapBreath { 0%, 100% { transform: scale(0.55); opacity: 0.5; } 50% { transform: scale(1); opacity: 1; } }
-/* Wide screens: the text and the map side by side and centred as a pair, the text first (on the
-   right), the map on its left, the heading and its line aligned to the start. A point's card opens
-   in the free space west of the map. */
+/* Wide screens: the navy covers the right half of the band, from top to bottom, and ends on a slant
+   (a little past the middle at the top, a little short of it at the bottom); the text and photos sit
+   in that half, the map in the light half on the left, almost as tall as the band itself. A point's card
+   opens over the map. */
 @media (min-width: 62rem) {
-  .pmap { display: grid; grid-template-columns: minmax(0, 28rem) auto; justify-content: center; align-items: center; column-gap: clamp(3rem, 7vw, 7rem); }
-  .pmap > .section-head { margin: 0; text-align: start; }
+  .pmap-band { position: relative; isolation: isolate; padding-block-start: var(--section-y); }
+  .pmap-band::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 56%; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+  .pmap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  .pmap > .section-head { margin: 0; padding: 0; padding-inline-end: clamp(2.5rem, 6vw, 6rem); text-align: start; }
+  .pmap > .section-head::before { content: none; }
   .pmap > .section-head .heading-accent--center::after { inset-inline-start: 0; transform: none; }
   .pmap-intro { margin-inline: 0; }
-  .pmap-stage { margin-block-start: 0; }
+  .pmap-kinds { margin-inline: 0; }
+  /* The map runs the band's whole height, into its top and bottom padding, without making it taller */
+  .pmap-stage { align-self: stretch; margin-block: calc(1rem - var(--section-y)); contain: size; } /* its own size does not count, so the text sets the height */
+  .pmap-country { height: 100%; min-height: 26rem; }
 }
 @media (max-width: 47.99rem) {
-  .pmap-country { height: min(34rem, 150vw); }
+  .pmap-country { height: min(28rem, 120vw); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pmap-pins li, .pmap-pin::after { animation: none; }
+  .pmap-pins li { animation: none; }
   .pmap-card { transition: none; }
 }
 /* The land: a soft glow, a shadow slab below, the surface, a light across it, then the lit edge */

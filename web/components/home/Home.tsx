@@ -163,8 +163,8 @@ export default function Home({ fields }: { fields: FormField[] }) {
         </div>
       </section>
 
-      {/* A navy band, so the map stands apart from the light sections round it */}
-      <section className="section surface-navy pmap-band">
+      {/* The coverage: text and photos on navy (half the band on a wide screen), the map on the light side */}
+      <section className="section pmap-band">
         <div className="container-x">
           <ProjectsMap />
         </div>
