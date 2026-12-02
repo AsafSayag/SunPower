@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { COVERAGE_TITLE, COVERAGE_TEXT } from "@/components/CoverageMap";
 import { mapProjects } from "@/content/projectsMap";
 import { OUTLINE, smooth } from "@/lib/israelMap";
+
+const COVERAGE_TITLE = "פריסה ארצית: מהגליל ועד אילת";
+const COVERAGE_TEXT =
+  "צוותי סאן פאוור פועלים בכל הארץ. אנחנו מנהלים, מתחזקים ושוטפים מערכות סולאריות על גגות, על הקרקע, על מאגרי מים ועל דפנות מאגרים, בכל אזור שבו הלקוחות שלנו מחזיקים מערכות.";
 
 // The map's own projection: the country alone, with a little room round it.
 const S = 150;
@@ -22,7 +25,7 @@ const KINDS: { src: string; alt: string; caption: string; focus?: string }[] = [
   { src: "/media/roof-wide-960.webp", alt: "צוות סאן פאוור שוטף פאנלים על גג", caption: "צוותים בשטח", focus: "12% 50%" },
 ];
 
-/** The home page's coverage section: on navy, the heading, the text and three photos of the kinds of
+/** The coverage section of the home page and the knowledge centre: on navy, the heading, the text and three photos of the kinds of
     system; beside them on the light page (under them on a phone), the country as a fine blue
     outline with the company's systems marked on it by small points. Pointing at a point on a
     computer, or tapping it on a phone, opens a card with the system's photo, name, place and a

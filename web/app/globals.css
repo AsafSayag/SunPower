@@ -527,22 +527,6 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
   .quote-carousel .quote figcaption > div { align-self: center; border: 0; padding: 0; }
 }
 
-/* ---------- Coverage map ---------- */
-.coverage { display: grid; gap: 2rem; align-items: center; grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .coverage { grid-template-columns: 1fr minmax(18rem, 29rem); gap: clamp(2rem, 5vw, 4.5rem); } }
-.coverage p { color: #d7e3f1; }
-.coverage-regions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.25rem; }
-.coverage-regions li { border: 1px solid rgba(169, 192, 216, 0.35); border-radius: 999px; padding: 0.2rem 0.9rem; font-size: 0.98rem; font-weight: 600; cursor: default; transition: background 0.3s, border-color 0.3s, color 0.3s; }
-@media (hover: hover) { .coverage-regions li:hover { background: var(--accent-400); border-color: var(--accent-400); color: var(--navy-950); } }
-.coverage-sites { color: var(--steel-300) !important; font-size: 0.98rem; }
-.coverage-map { width: 100%; height: auto; max-height: 46rem; overflow: visible; }
-/* On the page backdrop (home) the module reads dark on light: dark text, dark map labels. */
-.section:not(.surface-navy) .coverage p { color: var(--ink-700); }
-.section:not(.surface-navy) .coverage-sites { color: color-mix(in srgb, var(--ink-700) 80%, transparent) !important; }
-.section:not(.surface-navy) .coverage-label { fill: var(--navy-900); }
-.section:not(.surface-navy) .coverage-leader { stroke: color-mix(in srgb, var(--blue-500) 45%, transparent); }
-.section:not(.surface-navy) .coverage-leader-end { fill: var(--blue-500); }
-@media (hover: hover) { .section:not(.surface-navy) .coverage-pin:hover .coverage-label { fill: var(--accent-700); } }
 /* ---------- Home: the country with the company's systems (ProjectsMap.tsx) ----------
    On a navy band. The heading and text, then the country as a plain flat shape in a light blue
    with a fine edge, no shadow or texture. The systems are small round points that drop in one
@@ -616,67 +600,6 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
   .pmap-pins li { animation: none; }
   .pmap-card { transition: none; }
 }
-/* The land: a soft glow, a shadow slab below, the surface, a light across it, then the lit edge */
-.coverage-aura { fill: var(--accent-400); opacity: 0.16; }
-.coverage-slab { fill: #06101f; opacity: 0.75; }
-.coverage-land { fill: url(#coverage-fill); }
-.coverage-shine { fill: url(#coverage-light); }
-.coverage-water path, .coverage-water ellipse { fill: #12233f; stroke: rgba(169, 192, 216, 0.5); stroke-width: 0.8; }
-.coverage-outline { fill: none; stroke: var(--accent-400); stroke-width: 1.8; stroke-linejoin: round; stroke-dasharray: 1; filter: drop-shadow(0 0 4px rgba(143, 193, 239, 0.7)); }
-/* The edge draws itself as the map scrolls into view, where the browser can do that */
-@supports (animation-timeline: view()) { .coverage-outline { animation: mapDraw linear both; animation-timeline: view(); animation-range: entry 5% cover 42%; } }
-@keyframes mapDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-/* Routes from the office, with dashes running outward */
-.coverage-routes path { fill: none; stroke: var(--accent-400); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 0.04 0.045; opacity: 0.75; animation: routeFlow 2.6s linear infinite; }
-@keyframes routeFlow { to { stroke-dashoffset: -0.085; } }
-.coverage-site { fill: #fff; opacity: 0.95; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8)); }
-/* A region: two rings spreading from a lit point, and a label on a leader line */
-.coverage-leader { stroke: rgba(169, 192, 216, 0.55); stroke-width: 1; transition: stroke 0.3s; }
-.coverage-leader-end { fill: var(--steel-300); transition: fill 0.3s; }
-.coverage-ring { fill: none; stroke: var(--accent-400); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; animation: ringOut 3s ease-out infinite; animation-delay: calc(var(--i) * 0.28s); }
-.coverage-ring--late { animation-delay: calc(var(--i) * 0.28s + 1.5s); }
-@keyframes ringOut { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
-.coverage-dot { fill: var(--accent-400); filter: drop-shadow(0 0 5px rgba(143, 193, 239, 0.95)); transform-box: fill-box; transform-origin: center; transition: transform 0.35s var(--ease-brand); }
-.coverage-core { fill: #fff; }
-.coverage-label { fill: #fff; font-size: 14.5px; font-weight: 700; transition: fill 0.3s; }
-.coverage-office-ring { fill: none; stroke: var(--sun-400); stroke-width: 1.2; stroke-dasharray: 3 3; transform-box: fill-box; transform-origin: center; animation: officeTurn 14s linear infinite; }
-@keyframes officeTurn { to { transform: rotate(360deg); } }
-.coverage-office rect { fill: var(--sun-400); filter: drop-shadow(0 0 5px rgba(255, 196, 107, 0.9)); }
-/* Pointing at a region, on the map or in the list beside it, lights it and quiets the others */
-.coverage-pin { transition: opacity 0.3s; }
-@media (hover: hover) {
-  .coverage-pins:hover .coverage-pin:not(:hover) { opacity: 0.4; }
-  .coverage-pin:hover .coverage-dot { transform: scale(1.5); }
-  .coverage-pin:hover .coverage-label { fill: var(--accent-400); }
-  .coverage-pin:hover .coverage-leader { stroke: var(--accent-400); }
-  .coverage-pin:hover .coverage-leader-end { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:hover) .coverage-pin { opacity: 0.4; }
-  .coverage:has(.coverage-regions li:nth-child(1):hover) .coverage-pin:nth-child(1) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(1):hover) .coverage-pin:nth-child(1) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(1):hover) .coverage-pin:nth-child(1) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(2):hover) .coverage-pin:nth-child(2) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(2):hover) .coverage-pin:nth-child(2) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(2):hover) .coverage-pin:nth-child(2) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(3):hover) .coverage-pin:nth-child(3) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(3):hover) .coverage-pin:nth-child(3) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(3):hover) .coverage-pin:nth-child(3) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(4):hover) .coverage-pin:nth-child(4) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(4):hover) .coverage-pin:nth-child(4) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(4):hover) .coverage-pin:nth-child(4) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(5):hover) .coverage-pin:nth-child(5) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(5):hover) .coverage-pin:nth-child(5) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(5):hover) .coverage-pin:nth-child(5) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(6):hover) .coverage-pin:nth-child(6) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(6):hover) .coverage-pin:nth-child(6) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(6):hover) .coverage-pin:nth-child(6) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(7):hover) .coverage-pin:nth-child(7) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(7):hover) .coverage-pin:nth-child(7) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(7):hover) .coverage-pin:nth-child(7) .coverage-label { fill: var(--accent-400); }
-  .coverage:has(.coverage-regions li:nth-child(8):hover) .coverage-pin:nth-child(8) { opacity: 1; }
-  .coverage:has(.coverage-regions li:nth-child(8):hover) .coverage-pin:nth-child(8) .coverage-dot { transform: scale(1.5); }
-  .coverage:has(.coverage-regions li:nth-child(8):hover) .coverage-pin:nth-child(8) .coverage-label { fill: var(--accent-400); }
-}
-@media (prefers-reduced-motion: reduce) { .coverage-ring, .coverage-routes path, .coverage-office-ring { animation: none; } .coverage-ring { opacity: 0.35; } }
 
 /* ---------- Contact ---------- */
 .contact-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: start; grid-template-columns: 1fr; }

@@ -502,24 +502,3 @@ export const terms: Term[] = [
       "מערכת סוללות שאוגרת חשמל שיוצר בשעות השמש ומשחררת אותו כשצריך. אגירה מאפשרת להשתמש בחשמל הסולארי גם בערב, ולנצל טוב יותר את החיבור לרשת.",
   },
 ];
-
-/** Coverage map: regions the company serves, positioned by real coordinates (lon, lat). */
-export const regions = [
-  { name: "הגליל והגולן", lon: 35.45, lat: 32.95 },
-  { name: "חיפה והעמקים", lon: 35.08, lat: 32.7 },
-  { name: "השרון", lon: 34.92, lat: 32.3 },
-  { name: "גוש דן והמרכז", lon: 34.84, lat: 32.07 },
-  { name: "ירושלים והשפלה", lon: 35.0, lat: 31.77 },
-  { name: "הנגב", lon: 34.8, lat: 31.25 },
-  { name: "הערבה ואילת", lon: 35.02, lat: 29.9 },
-];
-
-/** Places named on the selected-projects page of the site. */
-export const projectSites = [
-  { name: "ירכא", lon: 35.21, lat: 32.95 },
-  { name: "כפר סבא", lon: 34.91, lat: 32.18 },
-  { name: "ירחיב", lon: 34.97, lat: 32.15 },
-  { name: "משמר איילון", lon: 34.95, lat: 31.87 },
-  { name: "יסודות", lon: 34.86, lat: 31.81 },
-  { name: "באר טוביה", lon: 34.73, lat: 31.74 },
-];

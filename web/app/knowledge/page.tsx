@@ -5,7 +5,7 @@ import QuestionAccordion from "@/components/QuestionAccordion";
 import RichText from "@/components/RichText";
 import Picture from "@/components/Picture";
 import CardCarousel from "@/components/CardCarousel";
-import CoverageMap from "@/components/CoverageMap";
+import ProjectsMap from "@/components/home/ProjectsMap";
 import JsonLd from "@/components/JsonLd";
 import { absolute, articlePath, breadcrumbLd, GLOSSARY, graph, KNOWLEDGE, ORG, QUESTIONS, termPath } from "@/lib/knowledge";
 import { knowledgeMetadata } from "@/lib/knowledgeMeta";
@@ -120,9 +120,10 @@ export default function KnowledgeHub() {
         </div>
       </section>
 
-      <section className="section surface-navy">
+      {/* The coverage, the same section as on the home page: text and photos on navy, the map on the light side */}
+      <section className="section pmap-band">
         <div className="container-x">
-          <CoverageMap />
+          <ProjectsMap />
         </div>
       </section>
     </main>

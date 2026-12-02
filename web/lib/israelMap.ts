@@ -1,4 +1,4 @@
-/* The country's shape for the site's maps (CoverageMap, home ProjectsMap), as (lon, lat) points.
+/* The country's shape for the site's maps (ProjectsMap, on the home page and the knowledge centre), as (lon, lat) points.
    Each map projects them with its own scale and margins and draws them with `smooth`. */
 
 /** The country's outline, clockwise from the north-west corner: the coast down to the Gaza border,
@@ -14,14 +14,6 @@ export const OUTLINE: [number, number][] = [
   [35.58, 32.55], [35.62, 32.68], [35.78, 32.74], [35.9, 32.85], [35.87, 32.98], [35.84, 33.12], [35.82, 33.28],
   [35.74, 33.33], [35.63, 33.25], [35.58, 33.28], [35.54, 33.24], [35.52, 33.1], [35.42, 33.09], [35.3, 33.1],
 ];
-
-/** The Dead Sea, to be drawn whole and clipped to the land, so only the near shore shows. */
-export const DEAD_SEA: [number, number][] = [
-  [35.5, 31.77], [35.58, 31.62], [35.57, 31.45], [35.52, 31.33], [35.49, 31.2], [35.44, 31.06], [35.39, 31.1],
-  [35.41, 31.3], [35.43, 31.5], [35.45, 31.68],
-];
-
-export const KINNERET = { lon: 35.59, lat: 32.82 };
 
 /** A closed, softly rounded path through the given points, projected with x and y. */
 export function smooth(points: [number, number][], x: (lon: number) => number, y: (lat: number) => number) {

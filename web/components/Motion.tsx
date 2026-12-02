@@ -28,7 +28,6 @@ const AUTO = [
   ".glossary > div",
   ".qa",
   ".term-chips",
-  ".coverage > *",
   ".footer-grid > *",
 ].join(",");
 const SPOT = ".card, .feature, .job-card, .quote";
