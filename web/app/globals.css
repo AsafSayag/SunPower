@@ -980,14 +980,23 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 }
 
 .inner:not(.inner--plain) > .page-section.statement { background: var(--navy-900); }
-.statement .prose { display: grid; gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }
-@media (min-width: 62rem) { .statement .prose { grid-template-columns: 0.9fr 1.1fr; } }
-.statement .prose h3 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; color: #fff; margin: 0; text-wrap: balance; padding-block-end: 1.1rem; position: relative; }
+.statement .prose { display: grid; column-gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }
+/* The paragraphs run the full width of their column, in as few lines as they can (no line ends with
+   fewer than five words: keepLastWords in PageSections); a little smaller on a phone. */
+.statement .prose > p + p { margin-block-start: 1rem; }
+@media (max-width: 47.99rem) { .statement .prose > p { font-size: 1rem; line-height: 1.8; } }
+.statement .prose h3 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; color: #fff; margin: 0 0 clamp(1.5rem, 4vw, 2rem); text-wrap: balance; padding-block-end: 1.1rem; position: relative; }
 .statement .prose h3::after { content: ""; position: absolute; inset-inline-start: 0; inset-block-end: 0; width: 3.25rem; height: 3px; border-radius: 2px; background: var(--accent-500); }
 .statement .prose h3 strong { font-weight: inherit; }
 .statement .prose p { color: #d7e3f1; font-size: 1.1rem; line-height: 1.9; margin: 0; }
 .statement .prose p strong { color: #fff; }
 .statement .prose a:not(.btn) { color: #fff; }
+/* The heading on one side, its paragraphs one under the other on the other side */
+@media (min-width: 62rem) {
+  .statement .prose { grid-template-columns: 0.75fr 1.25fr; } /* a wide column for the text, so it takes fewer lines */
+  .statement .prose h3 { grid-column: 1; grid-row: 1 / span 20; margin-block-end: 0; }
+  .statement .prose > p { grid-column: 2; }
+}
 
 /* A link that stands alone after a gallery reads as the section's button */
 .inner--service .prose:has(> a:only-child) { text-align: center; }

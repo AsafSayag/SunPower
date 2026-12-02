@@ -200,6 +200,25 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
 const FORM_CTA = "צור קשר";
 const STATEMENT = /^\s*(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)([\s\S]*)$/;
 
+/** Joins the last `n` words of a paragraph's HTML with no-break spaces, so its last line never holds
+    fewer than `n` words. Only the spaces in its text are touched, never those inside a tag. */
+function keepLastWords(html: string, n: number) {
+  const parts = html.split(/(<[^>]+>)/);
+  let left = n - 1;
+  for (let i = parts.length - 1; i >= 0 && left > 0; i--) {
+    if (parts[i].startsWith("<")) continue;
+    const chars = parts[i].split("");
+    for (let j = chars.length - 1; j >= 0 && left > 0; j--) {
+      if (chars[j] === " ") {
+        chars[j] = "\u00a0";
+        left--;
+      }
+    }
+    parts[i] = chars.join("");
+  }
+  return parts.join("");
+}
+
 type Band = { node: React.ReactNode; className?: string };
 
 /** Splits one block of a service page into bands. The text and its order stay as converted. */
@@ -229,7 +248,15 @@ function serviceBands(html: string, page: Page): Band[] {
       i++;
     } else if (statement) {
       flush();
-      bands.push({ className: "statement surface-navy", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: statement[1] }} /> });
+      // The statement's text runs on in as few lines as it can: the converted text's line breaks
+      // become spaces, except the one after a sentence set in bold, which ends the first paragraph;
+      // no line of a paragraph ends with fewer than five words.
+      const lines = statement[1]
+        .replace(/<br>\s*<\/strong>/g, "</strong><br>")
+        .replace(/<\/strong><br>\s*/g, "</strong></p><p>")
+        .replace(/\s*<br>\s*/g, " ")
+        .replace(/<p>([\s\S]*?)<\/p>/g, (_, text: string) => `<p>${keepLastWords(text, 5)}</p>`);
+      bands.push({ className: "statement surface-navy", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: lines }} /> });
       buffer = statement[2];
     } else {
       buffer += part;
