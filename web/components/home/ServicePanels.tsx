@@ -10,11 +10,11 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = 
     srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
     focus: "28% 55%",
   },
-  // A sprinkler of the system spraying the panels: a frame of the client's film (02.12.2026)
+  // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
-    src: "/media/auto-sprinkler-1700.jpg",
-    srcSet: "/media/auto-sprinkler-960.jpg 960w, /media/auto-sprinkler-1700.jpg 1700w",
-    focus: "50% 56%",
+    src: "/media/auto-sprinkler-1122.jpg",
+    srcSet: "/media/auto-sprinkler-640.jpg 640w, /media/auto-sprinkler-1122.jpg 1122w",
+    focus: "55% 55%",
   },
   // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
