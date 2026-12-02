@@ -4,13 +4,17 @@ import { footerGroups, getPage } from "@/lib/site";
 /** Photo for each service, from the company's own field footage in /public/media
     (a smaller and a larger file each). Keyed by the service page's slug. */
 const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = {
+  // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
   "שטיפת-מערכות-סולאריות": {
-    src: "/media/crew-washing-960.jpg",
-    srcSet: "/media/crew-washing-640.jpg 640w, /media/crew-washing-960.jpg 960w",
+    src: "/media/crew-spraying-1122.jpg",
+    srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
+    focus: "28% 55%",
   },
+  // A sprinkler of the system spraying the panels: a frame of the client's film (02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
-    src: "/media/panels-close-1920.webp",
-    srcSet: "/media/panels-close-960.webp 960w, /media/panels-close-1920.webp 1920w",
+    src: "/media/auto-sprinkler-1700.jpg",
+    srcSet: "/media/auto-sprinkler-960.jpg 960w, /media/auto-sprinkler-1700.jpg 1700w",
+    focus: "50% 56%",
   },
   // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
