@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-export type Founder = { name: string; bio: string[]; photo: string; alt: string };
+export type Founder = { name: string; role: string; bio: string[]; photo: string; alt: string };
 
 /** The founders on the company page, one framed card each: the photo, and under it the name and a
-    few paragraphs about them. As a card comes up into view it rises and tips forward from lying back
+    role, and a few paragraphs about them. As a card comes up into view it rises and tips forward from lying back
     to standing flat, with a thin frame set behind it in depth; under a mouse it then leans toward
     the pointer, with a soft light where the pointer is. The scroll writes --p (0 to 1) and the
     pointer --rx/--ry/--mx/--my on each card; globals.css (.founder) does the drawing. */
@@ -91,6 +91,7 @@ export default function Founders({ people }: { people: Founder[] }) {
               </div>
               <div className="founder-card">
                 <h3 className="founder-name">{f.name}</h3>
+                <p className="founder-role">{f.role}</p>
                 {f.bio.map((line) => (
                   <p key={line} className="founder-bio">
                     {line}

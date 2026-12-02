@@ -102,10 +102,11 @@ const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמו
 // The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
 // that section then stands on its own, without the two field photos the old page set beside it.
 const WHY = "למה אנחנו כאן";
-// The founders' bios, in the client's words (01.12.2026).
+// The founders' roles and bios, in the client's words (01.12 and 02.12.2026).
 const FOUNDERS: Founder[] = [
   {
     name: "אוריין",
+    role: "מנכ\"ל ובעלים",
     bio: [
       "בעל תואר ראשון בשיווק ומנהל עסקים, איש של אנשים ושל פתרונות. הוא מאמין שבבסיס של כל שיתוף פעולה טוב עומדים יחס אישי, זמינות ושקיפות מלאה מול הלקוח.",
       "הוא אוהב שהכול מסודר ומקצועי ומקפיד על כל פרט, ממענה ללקוח ועד סיום העבודה בשטח. ומחוץ לעבודה? שחקן טניס לא רע בכלל",
@@ -115,6 +116,7 @@ const FOUNDERS: Founder[] = [
   },
   {
     name: "עילי",
+    role: "מנהל מקצועי ובעלים",
     bio: [
       "עילי שירת ביחידת קומנדו וממשיך לשרת כלוחם פעיל במילואים. את המשמעת, הדיוק והאחריות שרכש בשירות הוא מביא איתו לכל פרויקט.",
       "כמייסד וכמנהל המקצועי של החברה הוא מפתח פתרונות תחזוקה עצמאיים ויצירתיים, ופועל בנחישות כדי שכל מערכת תעבוד במיטבה.",
