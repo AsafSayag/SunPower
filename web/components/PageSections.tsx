@@ -147,6 +147,11 @@ const HERO: Record<string, HeroImage> = {
 // that follows its hero: that sentence finishes the introduction, and the figures then bear it out.
 const FIGURES = new Set(["אודות-החברה-1"]);
 const FORM_ID = "lead-form";
+// The pages whose contact section is laid out like the washing page's, each with its field photo.
+const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number; height: number; focus?: string }> = {
+  "שטיפת-מערכות-סולאריות": { src: "/media/roof-long-1440.jpg", srcSet: "/media/roof-long-960.jpg 960w, /media/roof-long-1440.jpg 1440w", width: 1440, height: 810 },
+  "תחזוקה-כוללת1": { src: "/media/roof-inspection-1254.jpg", srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w", width: 1254, height: 1254, focus: "50% 40%" },
+};
 // The office phone and the email, as beside the home page form.
 const office = headerContact.find((l) => l.href.startsWith("tel:"));
 const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
@@ -399,11 +404,13 @@ export default function PageSections({ page }: { page: Page }) {
     if (body.trim()) add(`${i}-body`, body);
     // On the company page the form closes the page with the office phone and email under its
     // heading, for those who would rather call or write; its card runs down onto the footer. The
-    // washing page has the same, laid out like the client's reference (gscapital.co.il/contact):
-    // the text on the light page, the form as a glass card on a field photo cut on a slant.
+    // pages in CONTACT_STAGE have the same, laid out like the client's reference
+    // (gscapital.co.il/contact): the text on the light page, the form as a glass card on a field
+    // photo cut on a slant.
     const about = page.slug === ABOUT;
-    const withLines = about || service;
-    sections.push({ className: about ? "about-contact footer-overlap" : service ? "service-contact" : undefined, node: (
+    const stage = CONTACT_STAGE[page.slug];
+    const withLines = about || !!stage;
+    sections.push({ className: about ? "about-contact footer-overlap" : stage ? "service-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
         {withLines ? (
           <div className="form-band-side">
@@ -425,10 +432,10 @@ export default function PageSections({ page }: { page: Page }) {
         ) : (
           <div className="form-band-side prose" dangerouslySetInnerHTML={{ __html: side }} />
         )}
-        {service ? (
+        {stage ? (
           <div className="form-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="form-stage-photo" src="/media/roof-long-1440.jpg" srcSet="/media/roof-long-960.jpg 960w, /media/roof-long-1440.jpg 1440w" sizes="(min-width: 56rem) 50vw, 100vw" alt="" width={1440} height={810} loading="lazy" decoding="async" />
+            <img className="form-stage-photo" src={stage.src} srcSet={stage.srcSet} sizes="(min-width: 56rem) 50vw, 100vw" alt="" width={stage.width} height={stage.height} loading="lazy" decoding="async" style={stage.focus ? { objectPosition: stage.focus } : undefined} />
             <div className="form-card">
               <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
             </div>
