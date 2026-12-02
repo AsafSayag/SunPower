@@ -256,20 +256,16 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .hero-film > picture img, .hero-film > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
-/* Brand over the film, as the reference opens: a navy curtain draws aside, then the logo and the
-   slogan rise in one after the other. A soft shade in the middle keeps them legible over any frame. */
+/* Brand over the film: the logo and the slogan rise in one after the other. A soft shade in the middle keeps them legible over any frame. */
 .hero-film::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(14, 31, 56, 0.55), rgba(14, 31, 56, 0.25) 70%, rgba(14, 31, 56, 0.15)); }
-.hero-film-curtain { position: absolute; inset: 0; z-index: 3; background: var(--navy-950); transform-origin: left center; animation: curtainOpen 1.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.15s both; pointer-events: none; }
 .hero-film-brand { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 2.4vw, 1.75rem); padding-inline: var(--gutter); text-align: center; color: #fff; }
-.hero-film-logo { width: clamp(7.5rem, 12vw, 11rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1s var(--ease-brand) 0.9s both; }
+.hero-film-logo { width: clamp(7.5rem, 12vw, 11rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1s var(--ease-brand) 0.2s both; }
 .hero-film-slogan { margin: 0; font-family: var(--font-slogan), "Arial Narrow", sans-serif; font-size-adjust: none; font-weight: 400; font-size: clamp(2.1rem, 4.4vw, 5rem); line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35); }
-.hero-film-slogan span { display: inline-block; animation: brandRise 1s var(--ease-brand) 1.15s both; }
-.hero-film-slogan span + span { animation-delay: 1.35s; color: var(--accent-400); }
+.hero-film-slogan span { display: inline-block; animation: brandRise 1s var(--ease-brand) 0.45s both; }
+.hero-film-slogan span + span { animation-delay: 0.65s; color: var(--accent-400); }
 @media (max-width: 36rem) { .hero-film-slogan span { display: block; } }
-@keyframes curtainOpen { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes brandRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-film-curtain { display: none; }
   .hero-film-logo, .hero-film-slogan span { animation: none; }
 }
 .hero-film-hint { position: absolute; inset-block-end: clamp(1.25rem, 3vw, 2rem); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }

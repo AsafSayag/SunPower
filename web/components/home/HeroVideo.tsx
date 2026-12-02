@@ -56,9 +56,7 @@ export default function HeroVideo() {
           onPlaying={() => setPlaying(true)}
         />
       )}
-      {/* Over the film: a navy curtain that draws aside as the page opens, then the logo and the
-          slogan rising in one after the other (globals.css, .hero-film-*). */}
-      <span className="hero-film-curtain" aria-hidden="true" />
+      {/* Over the film: the logo and the slogan rising in one after the other (globals.css, .hero-film-*). */}
       <div className="hero-film-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="hero-film-logo" src="/media/brand/sunpower-logo-light.png" alt="SunPower" width={766} height={246} fetchPriority="high" />
