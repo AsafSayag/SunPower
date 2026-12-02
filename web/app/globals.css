@@ -564,8 +564,12 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
 .pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 .pmap-pins li:has(.pmap-pin:is(:hover, :focus-visible, [aria-expanded="true"])) { z-index: 2; }
 .pmap-card { position: absolute; z-index: 5; top: 0; left: 0; width: min(17.5rem, calc(100% - 16px)); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lift), 0 0 0 1px rgba(14, 31, 56, 0.06);
-  opacity: 0; visibility: hidden; transform: translateY(calc(-100% + 8px)); transition: opacity 0.22s ease, transform 0.3s var(--ease-brand), visibility 0.22s; } /* above the tile: its foot at `top` */
-.pmap-card[data-open] { opacity: 1; visibility: visible; transform: translateY(-100%); }
+  opacity: 0; visibility: hidden; transform: translateY(calc(-100% + 8px)); } /* above the tile: its foot at `top` */
+/* It comes in quickly and goes at once: the short fade is on the open state only */
+.pmap-card[data-open] { opacity: 1; visibility: visible; transform: translateY(-100%); transition: opacity 0.12s ease, transform 0.18s var(--ease-brand); }
+/* Under a mouse the card never takes the pointer, so as it slides in over its point it cannot pull
+   the pointer off the point and close itself; it holds nothing to click. */
+@media (hover: hover) and (pointer: fine) { .pmap-card { pointer-events: none; } }
 .pmap-card:is([data-mode="below"], [data-mode="side"]) { transform: translateY(-8px); } /* under or beside the point: its head at `top` */
 .pmap-card[data-mode="side"] { transform: translateX(-10px); }
 .pmap-card:is([data-mode="below"], [data-mode="side"])[data-open] { transform: none; }

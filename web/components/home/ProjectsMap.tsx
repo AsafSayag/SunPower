@@ -36,18 +36,13 @@ export default function ProjectsMap() {
   const [place, setPlace] = useState<{ left: number; top: number; mode: "side" | "above" | "below" } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
   const id = useId();
 
   const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const show = useCallback((i: number) => {
-    window.clearTimeout(closeTimer.current);
-    setOpen(i);
-  }, []);
-  const hideSoon = () => {
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setOpen(null), 320); // time to move the pointer over to the card
-  };
+  const show = useCallback((i: number) => setOpen(i), []);
+  // Under a mouse the card belongs to its point: it goes the moment the pointer leaves the point
+  // (the card holds nothing to click, so there is no need to reach it).
+  const hide = () => setOpen(null);
 
   // Place the card by its point. Where there is room beside the country, level with the point on
   // that side, west of the country first (away from the text beside the map), so it covers no other
@@ -133,7 +128,7 @@ export default function ProjectsMap() {
                   aria-controls={`${id}-card`}
                   aria-label={`${pr.name}, ${pr.place}`}
                   onPointerEnter={(e) => e.pointerType === "mouse" && hovers() && show(i)}
-                  onPointerLeave={(e) => e.pointerType === "mouse" && hovers() && hideSoon()}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && hovers() && hide()}
                   // Keyboard focus opens the card; a tap's focus does not, the tap's click does.
                   onFocus={(e) => e.currentTarget.matches(":focus-visible") && show(i)}
                   onClick={(e) => {
@@ -157,8 +152,6 @@ export default function ProjectsMap() {
           data-open={p && place ? "" : undefined}
           data-mode={place?.mode}
           style={place ? { left: place.left, top: place.top } : undefined}
-          onPointerEnter={(e) => e.pointerType === "mouse" && open !== null && show(open)}
-          onPointerLeave={(e) => e.pointerType === "mouse" && hovers() && hideSoon()}
         >
           {p && (
             <>
