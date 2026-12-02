@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /** A device that really hovers: a mouse or trackpad, not a finger. */
 const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -10,13 +10,36 @@ export type SafetyPoint = { label: string; icon: string; text: string[] };
 /** The three safety commitments as an accordion. With a mouse an item opens while the pointer is
     over it and closes when it leaves; on a touch screen, or from the keyboard, a press opens it
     (and closes the one that was open). The text stays in the page when closed, for search engines,
-    but out of the tab order and the accessibility tree (inert). */
+    but out of the tab order and the accessibility tree (inert).
+    On a wide screen the film band is as tall as before with everything closed, its text centred; an
+    open item then makes the band longer at the bottom, as on a phone, instead of moving the text up.
+    For that the band is told the text's height with every item closed (--safety-closed). */
 export default function SafetyPoints({ points }: { points: SafetyPoint[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const id = useId();
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const film = list.current!.closest<HTMLElement>(".safety-film");
+    const body = list.current!.closest<HTMLElement>(".safety-body");
+    if (!film || !body) return;
+    const panels = [...list.current!.querySelectorAll<HTMLElement>(".safety-point-panel")];
+    // The open (or opening, or closing) panels' own height is left out, so this holds in any state.
+    const measure = () => {
+      const closed = body.offsetHeight - panels.reduce((sum, el) => sum + el.offsetHeight, 0);
+      film.style.setProperty("--safety-closed", `${closed}px`);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(body);
+    return () => {
+      watch.disconnect();
+      film.style.removeProperty("--safety-closed");
+    };
+  }, []);
 
   return (
-    <ul className="safety-points">
+    <ul ref={list} className="safety-points">
       {points.map((p, i) => {
         const isOpen = open === i;
         const panel = `${id}-${i}`;
