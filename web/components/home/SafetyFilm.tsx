@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* Backdrop of the safety section: the company's own team at work on a roof, filmed from the air.
-   The still paints with the page. The short film (1.8 MB) is fetched only when the section comes
-   near the screen, plays only while it is on screen, and never for visitors who asked for less
-   motion or data. The washing page opens on it too (PageHero `film`), where the still is the page's
-   main image (`eager`). */
+/* Backdrop of the safety section: two of the company's technicians in helmets and harnesses washing
+   panels on a roof (the client's film, 03.12.2026). The still, the film's first frame, paints with
+   the page. The film (full 1080p: 20 MB on wide screens, 10 MB on phones) is fetched only when the
+   section comes near the screen, plays only while it is on screen, and never for visitors who asked
+   for less motion or data. The washing page opens on it too (PageHero `film`), where the still is
+   the page's main image (`eager`). */
 export default function SafetyFilm({ eager = false }: { eager?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -47,10 +48,10 @@ export default function SafetyFilm({ eager = false }: { eager?: boolean }) {
       <div className="safety-media-inner" data-parallax="36">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/media/roof-team-1920.webp"
-          srcSet="/media/roof-team-960.webp 960w, /media/roof-team-1920.webp 1920w"
+          src="/media/safety-crew-1920.jpg"
+          srcSet="/media/safety-crew-960.jpg 960w, /media/safety-crew-1920.jpg 1920w"
           sizes="100vw"
-          alt="צוות סאן פאוור בקסדות ורתמות שוטף פאנלים על גג, צילום אווירי"
+          alt="שני טכנאי סאן פאוור בקסדות ורתמות בטיחות שוטפים פאנלים סולאריים על גג"
           width={1920}
           height={1080}
           decoding="async"
@@ -59,7 +60,6 @@ export default function SafetyFilm({ eager = false }: { eager?: boolean }) {
         {load && (
           <video
             ref={video}
-            src="/media/safety-team-720.mp4"
             muted
             loop
             playsInline
@@ -69,7 +69,10 @@ export default function SafetyFilm({ eager = false }: { eager?: boolean }) {
             tabIndex={-1}
             className={playing ? "is-playing" : undefined}
             onPlaying={() => setPlaying(true)}
-          />
+          >
+            <source media="(max-width: 47.99rem)" src="/media/safety-crew-mobile.mp4" type="video/mp4" />
+            <source src="/media/safety-crew-1080.mp4" type="video/mp4" />
+          </video>
         )}
       </div>
     </div>
