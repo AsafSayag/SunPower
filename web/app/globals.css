@@ -952,6 +952,10 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 /* The washing page opens on its calculator, across the grid, as a monitoring screen in the language
    of the statistics panel on the home page: no rule along its top; the input on one side and the
    result on the other on a wide screen, one under the other on a phone. */
+/* The contact page's two calculators, one under the other, clear of the form card above */
+.contact-calcs { padding-block-start: clamp(3rem, 7vw, 5.5rem); }
+.contact-calcs .container-x { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+
 /* The roof-rent calculator on the development page: the full width of the grid, with no rule along
    its top; the input on one side and the results on the other on a wide screen, one under the other
    on a phone. */

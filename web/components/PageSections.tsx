@@ -201,6 +201,18 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
           );
         })}
       </section>
+      {/* Under the form, the site's two calculators, each across the grid as on its own page: the
+          yearly gain from washing (in the washing page's navy) and the rent for a roof (light). */}
+      <section className="page-section contact-calcs" aria-label="מחשבונים">
+        <div className="container-x">
+          <div className="calc-band reveal">
+            <WashCalculator />
+          </div>
+          <div className="reveal">
+            <RoofCalculator />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
