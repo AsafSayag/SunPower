@@ -4,12 +4,11 @@ import { useEffect, useRef } from "react";
 
 type Item = { title: string; text: string };
 
-/** "Why choose us": the four reasons as steps on one green line (no step numbers: the order shows in the line and the <ol>).
-    - Wide screens ("time"): the line runs from the first dot to the last. Each time the section comes into
-      view the line fills from right to left and each step lights as the line passes its dot; when
-      the section leaves the screen it resets, so the next visit plays it again.
-    - Phones ("scroll"): the line runs down the side and follows the scroll. It fills up to a reading
-      line two thirds down the screen, and each dot glows once the reading line reaches it.
+/** "Why choose us": the four reasons, each under its own dot, with no line between them (no step
+    numbers: the order shows in the dots lighting one after the other and in the <ol>).
+    - Wide screens ("time"): each time the section comes into view the dots light from right to
+      left, one beat apart; when the section leaves the screen it resets, so the next visit plays it again.
+    - Phones ("scroll"): each dot glows once a reading line two thirds down the screen reaches it.
     Without script, and for visitors who asked for less motion, the steps are simply lit.
     The title and the reasons are the converted text of the old site, unchanged. */
 export default function WhySteps({ title, items }: { title: string; items: Item[] }) {
@@ -18,7 +17,6 @@ export default function WhySteps({ title, items }: { title: string; items: Item[
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = track.current!;
-    const line = el.querySelector<HTMLElement>(".why-line")!;
     const steps = [...el.querySelectorAll<HTMLElement>(".why-step")];
     const dots = steps.map((s) => s.querySelector<HTMLElement>(".why-dot")!);
     const wide = window.matchMedia("(min-width: 62rem)");
@@ -40,12 +38,7 @@ export default function WhySteps({ title, items }: { title: string; items: Item[
       };
       const update = () => {
         frame = 0;
-        const first = mid(dots[0]);
-        const last = mid(dots[dots.length - 1]);
-        line.style.top = `${first - el.getBoundingClientRect().top}px`;
-        line.style.height = `${last - first}px`;
         const read = window.innerHeight * 0.66;
-        el.style.setProperty("--p", Math.min(1, Math.max(0, (read - first) / (last - first))).toFixed(3));
         dots.forEach((d, i) => steps[i].toggleAttribute("data-on", mid(d) <= read));
       };
       const queue = () => {
@@ -58,8 +51,6 @@ export default function WhySteps({ title, items }: { title: string; items: Item[
         cancelAnimationFrame(frame);
         window.removeEventListener("scroll", queue);
         window.removeEventListener("resize", queue);
-        line.style.top = line.style.height = "";
-        el.style.removeProperty("--p");
         steps.forEach((s) => s.removeAttribute("data-on"));
       };
     };
@@ -86,9 +77,6 @@ export default function WhySteps({ title, items }: { title: string; items: Item[
           <h2 className="h2 heading-accent">{title}</h2>
         </div>
         <div className="why-track" ref={track}>
-          <div className="why-line" aria-hidden="true">
-            <span />
-          </div>
           <ol className="why-steps">
             {items.map((item, i) => (
               <li key={item.title} className="why-step" style={{ "--i": i } as React.CSSProperties}>
