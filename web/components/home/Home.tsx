@@ -4,12 +4,12 @@ import StatsBand, { type Stat } from "@/components/StatsBand";
 import Picture from "@/components/Picture";
 import CardCarousel from "@/components/CardCarousel";
 import AboutStory from "@/components/home/AboutStory";
-import BeforeAfter from "@/components/home/BeforeAfter";
 import HeroVideo from "@/components/home/HeroVideo";
 import LogoCarousel from "@/components/home/LogoCarousel";
 import ProjectsMap from "@/components/home/ProjectsMap";
 import SafetyFilm from "@/components/home/SafetyFilm";
 import ServicePanels from "@/components/home/ServicePanels";
+import ServicesCarousel from "@/components/home/ServicesCarousel";
 import SafetyPoints,{ type SafetyPoint } from "@/components/home/SafetyPoints";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
 import WhySteps from "@/components/home/WhySteps";
@@ -117,7 +117,7 @@ export default function Home({ fields }: { fields: FormField[] }) {
       </section>
 
       <section className="section ba-section surface-alt">
-        <BeforeAfter before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} heading="שטיפת מאגר ענות" />
+        <ServicesCarousel before={home.gallery[0].before as Img} after={home.gallery[0].after as Img} />
         <div className="container-x">
           <p className="section-foot">
             <Link href={home.why.cta.href} className="btn">

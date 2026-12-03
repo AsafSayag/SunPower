@@ -452,9 +452,6 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .ba-stage { padding-block-start: var(--section-y); background: var(--surface-alt); }
 .ba-stage > .container-x { width: 100%; }
 .ba-stage .section-head { margin-block-end: clamp(1.25rem, 2.5vw, 2rem); }
-.ba--feature { width: min(100%, 60rem); margin-inline: auto; box-shadow: var(--shadow-lift); }
-.ba--feature .ba-line { width: 3px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.7); }
-.ba--feature .ba-line::after { width: 3rem; height: 3rem; font-size: 1.15rem; }
 /* The featured comparison, scrubbed clean by scroll (BeforeAfter, Featured): the before and after
    pictures and the scrub drawn in one SVG that fills the frame. The brush moves straight down with the
    scroll; when the picture is all clean ([data-done]) a gleam of light runs over it once. */
@@ -468,21 +465,72 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .ba--scrub:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
 .ba-pin[data-pin="true"] { height: calc(100svh + 90vh); }
 @media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 115vh); } }
-.ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
-.ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - var(--header-h) - 11.5rem) * 1.5)); }
+/* data-pin="true" while the page holds the stage; "done" once the carousel has moved on from the
+   scrub (ServicesCarousel): the stage keeps its layout but no longer sticks or takes extra scroll. */
+.ba-pin[data-pin] .ba-stage { height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
+.ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; }
 /* Home: the stage opens the full gap below the safety film (twice --section-y, which also clears the
    header once it is pinned) and its content starts there rather than centring, so the gap is the
    same on every screen; the picture shrinks to keep the stage within the screen. */
-body:has(.hero-film) .ba-pin[data-pin="true"] .ba-stage { justify-content: flex-start; padding-block-start: max(calc(2 * var(--section-y)), calc(var(--header-h) + 1rem)); }
-body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60rem, calc((100svh - 2 * var(--section-y) - 8rem) * 1.5)); }
+body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; padding-block-start: max(calc(2 * var(--section-y)), calc(var(--header-h) + 1rem)); }
 /* On phones the comparison is far shorter than the screen; a full-height stage would leave a screen's
    worth of empty space around it. There the stage is as tall as its content and sticks under the
    header, and an empty block after it gives the scroll it stays pinned for. */
 @media (max-width: 47.99rem) {
   .ba-pin[data-pin="true"] { height: auto; }
   .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 90vh; }
-  .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
-  body:has(.hero-film) .ba-pin[data-pin="true"] .ba-stage { padding-block-start: calc(2 * var(--section-y)); }
+  .ba-pin[data-pin] .ba-stage { height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
+  .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); }
+  body:has(.hero-film) .ba-pin[data-pin] .ba-stage { padding-block-start: calc(2 * var(--section-y)); }
+}
+
+/* ---------- More services (ServicesCarousel) ----------
+   Three slides on one spot: the one in the middle full size, the next on the left and the previous on
+   the right, smaller and dimmed, under a button that brings them to the middle. The width is --w; on
+   wide screens it also shrinks so the pinned stage, with the bar under it, fits the screen. */
+.ba-stage { overflow-x: clip; }
+.svc-car { --w: min(100%, 60rem); }
+@media (min-width: 48rem) {
+  .ba-pin[data-pin] .svc-car { --w: min(100%, 60rem, calc((100svh - var(--header-h) - 16.5rem) * 1.5)); }
+  body:has(.hero-film) .ba-pin[data-pin] .svc-car { --w: min(100%, 60rem, calc((100svh - 2 * var(--section-y) - 13rem) * 1.5)); }
+}
+.svc-track { position: relative; width: var(--w); margin-inline: auto; aspect-ratio: 3 / 2; touch-action: pan-y; }
+.svc-slide, .svc-peek { position: absolute; inset: 0; border-radius: var(--radius-card); transition: transform 0.75s var(--ease-brand), background-color 0.3s; }
+.svc-slide { overflow: hidden; background: var(--navy-800); box-shadow: var(--shadow-lift); }
+.svc-slide[data-pos="0"] { z-index: 2; }
+.svc-slide[data-pos="1"], .svc-peek[data-pos="1"] { transform: translateX(-62%) scale(0.72); }
+.svc-slide[data-pos="-1"], .svc-peek[data-pos="-1"] { transform: translateX(62%) scale(0.72); }
+.svc-slide > .ba { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+/* The side slides' cover: dimmed, with the service's name just outside the middle slide, where it is
+   in view on any screen (the middle slide covers the inner third of each side slide). */
+.svc-peek { z-index: 1; border: 0; padding: 0; cursor: pointer; background-color: rgba(10, 22, 40, 0.52); color: #fff; font: inherit; }
+.svc-peek span { position: absolute; top: 50%; translate: 0 -50%; width: 30%; text-align: center; font-weight: 700; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.25; text-wrap: balance; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); }
+.svc-peek[data-pos="1"] span { right: 36%; }
+.svc-peek[data-pos="-1"] span { left: 36%; }
+.svc-peek:hover { background-color: rgba(10, 22, 40, 0.3); }
+.svc-film { position: absolute; inset: 0; }
+.svc-film img { object-fit: cover; }
+.svc-film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; opacity: 0; }
+/* The film shows once its own opening fade is over, so the still frame passes into it */
+.svc-film[data-live] iframe { opacity: 1; transition: opacity 0.45s var(--ease-brand) 0.5s; }
+.svc-film-touch { position: absolute; inset: 0; }
+.svc-bar { display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 3vw, 2rem); margin-block-start: clamp(1rem, 2vw, 1.4rem); }
+.svc-arrow { flex: none; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--navy-900); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow-card); transition: background-color 0.3s, color 0.3s, scale 0.3s var(--ease-brand); }
+.svc-arrow svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.svc-arrow:hover { background: var(--navy-900); color: #fff; }
+.svc-arrow:active { scale: 0.94; }
+.svc-now { min-width: 14rem; text-align: center; }
+.svc-title { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); font-weight: 700; color: var(--navy-900); }
+.svc-dots { display: flex; justify-content: center; gap: 0.5rem; margin-block-start: 0.55rem; }
+.svc-dots button { width: 0.55rem; height: 0.55rem; padding: 0; border: 0; border-radius: 999px; background: var(--steel-300); cursor: pointer; transition: width 0.4s var(--ease-brand), background-color 0.3s; }
+.svc-dots button[aria-current] { width: 1.6rem; background: var(--accent-500); }
+@media (max-width: 47.99rem) {
+  .svc-car { --w: 80vw; }
+  .svc-track { aspect-ratio: 4 / 3; }
+  .svc-slide[data-pos="1"], .svc-peek[data-pos="1"] { transform: translateX(-60%) scale(0.8); }
+  .svc-slide[data-pos="-1"], .svc-peek[data-pos="-1"] { transform: translateX(60%) scale(0.8); }
+  .svc-peek span { display: none; }
+  .svc-now { min-width: 0; flex: 1; }
 }
 
 /* ---------- Clients ---------- */
@@ -932,7 +980,6 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 :root { --header-h: 4.75rem; }
 .page-hero { padding-block-start: calc(var(--header-h) + clamp(1.5rem, 4vw, 2.5rem)); }
 @media (max-width: 62rem) { .site-header[data-scrolled="true"]:not(:has(.nav-toggle-input:checked))::before { border-radius: 20px; } }
-@media (max-width: 47.99rem) { .ba--feature { aspect-ratio: 1; } }
 
 /* ============================================================
    Service pages (inner--service): statement and comparison in the hero, the calculator across the
