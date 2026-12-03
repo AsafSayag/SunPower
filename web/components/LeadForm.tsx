@@ -1,16 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { track } from "@/components/AnalyticsEvents";
 import { type FormField, MAX_UPLOAD_MB, PRIVACY_PATH, UPLOAD_TYPES } from "@/lib/forms";
 
 type Props = { fields: FormField[]; page: string };
 type Status = "idle" | "sending" | "sent" | "error";
 
+// The two name fields. Where globals.css shows one "full name" field in their place (the contact
+// page on a phone), only the fields on screen are enabled: the hidden ones are neither required nor sent.
+const FIRST = "שם פרטי";
+const LAST = "שם משפחה";
+const FULL = "שם מלא";
+
 export default function LeadForm({ fields, page }: Props) {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const submitLabel = fields.find((f) => f.type === "submit")?.label ?? "שליחה";
+  const first = fields.find((f) => f.label === FIRST);
+  const last = fields.find((f) => f.label === LAST);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const form = formRef.current;
+    const full = form?.querySelector<HTMLElement>(".lead-full-name");
+    if (!form || !full) return;
+    const sync = () => {
+      const merged = getComputedStyle(full).display !== "none";
+      full.querySelector("input")!.disabled = !merged;
+      form.querySelectorAll<HTMLInputElement>(".lead-name-part input").forEach((i) => (i.disabled = merged));
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,12 +61,18 @@ export default function LeadForm({ fields, page }: Props) {
   }
 
   return (
-    <form className="lead-form" onSubmit={onSubmit}>
+    <form ref={formRef} className="lead-form" onSubmit={onSubmit}>
       <input type="hidden" name="page" value={page} />
       <label className="hp" aria-hidden="true">
         אתר
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />
       </label>
+      {first && last && (
+        <label className="lead-full-name">
+          {FULL}
+          <input type="text" name={`field:${FULL}`} placeholder={FULL} required={first.required || last.required} autoComplete="name" disabled />
+        </label>
+      )}
       {fields.map((f, i) => {
         const name = `field:${f.label}`;
         if (f.type === "submit") return null;
@@ -81,7 +110,7 @@ export default function LeadForm({ fields, page }: Props) {
             </label>
           );
         return (
-          <label key={i}>
+          <label key={i} className={first && last && (f === first || f === last) ? "lead-name-part" : undefined}>
             {f.label}
             <input
               type={f.type === "tel" || f.type === "email" ? f.type : "text"}
