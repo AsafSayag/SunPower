@@ -465,10 +465,11 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .ba--scrub:has(.ba-keys:focus-visible) { outline: 3px solid var(--accent-500); outline-offset: 4px; }
 .ba-pin[data-pin="true"] { height: calc(100svh + 90vh); }
 @media (min-width: 48rem) { .ba-pin[data-pin="true"] { height: calc(100svh + 115vh); } }
-/* data-pin="true" while the page holds the stage; "done" once the carousel has moved on from the
-   scrub (ServicesCarousel): the stage keeps its layout but no longer sticks or takes extra scroll. */
-.ba-pin[data-pin] .ba-stage { height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
-.ba-pin[data-pin="true"] .ba-stage { position: sticky; top: 0; }
+/* data-pin="true" while the page holds the stage; "done" while the carousel is on another slide
+   (ServicesCarousel): the stage keeps its layout, and its `top` so the script knows where it pins,
+   but no longer sticks or takes extra scroll. */
+.ba-pin[data-pin] .ba-stage { top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 1rem) 1.5rem; }
+.ba-pin[data-pin="true"] .ba-stage { position: sticky; }
 /* Home: the stage opens the full gap below the safety film (twice --section-y, which also clears the
    header once it is pinned) and its content starts there rather than centring, so the gap is the
    same on every screen; the picture shrinks to keep the stage within the screen. */
@@ -479,8 +480,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 @media (max-width: 47.99rem) {
   .ba-pin[data-pin="true"] { height: auto; }
   .ba-pin[data-pin="true"]::after { content: ""; display: block; height: 90vh; }
-  .ba-pin[data-pin] .ba-stage { height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
-  .ba-pin[data-pin="true"] .ba-stage { top: var(--header-h); }
+  .ba-pin[data-pin] .ba-stage { top: var(--header-h); height: auto; display: block; padding-block: var(--section-y) 1.5rem; }
   body:has(.hero-film) .ba-pin[data-pin] .ba-stage { padding-block-start: calc(2 * var(--section-y)); }
 }
 

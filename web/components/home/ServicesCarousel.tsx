@@ -32,6 +32,8 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
   const manual = useRef(false); // the visitor scrubs by hand: stop following the scroll
   const released = useRef(false); // the page no longer holds still for the scrub
   const tween = useRef(0);
+  const settle = useRef(0);
+  const still = useRef(false); // reduced motion: no pin, the picture rests half done
   const cleanNow = useRef(0);
   useEffect(() => {
     cleanNow.current = clean;
@@ -41,6 +43,7 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
   useEffect(() => {
     const el = pin.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      still.current = true;
       const half = () => setClean(50);
       half();
       return;
@@ -72,6 +75,7 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
       cancelAnimationFrame(tween.current);
+      cancelAnimationFrame(settle.current);
       delete el.dataset.pin;
     };
   }, []);
@@ -81,6 +85,7 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
      finishes by itself. */
   const release = useCallback(() => {
     const el = pin.current;
+    cancelAnimationFrame(settle.current);
     if (released.current || !el) return;
     released.current = true;
     if (el.dataset.pin === "true") {
@@ -103,13 +108,51 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
     tween.current = requestAnimationFrame(step);
   }, []);
 
+  /* Back to the Anot slide: the picture is dirty again and the page holds still for the scrub once
+     more. If the stage is above the point where it pins, the window first glides it there (about half
+     a second), so it does not jump; the pin comes back once it has arrived. */
+  const repin = useCallback(() => {
+    const el = pin.current;
+    if (!released.current || !el) return;
+    cancelAnimationFrame(tween.current);
+    cancelAnimationFrame(settle.current);
+    manual.current = false;
+    if (still.current) {
+      released.current = false;
+      setClean(50);
+      return;
+    }
+    setClean(0);
+    const stage = el.firstElementChild as HTMLElement;
+    const stick = parseFloat(getComputedStyle(stage).top) || 0;
+    const pinNow = () => {
+      el.dataset.pin = "true";
+      released.current = false;
+      window.dispatchEvent(new Event("scroll")); // set the scrub from where the page now is
+    };
+    const above = stick - el.getBoundingClientRect().top;
+    if (above <= 1) return pinNow();
+    // The glide is driven here, frame by frame, rather than by the browser's smooth scroll, which
+    // can be cut short; the pin comes back exactly where the stage has arrived.
+    const from = window.scrollY;
+    const start = performance.now();
+    const glide = (now: number) => {
+      const p = Math.min(1, (now - start) / 520);
+      window.scrollTo({ top: from - above * (1 - Math.pow(1 - p, 3)), behavior: "instant" });
+      if (p < 1) settle.current = requestAnimationFrame(glide);
+      else pinNow();
+    };
+    settle.current = requestAnimationFrame(glide);
+  }, []);
+
   const go = useCallback(
     (i: number) => {
       const next = (i + N) % N;
-      if (next !== 0) release();
+      if (next === 0) repin();
+      else release();
       setActive(next);
     },
-    [release],
+    [release, repin],
   );
 
   /* Touch: a sideways swipe moves the carousel (the mouse scrubs the picture instead). Moving the
