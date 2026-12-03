@@ -563,16 +563,19 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .quote-carousel .card-carousel-unit > li { display: flex; }
 /* Each card lies wide, like the client-logo cards: the logo on the start side, the words and the name beside it
    (two classes, to win over the narrow upright cards of .card-carousel further down; right to left, as the row itself runs left to right) */
-.card-carousel.quote-carousel .card { direction: rtl; width: clamp(19rem, 86vw, 36rem); padding: 1.5rem 1.6rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1.25rem; row-gap: 0.9rem; }
+/* Small and all one size: no review is longer than Hezi's, so one card size holds every one of them. */
+.card-carousel.quote-carousel .card { direction: rtl; width: clamp(18rem, 86vw, 28rem); padding: 1.15rem 1.25rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1rem; row-gap: 0.7rem; }
 .quote-carousel .quote figcaption { display: contents; }
-.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 4.25rem; height: 4.25rem; }
-.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; }
-.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.8rem; }
+.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 3.25rem; height: 3.25rem; }
+.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; font-size: 0.95rem; line-height: 1.6; }
+.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.6rem; }
+.quote-carousel .quote-name { font-size: 0.95rem; }
+.quote-carousel .quote-role { font-size: 0.85rem; }
 /* On a phone the words take the whole width of the card, with the logo beside the name under them */
 @media (max-width: 36rem) {
-  .card-carousel.quote-carousel .card { column-gap: 0.85rem; padding: 1.25rem; }
+  .card-carousel.quote-carousel .card { column-gap: 0.75rem; padding: 1.1rem; }
   .quote-carousel .quote blockquote { grid-column: 1 / -1; }
-  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 3.25rem; height: 3.25rem; }
+  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 2.75rem; height: 2.75rem; }
   .quote-carousel .quote figcaption > div { align-self: center; border: 0; padding: 0; }
 }
 
