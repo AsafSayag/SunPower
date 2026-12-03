@@ -27,9 +27,13 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
     srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w",
     focus: "55% 45%",
   },
+  // A floating system on a reservoir, from the air (the client's film, 03.12.2026; full 1080p,
+  // without its opening black frames, so the loop does not blink), over its first frame as the still
   "יזמות-משותפת1": {
-    src: "/media/reservoir-sunny-1672.webp",
-    srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
+    src: "/media/reservoir-film-1920.jpg",
+    srcSet: "/media/reservoir-film-960.jpg 960w, /media/reservoir-film-1920.jpg 1920w",
+    focus: "50% 45%",
+    film: "/media/reservoir-film-1080.mp4",
   },
 };
 
