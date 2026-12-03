@@ -313,8 +313,9 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .about-photo[data-second] picture:last-child img { opacity: 1; }
 
 /* ---------- Services: four photo columns (ServicePanels) ----------
-   Desktop: columns side by side, the screen's height; the one under the pointer or focus takes
-   twice the width, its shade deepens and the page's summary opens under the name. Phones and
+   Desktop: columns side by side, the screen's height; the one under the pointer or with keyboard
+   focus takes twice the width, its shade deepens and the page's summary opens under the name (not
+   with the focus a mouse click leaves on its link, or a clicked column would stay open). Phones and
    tablets: the columns stack as wide rows, name only. */
 .service-panels { padding-block-start: var(--section-y); }
 .sp-panels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; background: #fff; }
@@ -344,12 +345,12 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
      breaks the same way in every state and does not re-wrap while the columns change width. */
   .sp-panel-name { width: calc(100vw / 5 - 2 * clamp(1.25rem, 2.2vw, 2rem)); font-size: clamp(1.5rem, 1.9vw, 2.25rem); }
   .sp-panel-summary { display: block; max-width: 30rem; max-height: 0; overflow: hidden; opacity: 0; margin-block-start: 0.6rem; color: #e3ecf6; font-size: 1.05rem; line-height: 1.6; transition: max-height 0.44s ease-out, opacity 0.44s ease-out; }
-  .sp-panel:is(:hover, :focus-within) { flex-grow: 2; }
-  .sp-panel:is(:hover, :focus-within) > a::before { opacity: 0; }
-  .sp-panel:is(:hover, :focus-within) > a::after { opacity: 1; }
-  .sp-panel:is(:hover, :focus-within) .sp-panel-summary { max-height: 10rem; opacity: 1; }
-  .sp-panel:is(:hover, :focus-within) .sp-panel-media :is(img, video) { transform: scale(1); }
-  .sp-panel:is(:hover, :focus-within) .sp-panel-arrow { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
+  .sp-panel:is(:hover, :has(:focus-visible)) { flex-grow: 2; }
+  .sp-panel:is(:hover, :has(:focus-visible)) > a::before { opacity: 0; }
+  .sp-panel:is(:hover, :has(:focus-visible)) > a::after { opacity: 1; }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-summary { max-height: 10rem; opacity: 1; }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-media :is(img, video) { transform: scale(1); }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-arrow { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sp-panel, .sp-panel-media :is(img, video), .sp-panel-summary, .sp-panel > a::before, .sp-panel > a::after { transition: none; }
