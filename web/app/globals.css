@@ -926,15 +926,19 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .dev-decision-close { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
 .dev-decision-close p { margin-block: 0.5rem 0; }
 
-/* The development page on a phone: its title and opening centred, down to the button */
+/* The development and company pages on a phone: the title and opening centred (down to the button
+   on the development page); on the company page the founders' cards and the two tiles too */
 @media (max-width: 47.99rem) {
   .inner--dev :is(.page-hero h1, .claim-grid) { text-align: center; }
+  .inner--about :is(.page-hero h1, .claim-grid, .founder-card, .about-pair-tile) { text-align: center; }
+  .inner--about .about-pair-tile .line-icon { margin-inline: auto; }
+  .inner--about .about-pair-tile .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
 }
-/* The maintenance and development pages: the contact section centred on a phone, the phone and email
+/* The maintenance, development and company pages: the contact section centred on a phone, the phone and email
    lines as one centred block, their icons one above the other; "עוד בנושא במרכז הידע" centred */
 @media (max-width: 47.99rem) {
-  :is(.inner--maint, .inner--dev) .service-contact .form-band-side .prose { text-align: center; }
-  :is(.inner--maint, .inner--dev) .service-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
+  :is(.inner--maint, .inner--dev, .inner--about) .service-contact .form-band-side .prose { text-align: center; }
+  :is(.inner--maint, .inner--dev, .inner--about) .service-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
 }
 #related-articles.heading-accent--center { display: block; text-align: center; }
 #related-articles.heading-accent--center ~ .card-list { grid-template-columns: repeat(auto-fit, minmax(17rem, 24rem)); justify-content: center; }
@@ -1190,24 +1194,34 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 @media (hover: hover) { .inner--service .prose > a:only-child:hover { background: var(--navy-900); color: #fff; transform: translateY(-2px); } }
 
 /* ============================================================
-   The company page (PageSections, .inner--about), laid out as an editorial page; its text is the
-   converted text, untouched. The first section holds the page's lead and the sentence after it, centred.
+   The company page (PageSections, .inner--about), laid out as an editorial page. It opens as the
+   maintenance and development pages do (.claim-grid): the first sentence large, the second beside it.
    A section with photos sets them beside its text (.about-split), the sides swapping from one such
    section to the next; a section of text alone sets its heading beside its paragraphs.
    ============================================================ */
-.inner--about > .page-section:first-of-type .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
-.inner--about > .page-section:first-of-type .prose p { max-width: 44rem; margin-inline: auto; font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.75; color: var(--ink-700); text-wrap: pretty; }
-/* The statement: the lead's first sentence, large and bold; a short accent rule; then the rest as body text. */
-.inner--about > .page-section:first-of-type .prose p:first-child { max-width: 46rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.45; font-weight: 700; color: var(--navy-950); text-wrap: balance; }
-.inner--about > .page-section:first-of-type .prose p:nth-child(2)::before { content: ""; display: block; width: 3rem; height: 3px; border-radius: 3px; background: var(--accent-500); margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem); }
-.inner--about > .page-section:first-of-type .prose p:nth-child(2) { margin-block-start: clamp(1.5rem, 3vw, 2.25rem); }
-.inner--about > .page-section:first-of-type .prose p + p:not(:nth-child(2)) { margin-block-start: 0.85rem; }
 
 /* The opening and the four figures read as one block: the figures follow the sentence closely,
    with no full section's space between them. */
 .inner--about > .page-section:first-of-type { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 .inner--about > .page-section.stats-band { padding-block-start: 0; }
 
+.about-open-claim p { margin: 0; }
+.about-open-claim a { color: var(--accent-700); text-decoration: none; }
+@media (hover: hover) { .about-open-claim a:hover { text-decoration: underline; text-underline-offset: 0.15em; } }
+/* Its hierarchy: the statement leads in three lines, a step smaller than the other
+   pages' claims; the second sentence answers it at its foot, larger than body text, behind a short
+   blue rule, so the two read as one block rather than two loose columns. */
+.about-open .claim-grid { align-items: end; }
+.about-open .about-open-claim { font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.18; }
+.about-open .prose p { margin: 0; font-size: clamp(1.12rem, 1.45vw, 1.3rem); line-height: 1.7; color: var(--navy-800); text-wrap: pretty; }
+@media (min-width: 62rem) {
+  .about-open .claim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2.5rem, 5vw, 4.5rem); }
+  .about-open .prose { padding-inline-start: clamp(1.25rem, 2vw, 1.75rem); border-inline-start: 3px solid var(--accent-500); padding-block: 0.25rem; margin-block-end: 0.35rem; }
+}
+@media (max-width: 61.99rem) {
+  .about-open .prose::before { content: ""; display: block; width: 3rem; height: 3px; border-radius: 3px; background: var(--accent-500); margin: 0.75rem 0 1.25rem; }
+}
+@media (max-width: 47.99rem) { .about-open .prose::before { margin-inline: auto; } }
 /* The page's claim: "למה אנחנו כאן" centred, its first sentence large in the display face (.about-claim,
    split off in PageSections); the rest under it as body text. */
 .about-why .prose { max-width: 50rem; margin-inline: auto; text-align: center; }
@@ -1216,16 +1230,19 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .about-why .prose .about-claim { margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem); max-width: 40rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; color: var(--navy-950); text-wrap: balance; }
 .about-why .prose p:not(.about-claim) { max-width: 44rem; margin-inline: auto; color: var(--ink-700); text-wrap: pretty; }
 
-/* "החזון שלנו" and "מה מייחד אותנו" side by side on the page's light background, the same heading
-   and rule over each; one under the other on a phone. */
+/* "החזון שלנו" and "מה מייחד אותנו" side by side as two light tiles, each under its line icon, the same
+   heading and rule in each; one under the other on a phone. */
 .about-pair-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 3rem); }
-@media (min-width: 48rem) { .about-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(3rem, 7vw, 6.5rem); } }
+@media (min-width: 48rem) { .about-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 1.5rem); } }
+.about-pair-tile { border-radius: var(--radius-tile); background: var(--tile-bg); padding: clamp(1.75rem, 3.5vw, 2.75rem); }
+.about-pair-tile .line-icon { margin-block-end: clamp(1rem, 2vw, 1.5rem); background: #fff; }
+.about-pair-tile .prose h2 { margin-block-start: 0; }
 .about-pair-grid .prose p { color: var(--ink-700); }
 .about-pair-grid .prose > :last-child { margin-block-end: 0; }
-.about-pair-grid > .prose:nth-child(2).rv-in { transition-delay: 0.1s; }
+.about-pair-grid > .about-pair-tile:nth-child(2).rv-in { transition-delay: 0.1s; }
 
 /* The founders (Founders.tsx), side by side, each a framed card: the photo on its own light wall,
-   then the name, the role and a few words on the site's navy. A card comes up lying back and
+   then the name, the role and a few words on a light tile, as across the site. A card comes up lying back and
    stands up flat as it enters the screen (--p, 0 to 1); a thin frame sits behind it in depth.
    Under a mouse it leans toward the pointer (--rx, --ry) with a soft light there (--mx, --my).
    Without the script, or with reduced motion, the cards simply stand flat. */
@@ -1239,15 +1256,15 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .founder, .founder-body { height: 100%; }
 .founder-body { display: flex; flex-direction: column; }
 .founder-card { flex: 1; }
-.founder-body { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--navy-900); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 30px 60px -30px rgba(14, 31, 56, 0.55), 0 60px 120px -60px rgba(14, 31, 56, 0.45); }
+.founder-body { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--tile-bg); border: 1px solid var(--tile-line); box-shadow: 0 30px 60px -36px rgba(14, 31, 56, 0.3); }
 .founder-photo { aspect-ratio: 4 / 3.4; overflow: hidden; background: #cec3b5; }
 .founder-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; transform: translate3d(0, calc((var(--p) - 1) * -3%), 0) scale(1.06); }
 .founder-card { padding: clamp(1.25rem, 2.4vw, 1.75rem); }
-.founder-name { margin: 0; color: #fff; font-family: var(--font-display), sans-serif; font-size: clamp(1.45rem, 2.2vw, 1.8rem); font-weight: 700; line-height: 1.2; }
-/* The role under the name: smaller, in the light blue of the accent */
-.founder-role { margin: 0.3rem 0 0; color: var(--accent-400); font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 600; line-height: 1.3; }
-.founder-bio { margin: 0.75rem 0 0; color: #d7e3f1; font-size: 1.05rem; line-height: 1.7; text-wrap: pretty; }
-.founder-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 45%); mix-blend-mode: soft-light; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+.founder-name { margin: 0; color: var(--navy-900); font-family: var(--font-display), sans-serif; font-size: clamp(1.45rem, 2.2vw, 1.8rem); font-weight: 700; line-height: 1.2; }
+/* The role under the name: smaller, in the site's blue */
+.founder-role { margin: 0.3rem 0 0; color: var(--accent-700); font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 600; line-height: 1.3; }
+.founder-bio { margin: 0.75rem 0 0; color: var(--ink-700); font-size: 1.05rem; line-height: 1.7; text-wrap: pretty; }
+.founder-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.5), transparent 45%); mix-blend-mode: normal; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .founder:hover .founder-glare { opacity: 1; } }
 /* The button under the cards clears their frames and shadows */
 .founders-foot { margin-block-start: clamp(2.75rem, 5vw, 3.75rem); }
@@ -1277,18 +1294,7 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
   .inner--about .page-section.about-why > .container-x > .prose:has(> h2) { display: block; }
 }
 
-/* The company page's closing contact section: no box, on the page's own light background. The
-   heading in two lines, the offer in the site's blue over the request in navy; under it the office
-   phone and email. The white form card runs down onto the footer (.footer-overlap). */
-.about-contact .form-band { position: static; isolation: auto; overflow: visible; background: none; border-radius: 0; padding: 0; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-.about-contact .form-band-side { padding-block-start: clamp(0.5rem, 3vw, 2.5rem); }
-/* The heading over the about page's form: "צור קשר" large on the first line, the invitation under it
-   a step smaller, so the two read as a heading and its line. */
-.about-contact .form-band-side .prose h3 { color: var(--navy-900); font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 600; line-height: 1.35; margin: 0; text-wrap: balance; }
-.about-contact .form-band-side .prose h3::first-line { color: var(--accent-500); font-size: clamp(2.3rem, 4.6vw, 3.6rem); font-weight: 800; line-height: 1.2; }
-.about-contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: 2.25rem 0; }
-/* The form card that runs down past its section onto the footer (the home page and the company
-   page, .footer-overlap): the section sits above the footer so the card is drawn over it, and the
+/* The form card that runs down past its section onto the footer (the home page, .footer-overlap): the section sits above the footer so the card is drawn over it, and the
    footer's content moves down by the same amount so nothing hides under the card. */
 .footer-overlap { --overlap: clamp(5rem, 12vw, 9rem); z-index: 2; padding-block-end: 0; }
 /* (the selector outweighs the rule that clears the last element's bottom margin in a section) */

@@ -116,6 +116,11 @@ const WHY = "למה אנחנו כאן";
 // drawing the old page set beside the second.
 const VISION = "החזון שלנו";
 const UNIQUE = "מה מייחד אותנו";
+// Their two light tiles' line icons: an eye for the vision, a shield with a tick for what sets us apart
+const ABOUT_ICONS = {
+  vision: ["M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"],
+  unique: ["M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6l-7-2.5Z", "m9 12 2 2 4-4"],
+};
 // The founders' roles and bios, in the client's words (01.12 and 02.12.2026).
 const FOUNDERS: Founder[] = [
   {
@@ -164,6 +169,8 @@ const FORM_ID = "lead-form";
 const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number; height: number; focus?: string }> = {
   "שטיפת-מערכות-סולאריות": { src: "/media/roof-long-1440.jpg", srcSet: "/media/roof-long-960.jpg 960w, /media/roof-long-1440.jpg 1440w", width: 1440, height: 810 },
   "יזמות-משותפת1": { src: "/media/reservoir-sunny-1672.webp", srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w", width: 1672, height: 940 },
+  // A floating solar system on a reservoir at sunset, from the air (chosen by the client, 03.12.2026)
+  "אודות-החברה-1": { src: "/media/reservoir-float-960.jpg", srcSet: "/media/reservoir-float-960.jpg 960w", width: 960, height: 541, focus: "70% 50%" },
   "תחזוקה-כוללת1": { src: "/media/roof-inspection-1254.jpg", srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w", width: 1254, height: 1254, focus: "50% 40%" },
 };
 // The office phone and the email, as beside the home page form.
@@ -687,6 +694,24 @@ export default function PageSections({ page }: { page: Page }) {
       sections.push(...(Array.isArray(own) ? own : [own]));
       return;
     }
+    // The company page opens as the maintenance and development pages do: its first sentence large on
+    // one side, the second beside it (no button: the one under the founders leads to the form).
+    if (page.slug === ABOUT && i === 0 && !block.includes("<h2>")) {
+      const open = block.trim().match(/^(<p>[\s\S]*?<\/p>)\s*(<p>[\s\S]*?<\/p>)$/);
+      if (!open) throw new Error("Company page: the two opening sentences not found in the converted page");
+      sections.push({
+        className: "about-open",
+        node: (
+          <div className="claim-grid reveal">
+            <div className="claim-large about-open-claim" dangerouslySetInnerHTML={{ __html: open[1] }} />
+            {/* "כך הלקוח מקבל שקט..." starts a line of its own (asked for by the client, 03.12.2026); the
+                sentence before it keeps its last three words together, so none is left alone on a line */}
+            <div className="prose" dangerouslySetInnerHTML={{ __html: open[2].replace(/\s+(\S+)\s+(\S+)\.\s+כך /, "&nbsp;$1&nbsp;$2.<br>כך ") }} />
+          </div>
+        ),
+      });
+      return;
+    }
     if (page.slug === ABOUT && block.includes(WHY)) {
       sections.push({
         className: "founders-band",
@@ -707,6 +732,9 @@ export default function PageSections({ page }: { page: Page }) {
       block = block.replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
       // The section's first sentence stands on its own as the page's claim, set large (.about-claim).
       block = block.replace(/<p>([^<]*?\.)\s+/, '<p class="about-claim">$1</p><p>');
+      // and "סאן פאוור הוקמה כדי לסגור את הפער", its answer, closes it as a line in bold (.pull-line)
+      if (!block.includes("<p>סאן פאוור הוקמה")) throw new Error("Company page: the answer in 'למה אנחנו כאן' not found");
+      block = block.replace("<p>סאן פאוור הוקמה", '<p class="pull-line">סאן פאוור הוקמה');
       sections.push({ className: "about-why", node: <Blocks key={`${i}`} html={block} page={page} /> });
       return;
     }
@@ -722,8 +750,16 @@ export default function PageSections({ page }: { page: Page }) {
         className: "about-pair",
         node: (
           <div className="about-pair-grid">
-            <div className="prose reveal" dangerouslySetInnerHTML={{ __html: block }} />
-            {unique && <div className="prose reveal" dangerouslySetInnerHTML={{ __html: uniqueText(unique) }} />}
+            <div className="about-pair-tile reveal">
+              <LineIcon paths={ABOUT_ICONS.vision} />
+              <div className="prose" dangerouslySetInnerHTML={{ __html: block }} />
+            </div>
+            {unique && (
+              <div className="about-pair-tile reveal">
+                <LineIcon paths={ABOUT_ICONS.unique} />
+                <div className="prose" dangerouslySetInnerHTML={{ __html: uniqueText(unique) }} />
+              </div>
+            )}
           </div>
         ),
       });
@@ -756,14 +792,12 @@ export default function PageSections({ page }: { page: Page }) {
     }
     // On the maintenance page the sentence before the form closes the page, large and alone
     if (body.trim()) add(`${i}-body`, body, page.slug === MAINT ? "maint-close" : undefined);
-    // On the company page the form closes the page with the office phone and email under its
-    // heading, for those who would rather call or write; its card runs down onto the footer. The
-    // pages in CONTACT_STAGE have the same, laid out like the client's reference
+    // The pages in CONTACT_STAGE (the company page among them) close on the form with the office
+    // phone and email under its heading, for those who would rather call or write, laid out like the client's reference
     // (gscapital.co.il/contact): the text on the light page, the form as a glass card on a field
     // photo cut on a slant.
-    const about = page.slug === ABOUT;
-    const withLines = about || !!stage;
-    sections.push({ className: about ? "about-contact footer-overlap" : stage ? "service-contact" : undefined, node: (
+    const withLines = !!stage;
+    sections.push({ className: stage ? "service-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
         {withLines ? (
           <div className="form-band-side">
