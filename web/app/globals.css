@@ -200,7 +200,8 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .main-nav > ul { display: flex; align-items: center; gap: clamp(0.5rem, 1.4vw, 1.5rem); }
 .nav-link { position: relative; display: block; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 1.125rem; color: var(--navy-900); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit; }
 .nav-link::after { content: ""; position: absolute; inset-inline: 0.75rem; inset-block-end: 0.2rem; height: 2px; background: var(--accent-500); transform: scaleX(0); transition: transform 0.3s var(--ease-brand); }
-.nav-link:hover::after, .nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after, .has-sub[data-current] > .nav-link::after { transform: scaleX(1); }
+.nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after, .has-sub[data-current] > .nav-link::after { transform: scaleX(1); }
+@media (hover: hover) { .nav-link:hover::after { transform: scaleX(1); } }
 /* The page the visitor is on (MainNav): its link underlined in blue, its text in the accent blue on the white header */
 .nav-link[aria-current="page"], .has-sub[data-current] > .nav-link { color: var(--accent-700); }
 .has-sub { position: relative; }
@@ -228,7 +229,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 /* Set by HeaderState after a pick in the menu; cleared once the pointer leaves the item. */
 @media (min-width: 62.01rem) { .has-sub[data-closed] .sub-nav { opacity: 0; visibility: hidden; transform: translateY(6px); } }
 .sub-nav a { display: block; padding: 0.55rem 0.75rem; border-radius: 9px; color: var(--navy-900); text-decoration: none; font-weight: 600; font-size: 0.98rem; }
-.sub-nav a:hover { background: var(--ice-050); }
+@media (hover: hover) { .sub-nav a:hover { background: var(--ice-050); } } /* on a touch screen a tapped link would keep this "hover" on the next page */
 .sub-nav a[aria-current="page"] { background: var(--ice-050); color: var(--accent-700); font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 0.75rem; }
 .header-actions .btn { padding: 0.75rem 1.4rem; font-size: 1.125rem; }
@@ -247,11 +248,40 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
   .header-row, .site-header[data-scrolled="true"] .header-row { flex-wrap: wrap; gap: 0.75rem; min-height: 0; padding-block: 1rem; }
   .main-nav, .header-actions { display: none; flex-basis: 100%; margin: 0; }
   .nav-toggle-input:checked ~ .main-nav, .nav-toggle-input:checked ~ .header-actions { display: block; }
-  .main-nav > ul { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.5rem; }
-  .nav-link { padding: 0.8rem 0.25rem; font-size: 1.125rem; }
-  .sub-nav { position: static; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; padding: 0 1rem 0.5rem; background: transparent; }
+  /* The open menu, in a clear order: the pages as one list, each on its own line between hairlines;
+     the services as a group under a small blue label, their links a step lighter; the contact
+     button at the foot. The page the visitor is on shows in blue with a dot beside it. */
+  .main-nav > ul { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.25rem 0; }
+  .main-nav > ul > li { border-block-end: 1px solid var(--tile-line); }
+  .main-nav > ul > li:last-child { border-block-end: 0; }
+  .nav-link { padding: 0.95rem 0.25rem; font-size: 1.15rem; font-weight: 600; }
+  .nav-link::after { content: none; }
+  .nav-link[aria-current="page"] { display: flex; align-items: center; gap: 0.6rem; }
+  .nav-link[aria-current="page"]::before, .sub-nav a[aria-current="page"]::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent-500); }
+  .has-sub > .nav-link { padding-block: 1.1rem 0.35rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-700); cursor: default; pointer-events: none; }
+  .has-sub > .nav-link::before { content: none; }
+  .has-sub[data-current] > .nav-link { color: var(--accent-700); }
+  .sub-nav { position: static; min-width: 0; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; padding: 0 0 0.6rem; background: transparent; }
+  .sub-nav a { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.25rem; border-radius: 0; font-size: 1.05rem; font-weight: 500; color: var(--navy-800); }
+  .sub-nav a[aria-current="page"] { background: none; color: var(--accent-700); font-weight: 600; }
   .header-actions { padding-block-end: 1.25rem; }
-  .header-actions .btn { width: 100%; margin-block-start: 0.75rem; }
+  .header-actions .btn { width: 100%; margin-block-start: 0.5rem; }
+  /* The menu settles in as it opens; the button's three lines turn into a cross and back */
+  .nav-toggle-input:checked ~ :is(.main-nav, .header-actions) { animation: menuIn 0.35s var(--ease-brand) both; }
+  .nav-toggle-input:checked ~ .header-actions { animation-delay: 0.05s; }
+  .nav-toggle span::before, .nav-toggle span::after { transition: transform 0.35s var(--ease-brand), top 0.35s var(--ease-brand); }
+  .nav-toggle span { transition: background-color 0.2s; }
+  .nav-toggle-input:checked + .nav-toggle span { background-color: transparent; }
+  .nav-toggle-input:checked + .nav-toggle span::before { top: 0; transform: rotate(45deg); }
+  .nav-toggle-input:checked + .nav-toggle span::after { top: 0; transform: rotate(-45deg); }
+  /* The floating WhatsApp button steps aside while the menu is open, so it covers nothing */
+  .wa-fab { transition: opacity 0.25s, visibility 0.25s; }
+  body:has(#nav-toggle:checked) .wa-fab { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@keyframes menuIn { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle-input:checked ~ :is(.main-nav, .header-actions) { animation: none; }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { transition: none; }
 }
 
 /* ---------- Opening film ---------- */
