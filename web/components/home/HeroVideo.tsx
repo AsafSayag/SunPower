@@ -56,6 +56,14 @@ export default function HeroVideo() {
           onPlaying={() => setPlaying(true)}
         />
       )}
+      {/* Over the film: the logo and the slogan rising in one after the other (globals.css, .hero-film-*). */}
+      <div className="hero-film-brand">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light.png" alt="SunPower" width={766} height={246} fetchPriority="high" />
+        <p className="hero-film-slogan" lang="en" dir="ltr">
+          <span>Sit Back.</span> <span>We&rsquo;ve Got It.</span>
+        </p>
+      </div>
       <a href="#intro" className="hero-film-hint" aria-label="המשך לתוכן">
         <span />
       </a>

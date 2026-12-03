@@ -26,7 +26,7 @@ export default function FormJump({ target, label }: { target: string; label: str
   }, [target]);
 
   return (
-    <a href={`#${target}`} className="form-jump" data-show={show} tabIndex={show ? 0 : -1} aria-hidden={!show}>
+    <a href={`#${target}`} className="btn btn--primary form-jump" data-show={show} tabIndex={show ? 0 : -1} aria-hidden={!show}>
       {label}
     </a>
   );

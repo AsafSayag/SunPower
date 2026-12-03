@@ -1,34 +1,90 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import AutoWash from "@/components/AutoWash";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import FormJump from "@/components/FormJump";
+import ServiceMosaic, { type MosaicItem } from "@/components/ServiceMosaic";
+import Founders, { type Founder } from "@/components/Founders";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
-import PageHero, { type HeroFigure, type HeroImage } from "@/components/PageHero";
+import PageHero, { type HeroImage } from "@/components/PageHero";
+import StatsBand, { type Stat } from "@/components/StatsBand";
 import RoofCalculator from "@/components/RoofCalculator";
 import WashCalculator from "@/components/WashCalculator";
-import BeforeAfter from "@/components/home/BeforeAfter";
 import { articles } from "@/content/knowledge";
 import type { FormField } from "@/lib/forms";
 import { articlePath, KNOWLEDGE } from "@/lib/knowledge";
-import { home, type Img, type Page } from "@/lib/site";
+import { footerGroups, headerContact, home, type Page } from "@/lib/site";
 
 const MARKER = /(<div data-(?:calc|form|gallery)="[^"]*"><\/div>)/;
 const FORM = /<div data-form="(\d+)"><\/div>/;
 // Up to three short blocks right before a form are its introduction.
 const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 
+// Pages whose grid of service cards is shown as a photo mosaic (ServiceMosaic) instead of a grid.
+// The cards carry only small icons, so each service is shown with a photo from the company's own
+// field footage in /public/media, chosen by the card's title.
+const MOSAIC_PHOTOS: Record<string, Record<string, MosaicItem["photo"]>> = {
+  "תחזוקה-כוללת1": {
+    "ניטור וקבלת החלטות": media("roof-long", "jpg", 960, 1440),
+    "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
+    "מערך ניהולי ללקוח": media("roof-wide", "webp", 960, 1920),
+    "תחזוקת שבר": media("crew-rooftop", "jpg", 640, 960),
+    "גיזום שדות קרקעיים ומאגרי מים": media("reservoir-wide", "webp", 960, 1920),
+    "איתור תקלות בצילום תרמי": media("panels-close", "webp", 960, 1920),
+    "תיקון ליקויי בטיחות": media("crew-washing", "jpg", 640, 960),
+  },
+};
+const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
+const FEATURE = /<h3 class="feature-title">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g;
+
+function media(name: string, ext: string, small: number, large: number): MosaicItem["photo"] {
+  return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w` };
+}
+
+const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+/** The cards of a feature grid, each with its photo. Every card needs one: a card without a photo
+    would drop out of the page, so its absence fails the build instead. */
+function mosaicItems(cards: string, photos: Record<string, MosaicItem["photo"]>): MosaicItem[] {
+  return [...cards.matchAll(FEATURE)].map(([, h, p]) => {
+    const title = text(h);
+    if (!photos[title]) throw new Error(`No mosaic photo for the card "${title}"`);
+    return { title, text: text(p), photo: photos[title] };
+  });
+}
+
 function Blocks({ html, page }: { html: string; page: Page }) {
   const galleries = (page as Page & { galleries?: GalleryItem[][] }).galleries ?? [];
   return (
     <>
       {html.split(MARKER).map((part, i) => {
+        const photos = MOSAIC_PHOTOS[page.slug];
+        const grid = photos ? part.match(FEATURE_GRID) : null;
+        if (grid) {
+          const [before, after] = [part.slice(0, grid.index), part.slice(grid.index! + grid[0].length)];
+          return (
+            <Fragment key={i}>
+              {before.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: before }} />}
+              <ServiceMosaic items={mosaicItems(grid[1], photos!)} />
+              {after.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: after }} />}
+            </Fragment>
+          );
+        }
         if (part.startsWith('<div data-calc="roof"')) return <RoofCalculator key={i} />;
         if (part.startsWith('<div data-calc="wash"')) return <WashCalculator key={i} />;
         const g = part.match(/^<div data-gallery="(\d+)"/);
         if (g) return <Gallery key={i} items={galleries[Number(g[1])]} as={page.slug.startsWith("פרויקטים") ? "h3" : "p"} />;
         if (!part.trim()) return null;
+        // On the company page a block's photos stand beside its text rather than under it.
+        const media = page.slug === ABOUT ? part.indexOf('<div class="media-row"') : -1;
+        if (media > 0) {
+          return (
+            <div key={i} className="about-split">
+              <div className="prose" dangerouslySetInnerHTML={{ __html: part.slice(0, media) }} />
+              <div className="about-media" dangerouslySetInnerHTML={{ __html: part.slice(media) }} />
+            </div>
+          );
+        }
         return <Fragment key={i}><div className="prose" dangerouslySetInnerHTML={{ __html: part }} /></Fragment>;
       })}
     </>
@@ -36,24 +92,71 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 }
 
 // Service pages laid out with the richer modules: opening statement and a comparison in the hero,
-// text beside its calculator, key statements as a dark band, and a button that follows to the form.
+// the calculator first and the text after it, key statements as a dark band, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
+// The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
+const ABOUT = "אודות-החברה-1";
+// The company page and the service pages open on a short banner hero (PageHero `banner`); the
+// automatic washing page, a service page too, sets it on its own hero (AutoWash.tsx).
+const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1"]);
+// The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
+// that section then stands on its own, without the two field photos the old page set beside it.
+const WHY = "למה אנחנו כאן";
+// Under it, "החזון שלנו" and "מה מייחד אותנו" stand side by side as one section, without the
+// drawing the old page set beside the second.
+const VISION = "החזון שלנו";
+const UNIQUE = "מה מייחד אותנו";
+// The founders' roles and bios, in the client's words (01.12 and 02.12.2026).
+const FOUNDERS: Founder[] = [
+  {
+    name: "אוריין",
+    role: "מנכ\"ל ובעלים",
+    bio: [
+      "בעל תואר ראשון בשיווק ומנהל עסקים, איש של אנשים ושל פתרונות. הוא מאמין שבבסיס של כל שיתוף פעולה טוב עומדים יחס אישי, זמינות ושקיפות מלאה מול הלקוח.",
+      "הוא אוהב שהכול מסודר ומקצועי ומקפיד על כל פרט, ממענה ללקוח ועד סיום העבודה בשטח. ומחוץ לעבודה? שחקן טניס לא רע בכלל",
+    ],
+    photo: "founder-orian",
+    alt: "אוריין, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
+  },
+  {
+    name: "עילי",
+    role: "מנהל מקצועי ובעלים",
+    bio: [
+      "עילי שירת ביחידת קומנדו וממשיך לשרת כלוחם פעיל במילואים. את המשמעת, הדיוק והאחריות שרכש בשירות הוא מביא איתו לכל פרויקט.",
+      "כמייסד וכמנהל המקצועי של החברה הוא מפתח פתרונות תחזוקה עצמאיים ויצירתיים, ופועל בנחישות כדי שכל מערכת תעבוד במיטבה.",
+    ],
+    photo: "founder-ilay",
+    alt: "עילי, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
+  },
+];
 // The photo that opens each page, from the company's own drone footage. Pages not listed here
-// (the washing page with its comparison, and the legal documents) keep the drawn field of panels.
+// (the legal documents) keep the drawn field of panels; the washing page opens on the home page's
+// safety film (PageHero `film`).
 const HERO: Record<string, HeroImage> = {
   "אודות-החברה-1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
-  "תחזוקה-כוללת1": { name: "roof-team", alt: "צוות סאן פאוור בקסדות ורתמות עובד על גג סולארי", focus: "40% 35%" },
+  // Close on two technicians' hands, testing and fastening a rooftop system (supplied by the client, 02.12.2026)
+  "תחזוקה-כוללת1": { name: "maintenance-hands", jpg: 1672, alt: "טכנאי סאן פאוור בודק במכשיר מדידה ושני מהדק פאנל סולארי על גג", focus: "50% 40%" },
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
   "יזמות-משותפת1": { name: "reservoir-grid", alt: "מערכת סולארית צפה רחבת היקף, צילום אווירי" },
   "צרו-קשר-1": { name: "roof-wide", alt: "גג סולארי רחב עם צוות סאן פאוור בעבודה, צילום אווירי", focus: "12% 45%" },
-  "דרושים1": { name: "roof-wide", alt: "צוות סאן פאוור בעבודה על גג סולארי, צילום אווירי", focus: "12% 45%" },
+  "דרושים1": { name: "office-team", alt: "צוות סאן פאוור משוחח ועובד יחד במשרד", focus: "50% 30%", shade: "black" },
   "צוות-שטיפת-מערכות-סולאריות1": { name: "roof-team", alt: "צוות שטיפה של סאן פאוור על גג סולארי", focus: "40% 35%" },
   "מנטר-מערכות-סולאריות": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
   "מנהלת-משרד1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
 };
-// The about page opens with the company's four figures (the same ones the home page shows).
+// The about page shows the company's four figures, as the home page does, right after the sentence
+// that follows its hero: that sentence finishes the introduction, and the figures then bear it out.
 const FIGURES = new Set(["אודות-החברה-1"]);
 const FORM_ID = "lead-form";
+// The pages whose contact section is laid out like the washing page's, each with its field photo.
+const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number; height: number; focus?: string }> = {
+  "שטיפת-מערכות-סולאריות": { src: "/media/roof-long-1440.jpg", srcSet: "/media/roof-long-960.jpg 960w, /media/roof-long-1440.jpg 1440w", width: 1440, height: 810 },
+  "יזמות-משותפת1": { src: "/media/reservoir-sunny-1672.webp", srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w", width: 1672, height: 940 },
+  "תחזוקה-כוללת1": { src: "/media/roof-inspection-1254.jpg", srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w", width: 1254, height: 1254, focus: "50% 40%" },
+};
+// The office phone and the email, as beside the home page form.
+const office = headerContact.find((l) => l.href.startsWith("tel:"));
+const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
 const CONTACT = "צרו-קשר-1";
 // The automatic washing page has its own layout (AutoWash.tsx).
 const AUTO_WASH = "מערכת-שטיפה-אוטומטית";
@@ -83,7 +186,6 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
           )}
         </div>
         <div className="contact-intro">
-          <Breadcrumbs trail={[{ name: page.crumb }]} />
           <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: titleHtml }} />
         </div>
         {blocks.map((block, i) => {
@@ -99,11 +201,42 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
           );
         })}
       </section>
+      {/* Under the form, the site's two calculators, each across the grid as on its own page: the
+          yearly gain from washing (in the washing page's navy) and the rent for a roof (light). */}
+      <section className="page-section contact-calcs" aria-label="מחשבונים">
+        <div className="container-x">
+          <div className="calc-band reveal">
+            <WashCalculator />
+          </div>
+          <div className="reveal">
+            <RoofCalculator />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
 const FORM_CTA = "צור קשר";
 const STATEMENT = /^\s*(<h3>[\s\S]*?<\/h3>\s*<p>[\s\S]*?<\/p>)([\s\S]*)$/;
+
+/** Joins the last `n` words of a paragraph's HTML with no-break spaces, so its last line never holds
+    fewer than `n` words. Only the spaces in its text are touched, never those inside a tag. */
+function keepLastWords(html: string, n: number) {
+  const parts = html.split(/(<[^>]+>)/);
+  let left = n - 1;
+  for (let i = parts.length - 1; i >= 0 && left > 0; i--) {
+    if (parts[i].startsWith("<")) continue;
+    const chars = parts[i].split("");
+    for (let j = chars.length - 1; j >= 0 && left > 0; j--) {
+      if (chars[j] === " ") {
+        chars[j] = "\u00a0";
+        left--;
+      }
+    }
+    parts[i] = chars.join("");
+  }
+  return parts.join("");
+}
 
 type Band = { node: React.ReactNode; className?: string };
 
@@ -122,19 +255,27 @@ function serviceBands(html: string, page: Page): Band[] {
     const marker = part.startsWith("<div data-");
     const statement = marker ? null : part.match(STATEMENT);
     if (!marker && !statement && next.startsWith("<div data-calc=")) {
+      // The calculator opens the page right after the hero, across the grid; the text that stood
+      // beside it follows, its first sentence as the lead and the rest as body text.
       flush();
       bands.push({
-        node: (
-          <div className="split">
-            <div className="prose split-text reveal" dangerouslySetInnerHTML={{ __html: part }} />
-            <div className="split-side reveal">{next.startsWith('<div data-calc="roof"') ? <RoofCalculator /> : <WashCalculator />}</div>
-          </div>
-        ),
+        className: "calc-band",
+        node: <div className="reveal">{next.startsWith('<div data-calc="roof"') ? <RoofCalculator /> : <WashCalculator />}</div>,
       });
+      const intro = part.replace(/<p>([\s\S]*?)<br>\s*/, '<p class="service-lead">$1</p><p>').replace(/<br>\s*/g, "</p><p>");
+      bands.push({ className: "service-intro", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: intro }} /> });
       i++;
     } else if (statement) {
       flush();
-      bands.push({ className: "statement surface-navy", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: statement[1] }} /> });
+      // The statement's text runs on in as few lines as it can: the converted text's line breaks
+      // become spaces, except the one after a sentence set in bold, which ends the first paragraph;
+      // no line of a paragraph ends with fewer than five words.
+      const lines = statement[1]
+        .replace(/<br>\s*<\/strong>/g, "</strong><br>")
+        .replace(/<\/strong><br>\s*/g, "</strong></p><p>")
+        .replace(/\s*<br>\s*/g, " ")
+        .replace(/<p>([\s\S]*?)<\/p>/g, (_, text: string) => `<p>${keepLastWords(text, 5)}</p>`);
+      bands.push({ className: "statement surface-navy", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: lines }} /> });
       buffer = statement[2];
     } else {
       buffer += part;
@@ -188,14 +329,24 @@ export default function PageSections({ page }: { page: Page }) {
   const service = SERVICE.has(page.slug);
   const opening = service && !lead ? rest.match(/^\s*<h2>([\s\S]*?)<\/h2>/) : null;
   if (opening) rest = rest.replace(opening[0], "");
-  const compare = service ? home?.gallery[1] : undefined;
+
+  // On the company page the lead opens the first section instead of the hero, beside the sentence
+  // that already follows it, so the photo carries only the title.
+  // There its first sentence stands as the statement and the second becomes its own paragraph; every
+  // paragraph before the first H2 keeps its last two words together, so no line ends on a lone word.
+  const leadInHero = page.slug !== ABOUT;
+  if (lead && !leadInHero) {
+    const cut = rest.search(/<h2>/);
+    const opening = (lead.replace(/<br>\s*/, "</p><p>") + rest.slice(0, cut)).replace(/ ([^\s<>]+[^\s]*)<\/p>/g, "&nbsp;$1</p>");
+    rest = opening + rest.slice(cut);
+  }
 
   const blocks = rest.split(/(?=<h2>)/).filter((b) => b.trim());
   const plain = blocks.length > 6; // long documents (privacy policy) read better as one column
   const forms = page.forms as FormField[][];
 
   if (page.slug === AUTO_WASH) {
-    return <AutoWash page={page} forms={forms} crumb={page.crumb} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
+    return <AutoWash page={page} forms={forms} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
   }
   if (page.slug === CONTACT) {
     return <ContactStage page={page} titleHtml={h1?.[1] ?? page.crumb} blocks={blocks} forms={forms} />;
@@ -207,6 +358,52 @@ export default function PageSections({ page }: { page: Page }) {
     else sections.push({ node: <Blocks key={key} html={html} page={page} /> });
   };
   blocks.forEach((block, i) => {
+    if (page.slug === ABOUT && block.includes(WHY)) {
+      sections.push({
+        className: "founders-band",
+        node: (
+          <>
+            <div className="section-head section-head--center reveal">
+              <h2 className="h2 heading-accent heading-accent--center">האנשים שמאחורי החברה</h2>
+            </div>
+            <Founders people={FOUNDERS} />
+            <p className="section-foot founders-foot">
+              <a href={`#${FORM_ID}`} className="btn btn--primary btn--arrow">
+                מוזמנים להתייעץ איתנו
+              </a>
+            </p>
+          </>
+        ),
+      });
+      block = block.replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
+      // The section's first sentence stands on its own as the page's claim, set large (.about-claim).
+      block = block.replace(/<p>([^<]*?\.)\s+/, '<p class="about-claim">$1</p><p>');
+      sections.push({ className: "about-why", node: <Blocks key={`${i}`} html={block} page={page} /> });
+      return;
+    }
+    // "מה מייחד אותנו" runs on into the drawing, then the form's heading and the form; its text goes
+    // beside the vision, and the form stays where it is.
+    const uniqueText = (b: string) => {
+      const end = b.search(/<div class="media-row"|<h3>|<div data-form=/);
+      return end < 0 ? b : b.slice(0, end);
+    };
+    if (page.slug === ABOUT && block.includes(VISION)) {
+      const unique = blocks.find((b) => b.includes(UNIQUE));
+      sections.push({
+        className: "about-pair",
+        node: (
+          <div className="about-pair-grid">
+            <div className="prose reveal" dangerouslySetInnerHTML={{ __html: block }} />
+            {unique && <div className="prose reveal" dangerouslySetInnerHTML={{ __html: uniqueText(unique) }} />}
+          </div>
+        ),
+      });
+      return;
+    }
+    if (page.slug === ABOUT && block.includes(UNIQUE)) {
+      block = block.slice(uniqueText(block).length).replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
+      if (!block.trim()) return;
+    }
     const form = block.match(FORM);
     if (!form) {
       add(`${i}`, block);
@@ -216,37 +413,78 @@ export default function PageSections({ page }: { page: Page }) {
     const after = block.slice(form.index! + form[0].length);
     const intro = before.match(FORM_INTRO);
     const onlyHeading = /^\s*<h2>[\s\S]*<\/h2>\s*$/.test(before);
-    const body = onlyHeading ? "" : intro ? before.slice(0, intro.index) : before;
-    const side = onlyHeading ? before : intro ? intro[1] : "";
+    let body = onlyHeading ? "" : intro ? before.slice(0, intro.index) : before;
+    let side = onlyHeading ? before : intro ? intro[1] : "";
+    const stage = CONTACT_STAGE[page.slug];
+    // Beside a staged form the first line stands as the heading; a line wholly in bold there closes
+    // the section above (the development page's "יציבות, שקיפות..."), so it goes back to that section.
+    const closer = stage && !onlyHeading ? side.match(/^\s*<p><strong>(?:(?!<\/p>)[\s\S])*<\/strong><\/p>\s*/) : null;
+    if (closer && side.slice(closer[0].length).trim()) {
+      body += closer[0];
+      side = side.slice(closer[0].length);
+    }
     if (body.trim()) add(`${i}-body`, body);
-    sections.push({ node: (
+    // On the company page the form closes the page with the office phone and email under its
+    // heading, for those who would rather call or write; its card runs down onto the footer. The
+    // pages in CONTACT_STAGE have the same, laid out like the client's reference
+    // (gscapital.co.il/contact): the text on the light page, the form as a glass card on a field
+    // photo cut on a slant.
+    const about = page.slug === ABOUT;
+    const withLines = about || !!stage;
+    sections.push({ className: about ? "about-contact footer-overlap" : stage ? "service-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
-        <div className="form-band-side prose" dangerouslySetInnerHTML={{ __html: side }} />
-        <div className="form-card">
-          <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
-        </div>
+        {withLines ? (
+          <div className="form-band-side">
+            <div className="prose" dangerouslySetInnerHTML={{ __html: side }} />
+            <ul className="contact-lines">
+              {[office, email].map((l) =>
+                l ? (
+                  <li key={l.href}>
+                    <a href={l.href}>
+                      <bdi className="contact-line-value" dir="ltr">
+                        {l.text}
+                      </bdi>
+                    </a>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          </div>
+        ) : (
+          <div className="form-band-side prose" dangerouslySetInnerHTML={{ __html: side }} />
+        )}
+        {stage ? (
+          <div className="form-stage">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="form-stage-photo" src={stage.src} srcSet={stage.srcSet} sizes="(min-width: 56rem) 50vw, 100vw" alt="" width={stage.width} height={stage.height} loading="lazy" decoding="async" style={stage.focus ? { objectPosition: stage.focus } : undefined} />
+            <div className="form-card">
+              <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
+            </div>
+          </div>
+        ) : (
+          <div className="form-card">
+            <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
+          </div>
+        )}
       </div>
     ) });
     if (after.trim()) add(`${i}-after`, after);
   });
+  if (FIGURES.has(page.slug) && home?.stats) {
+    sections.splice(1, 0, { className: "stats-band", node: <StatsBand stats={home.stats as Stat[]} /> });
+  }
 
   return (
-    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : "inner"}>
+    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : "inner"}>
       <PageHero
-        trail={[{ name: page.crumb }]}
         titleHtml={h1?.[1] ?? page.crumb}
-        lead={lead ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
-        statementHtml={opening?.[1]}
-        actions={
-          service && forms.length > 0 ? (
-            <a href={`#${FORM_ID}`} className="btn btn--primary">
-              {FORM_CTA}
-            </a>
-          ) : undefined
-        }
+        lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
+        // "לא קבלן שטיפות | שותף תפעולי..." on two lines: the bar breaks the line, and stays in the
+        // heading for readers and search engines, hidden on screen.
+        statementHtml={opening?.[1].replace(/\s*\|\s*/, '<span class="visually-hidden"> | </span><br>')}
         image={HERO[page.slug]}
-        figures={FIGURES.has(page.slug) ? (home?.stats as HeroFigure[] | undefined) : undefined}
-        aside={compare ? <BeforeAfter before={compare.before as Img} after={compare.after as Img} /> : undefined}
+        film={service}
+        banner={BANNER.has(page.slug)}
       />
       {sections.map((s, i) => (
         <section key={i} className={s.className ? `page-section ${s.className}` : "page-section"}>
