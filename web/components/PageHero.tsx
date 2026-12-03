@@ -16,7 +16,7 @@ type Props = {
   actions?: React.ReactNode;
   aside?: React.ReactNode;
   image?: HeroImage;
-  /** Open on the home page's safety film (the team at work on a roof, from the air) instead of a photo */
+  /** Open on the film of the team at work on a roof, from the air (SafetyFilm `aerial`), instead of a photo */
   film?: boolean;
   /** A short banner hero (about, knowledge centre and service pages): about a fifth of the screen's
       width tall over the title, instead of most of the screen */
@@ -30,7 +30,7 @@ export default function PageHero({ title, titleHtml, lead, meta, statementHtml, 
   return (
     <header className={cls}>
       {film ? (
-        <SafetyFilm eager />
+        <SafetyFilm cut="aerial" eager />
       ) : image ? (
         <div className="page-hero-media" data-parallax="hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
