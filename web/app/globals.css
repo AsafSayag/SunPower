@@ -235,7 +235,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .nav-toggle-input { position: absolute; opacity: 0; pointer-events: none; }
 .nav-toggle { display: none; }
 @media (max-width: 62rem) {
-  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; margin-inline-start: auto; background: #fff; }
+  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; margin-inline-start: auto; background: #fff; }
   .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { display: block; width: 1.25rem; height: 2px; background: var(--navy-900); border-radius: 2px; transition: transform 0.3s var(--ease-brand); }
   .nav-toggle span { position: relative; }
   .nav-toggle span::before, .nav-toggle span::after { content: ""; position: absolute; inset-inline: 0; }
