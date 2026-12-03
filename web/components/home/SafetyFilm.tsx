@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLazyFilm } from "@/components/useLazyFilm";
 
 /* A film of the team at work, as a backdrop, in one of two cuts:
    - "crew" (the home page's safety section): two of the company's technicians in helmets and
@@ -8,9 +8,8 @@ import { useEffect, useRef, useState } from "react";
      screens, 10 MB on phones.
    - "aerial" (the washing page's opening, PageHero `film`): the team washing a roof, filmed from the
      air (1.8 MB, one file for every screen).
-   The still paints with the page. The film is fetched only when it comes near the screen, plays
-   only while it is on screen, and never for visitors who asked for less motion or data. On the
-   washing page the still is the page's main image (`eager`). */
+   The still paints with the page; the film comes in over it as useLazyFilm allows. On the washing
+   page the still is the page's main image (`eager`). */
 const FILMS = {
   crew: {
     still: "safety-crew",
@@ -30,39 +29,7 @@ const FILMS = {
 
 export default function SafetyFilm({ cut = "crew", eager = false }: { cut?: keyof typeof FILMS; eager?: boolean }) {
   const f = FILMS[cut];
-  const host = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [load, setLoad] = useState(false);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const el = host.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (reduced || saveData) return;
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setLoad(true);
-          near.disconnect();
-        }
-      },
-      { rootMargin: "400px 0px" },
-    );
-    const visible = new IntersectionObserver((entries) => {
-      const v = video.current;
-      if (!v) return;
-      if (entries[0].isIntersecting) v.play().catch(() => {});
-      else v.pause();
-    });
-    near.observe(el);
-    visible.observe(el);
-    return () => {
-      near.disconnect();
-      visible.disconnect();
-    };
-  }, []);
+  const { host, video, load, playing, onPlaying } = useLazyFilm();
 
   return (
     <div ref={host} className="safety-media">
@@ -89,7 +56,7 @@ export default function SafetyFilm({ cut = "crew", eager = false }: { cut?: keyo
             aria-hidden="true"
             tabIndex={-1}
             className={playing ? "is-playing" : undefined}
-            onPlaying={() => setPlaying(true)}
+            onPlaying={onPlaying}
           >
             {f.phone && <source media="(max-width: 47.99rem)" src={f.phone} type="video/mp4" />}
             <source src={f.wide} type="video/mp4" />

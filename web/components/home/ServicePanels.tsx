@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { footerGroups, getPage } from "@/lib/site";
+import PanelFilm from "@/components/home/PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
-    (a smaller and a larger file each). Keyed by the service page's slug. */
-const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = {
-  // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
+    (a smaller and a larger file each), and for one a film over it. Keyed by the service page's slug. */
+const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string }> = {
+  // The washing page's opening film: the team washing a roof, from the air (1280x720, the largest
+  // copy there is), over its own first frame as the still
   "שטיפת-מערכות-סולאריות": {
-    src: "/media/crew-spraying-1122.jpg",
-    srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
-    focus: "28% 55%",
+    src: "/media/roof-team-1920.webp",
+    srcSet: "/media/roof-team-960.webp 960w, /media/roof-team-1920.webp 1920w",
+    focus: "50% 40%",
+    film: "/media/safety-team-720.mp4",
   },
   // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
@@ -52,7 +55,9 @@ export default function ServicePanels() {
         {items.map((s) => (
           <li key={s.href} className="sp-panel reveal">
             <Link href={s.href}>
-              {s.photo && (
+              {s.photo?.film ? (
+                <PanelFilm still={s.photo.src} srcSet={s.photo.srcSet} film={s.photo.film} focus={s.photo.focus} />
+              ) : s.photo && (
                 <span className="sp-panel-media" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
