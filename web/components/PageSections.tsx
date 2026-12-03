@@ -326,8 +326,8 @@ function maintenanceBand(block: string, page: Page, key: string): Band | null {
     return {
       className: "maint-open",
       node: (
-        <div className="maint-open-grid reveal">
-          <h2 className="maint-claim" dangerouslySetInnerHTML={{ __html: claim }} />
+        <div className="claim-grid reveal">
+          <h2 className="claim-large" dangerouslySetInnerHTML={{ __html: claim }} />
           <div className="prose" dangerouslySetInnerHTML={{ __html: text }} />
         </div>
       ),
@@ -335,7 +335,7 @@ function maintenanceBand(block: string, page: Page, key: string): Band | null {
   }
   if (block.includes("ניהול לפני ביצוע")) {
     must(block.match(MAINT_PULL), "the line 'יש גורם אחד'");
-    return { className: "maint-manage", node: <Blocks key={key} html={block.replace(MAINT_PULL, '</p><p class="maint-pull">$1</p>')} page={page} /> };
+    return { className: "maint-manage", node: <Blocks key={key} html={block.replace(MAINT_PULL, '</p><p class="pull-line">$1</p>')} page={page} /> };
   }
   if (block.includes("מודלים מותאמים לארגון")) {
     const m = must(block.match(MAINT_MODELS), "the models' sentence");
@@ -350,7 +350,7 @@ function maintenanceBand(block: string, page: Page, key: string): Band | null {
       node: (
         <div className="reveal">
           <div className="prose" dangerouslySetInnerHTML={{ __html: `${m[1]}<p>${m[2]}</p>` }} />
-          <StepTrack className="maint-steps">
+          <StepTrack className="dot-steps dot-steps--3">
             <ol className="why-steps">
               {stops.map(([link, name], i) => (
                 <li key={name} className="why-step" style={{ "--i": i } as React.CSSProperties}>
@@ -363,11 +363,179 @@ function maintenanceBand(block: string, page: Page, key: string): Band | null {
               ))}
             </ol>
           </StepTrack>
-          <p className="maint-steps-foot">{m[9]}</p>
+          <p className="dot-steps-foot">{m[9]}</p>
         </div>
       ),
     };
   }
+  return null;
+}
+
+// The development page, told as one story for a reader new to the field, each part in the order a
+// newcomer asks about it: who we are (the statement large beside its text, with a button to the
+// contact page); the two ways to work with us, side by side, each in one of the site's blues
+// (partnership navy, rental accent blue); what the rental brings (the calculator, which counts the
+// rental model, in the same accent blue); what we take care of (the four stages as white cards on a
+// solid blue tile, under "שותפות אמיתית..." set large); and why the choice of partner matters (the strategic decision, its four questions as tiles, its closing
+// sentence standing out). The words are the converted page's, unchanged, only their order on screen
+// moves. Each part is cut from the converted HTML; a part that is not found stops the build rather
+// than going missing.
+const DEV = "יזמות-משותפת1";
+const DEV_PARTNER = "שותפות יזמית";
+const DEV_RENTAL = "שכירות גג ארוכת טווח";
+const DEV_OPEN = /^\s*<h2>([\s\S]*?)<\/h2>\s*<p>([\s\S]*?)<br>([^<]*)<\/p>\s*<a href="([^"]+)">([^<]*)<\/a>\s*<div data-calc="roof"><\/div>\s*$/;
+const DEV_DECISION = /^\s*(<h2>[\s\S]*?<\/h2>[\s\S]*?)<ul>([\s\S]*?)<\/ul>\s*<ul>([\s\S]*?)<\/ul>\s*<p>([^<]*)<br>([^<]*)<\/p>\s*<div class="feature-grid">([\s\S]*)<\/div>\s*$/;
+const DEV_STAGE = /<article class="feature">[\s\S]*?(<img [^>]*>)[\s\S]*?<h3 class="feature-title">([\s\S]*?)<\/h3><\/article>/g;
+// A model: its name, what it is, whom it suits (after the old site's tick), a label and its three
+// points (once one line split by bullets and spaces), and its closing line in bold
+const DEV_MODEL = /^\s*<h2>([^<]*)<\/h2>\s*<p>([^<]*)<\/p>\s*<p><strong>([^<]*?)(?:<br>)?<\/strong>(?:<br>)?\s*\u2714\uFE0F?\s*([^<]*)<\/p>\s*<p><strong>([^<]*)<\/strong><br>([^<]*)<\/p>\s*<p><strong>([^<]*)<\/strong><\/p>/;
+
+function devModel(block: string) {
+  const m = block.match(DEV_MODEL);
+  if (!m) throw new Error(`Development page: a model not found in the converted page`);
+  return m[0];
+}
+
+function ModelTile({ html, tone }: { html: string; tone: "partner" | "rental" }) {
+  const [, name, what, fitLabel, fit, label, points, foot] = html.match(DEV_MODEL)!;
+  return (
+    <article className={`dev-model dev-model--${tone} reveal`}>
+      <h2 className="h3">{name}</h2>
+      <p className="dev-model-what">{what}</p>
+      <p className="dev-model-fit">
+        <strong>{fitLabel}</strong> {fit.trim()}
+      </p>
+      <p className="dev-model-label">{label}</p>
+      <ul className="dev-model-points">
+        {points.split("\u2022").map((p) => p.trim()).filter(Boolean).map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      <p className="dev-model-foot">{foot}</p>
+    </article>
+  );
+}
+
+// The four stages' icons: thin line drawings in the site's blue, in place of the old site's dense
+// pictures, chosen by the stage's title (a stage without one fails the build rather than going bare)
+const DEV_STAGE_ICONS: Record<string, string[]> = {
+  "איתור ובדיקת נכסים": ["M3 10.5 12 4l9 6.5", "M5 9v11h6", "M16.5 19.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z", "m18.6 18.6 2.4 2.4"],
+  "בניית מודל עסקי ומימון": ["M4 20h16", "M7 16v-3", "M11 16v-6", "M15 16v-4", "M19 16V7", "m5 9 4-3.5 3 2 6-4.5", "M15 3h3v3"],
+  "תכנון, רישוי והקמה": ["M8 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H16", "M9 3h6v3H9z", "m9 13.5 2 2 4-4"],
+  "ניהול ותפעול ארוך טווח": ["M20 12a8 8 0 1 1-2.35-5.65", "M20 4v4h-4", "M12 8v4l2.5 1.5"],
+};
+
+/** The development page's decision block, cut into its parts: the text before the questions, the
+    four questions, the closing sentence in two lines, and the four stages, each with its line icon. */
+function devDecision(block: string) {
+  const m = block.match(DEV_DECISION);
+  if (!m) throw new Error("Development page: the strategic decision not found in the converted page");
+  const [, intro, ul1, ul2, close, closeMore, grid] = m;
+  const questions = [...`${ul1}${ul2}`.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, q]) => text(q));
+  const stages = [...grid.matchAll(DEV_STAGE)].map(([, , title]) => {
+    const name = text(title);
+    if (!DEV_STAGE_ICONS[name]) throw new Error(`Development page: no icon for the stage "${name}"`);
+    return { title: name, icon: DEV_STAGE_ICONS[name] };
+  });
+  if (questions.length !== 4 || stages.length !== 4) throw new Error("Development page: the four questions and four stages not found");
+  return { intro, questions, close: close.trim(), closeMore: closeMore.trim(), stages };
+}
+
+/** The development page's sections for one block of the converted page, in the story's order: the
+    opening block also brings the two models, the calculator and the path band (the opening's
+    "שותפות אמיתית..." set large in white on a solid tile of the site's blue, over the four stages
+    as white cards, the one break in the light page); the decision block brings itself; the models' own blocks then add
+    nothing (the rental block's form stays in the page loop). Null for a block this does not handle. */
+function developmentBands(block: string, blocks: string[]): Band[] | null {
+  const must = <T,>(m: T | null, what: string) => {
+    if (!m) throw new Error(`Development page: ${what} not found in the converted page`);
+    return m;
+  };
+  if (block.includes('data-calc="roof"')) {
+    const [, claim, textHtml, tagline, href, button] = must(block.match(DEV_OPEN), "the opening");
+    const partner = must(blocks.find((b) => b.includes(DEV_PARTNER)) ?? null, "the partnership model");
+    const rental = must(blocks.find((b) => b.includes(DEV_RENTAL)) ?? null, "the rental model");
+    const { stages } = devDecision(must(blocks.find((b) => b.includes("feature-grid")) ?? null, "the strategic decision"));
+    if (partner.slice(devModel(partner).length).trim()) throw new Error("Development page: text after the partnership model would be lost");
+    return [
+      {
+        className: "dev-open",
+        node: (
+          <div className="claim-grid reveal">
+            <h2 className="claim-large" dangerouslySetInnerHTML={{ __html: claim }} />
+            <div className="prose">
+              <p dangerouslySetInnerHTML={{ __html: textHtml }} />
+              <p className="dev-open-cta">
+                <a href={href} className="btn btn--primary btn--arrow">
+                  {button.trim()}
+                </a>
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        className: "dev-models",
+        node: (
+          <div className="dev-models-grid">
+            <ModelTile html={devModel(partner)} tone="partner" />
+            <ModelTile html={devModel(rental)} tone="rental" />
+          </div>
+        ),
+      },
+      { className: "dev-calc", node: <RoofCalculator /> },
+      {
+        className: "dev-path-band",
+        node: (
+          <div className="dev-path reveal">
+            <p className="dev-path-claim">
+              {/* Each of its three short sentences on a line of its own */}
+              {tagline.trim().split(/(?<=\.)\s+/).map((s) => (
+                <span key={s}>{s} </span>
+              ))}
+            </p>
+            <ol className="dev-path-steps">
+              {stages.map((s) => (
+                <li key={s.title}>
+                  <span className="dev-path-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      {s.icon.map((d) => (
+                        <path key={d} d={d} />
+                      ))}
+                    </svg>
+                  </span>
+                  <h3>{s.title}</h3>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ),
+      },
+    ];
+  }
+  if (block.includes("feature-grid")) {
+    const { intro, questions, close, closeMore } = devDecision(block);
+    return [
+      {
+        className: "dev-decision",
+        node: (
+          <>
+            <div className="prose reveal" dangerouslySetInnerHTML={{ __html: intro }} />
+            <ul className="dev-questions">
+              {questions.map((q) => (
+                <li key={q} className="reveal">{q}</li>
+              ))}
+            </ul>
+            <div className="prose dev-decision-close reveal">
+              <p className="pull-line">{close}</p>
+              <p>{closeMore}</p>
+            </div>
+          </>
+        ),
+      },
+    ];
+  }
+  if (block.includes(DEV_PARTNER)) return [];
   return null;
 }
 
@@ -444,9 +612,9 @@ export default function PageSections({ page }: { page: Page }) {
     else sections.push({ className, node: <Blocks key={key} html={html} page={page} /> });
   };
   blocks.forEach((block, i) => {
-    const own = page.slug === MAINT ? maintenanceBand(block, page, `${i}`) : null;
+    const own = page.slug === MAINT ? maintenanceBand(block, page, `${i}`) : page.slug === DEV ? developmentBands(block, blocks) : null;
     if (own) {
-      sections.push(own);
+      sections.push(...(Array.isArray(own) ? own : [own]));
       return;
     }
     if (page.slug === ABOUT && block.includes(WHY)) {
@@ -495,6 +663,8 @@ export default function PageSections({ page }: { page: Page }) {
       block = block.slice(uniqueText(block).length).replace(/<div class="media-row"[\s\S]*?<\/div>/, "");
       if (!block.trim()) return;
     }
+    // The rental model joins the partnership model's section; what follows it (the form) stays here
+    if (page.slug === DEV && block.includes(DEV_RENTAL)) block = block.slice(devModel(block).length);
     const form = block.match(FORM);
     if (!form) {
       add(`${i}`, block);
@@ -523,7 +693,7 @@ export default function PageSections({ page }: { page: Page }) {
     // photo cut on a slant.
     const about = page.slug === ABOUT;
     const withLines = about || !!stage;
-    sections.push({ className: about ? "about-contact footer-overlap" : stage ? (page.slug === MAINT ? "service-contact maint-contact" : "service-contact") : undefined, node: (
+    sections.push({ className: about ? "about-contact footer-overlap" : stage ? "service-contact" : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
         {withLines ? (
           <div className="form-band-side">
@@ -567,7 +737,7 @@ export default function PageSections({ page }: { page: Page }) {
   }
 
   return (
-    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : "inner"}>
+    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : page.slug === DEV ? "inner inner--dev" : "inner"}>
       <PageHero
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
@@ -583,8 +753,8 @@ export default function PageSections({ page }: { page: Page }) {
           <div className="container-x">{s.node}</div>
         </section>
       ))}
-      {/* On the maintenance page, centred like the rest of the page */}
-      <RelatedArticles slug={page.slug} center={page.slug === MAINT} />
+      {/* On the maintenance and development pages, centred like the rest of the page */}
+      <RelatedArticles slug={page.slug} center={page.slug === MAINT || page.slug === DEV} />
       {service && forms.length > 0 && <FormJump target={FORM_ID} label={FORM_CTA} />}
     </main>
   );

@@ -847,41 +847,97 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .svc-bento-text .h3 { margin: 0 0 0.45rem; }
 .svc-bento-text p { margin: 0; color: var(--ink-700); line-height: 1.7; }
 
-/* The maintenance page (PageSections, maintenanceBand). Its claim large beside its text */
-.maint-open-grid { display: grid; gap: 1rem clamp(2rem, 6vw, 5.5rem); align-items: start; }
-@media (min-width: 62rem) { .maint-open-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
-.maint-claim { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 3.8vw, 3.1rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 800; color: var(--navy-900); text-wrap: balance; }
-.maint-claim b { font-weight: inherit; }
-.maint-open-grid .prose p { margin: 0; font-size: 1.15rem; line-height: 1.85; color: var(--ink-700); }
-/* "ניהול לפני ביצוע": its heading and text centred over the tiles, "יש גורם אחד שמתכלל..." standing out under the text */
-.maint-manage .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
-.maint-manage .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
-.prose .maint-pull { margin-block-start: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.2rem, 1.9vw, 1.5rem); font-weight: 700; line-height: 1.4; color: var(--navy-900); text-wrap: balance; }
-/* The models, centred: the sentence's three models as stops under the home page's dots (StepTrack,
-   .why-*), lighting one after the other; across on a wide screen and down on a phone, each with its
-   own linking words ("החל מ", "דרך", "ועד") and no numbers */
-.maint-models .prose, .maint-steps-foot { max-width: 52rem; margin-inline: auto; text-align: center; }
-.maint-models .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
-.maint-steps { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
-.maint-steps .why-steps { gap: 1.75rem; }
-.maint-steps .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.1rem); text-align: center; }
-.maint-steps .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
-.maint-steps .why-step p { max-width: 18rem; margin-inline: auto; font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.4; }
-.maint-steps .why-step strong { color: var(--navy-900); font-weight: 700; }
-@media (min-width: 62rem) { .maint-steps .why-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.maint-steps-foot { margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; color: var(--ink-700); font-size: 1.1rem; }
+/* A page's statement large beside its text (maintenance and development pages, PageSections) */
+.claim-grid { display: grid; gap: 1rem clamp(2rem, 6vw, 5.5rem); align-items: start; }
+@media (min-width: 62rem) { .claim-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.claim-large { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 3.8vw, 3.1rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 800; color: var(--navy-900); text-wrap: balance; }
+.claim-large :is(b, strong) { font-weight: inherit; }
+.claim-grid .prose p { margin: 0; font-size: 1.15rem; line-height: 1.85; color: var(--ink-700); }
+/* One line standing out under a text: "יש גורם אחד שמתכלל...", "שותפות אמיתית. אחריות מלאה..." */
+.prose .pull-line { margin-block-start: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.2rem, 1.9vw, 1.5rem); font-weight: 700; line-height: 1.4; color: var(--navy-900); text-wrap: balance; }
+/* Steps under the home page's dots (StepTrack, .why-*), centred at every width: across on a wide
+   screen and down on a phone, the dot over each step, no numbers */
+.dot-steps { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
+.dot-steps .why-steps { gap: 1.75rem; }
+.dot-steps .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.1rem); text-align: center; }
+.dot-steps .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
+.dot-steps .why-step p { max-width: 18rem; margin-inline: auto; font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.4; }
+.dot-steps .why-step strong { color: var(--navy-900); font-weight: 700; }
+@media (min-width: 62rem) { .dot-steps--3 .why-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dot-steps-foot { margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; color: var(--ink-700); font-size: 1.1rem; }
+
+/* The maintenance page (PageSections, maintenanceBand). "ניהול לפני ביצוע" and the models centred */
+:is(.maint-manage, .maint-models) .prose, .dot-steps-foot { max-width: 52rem; margin-inline: auto; text-align: center; }
+:is(.maint-manage, .maint-models) .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
 /* The closing sentence, large and alone before the form */
 .maint-close .prose { text-align: center; }
 .maint-close .prose h2 { margin: 0 auto; max-width: 52rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 4.4vw, 3.4rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
 .maint-close .prose h2::after { display: none; }
-/* The whole page centred on a phone: the title, the opening, the service tiles, the contact text and the
-   articles. The phone and email lines stand centred as one block, their icons one above the other */
+/* The whole page centred on a phone: the title, the opening, the service tiles and the articles */
 @media (max-width: 47.99rem) {
-  .inner--maint :is(.page-hero h1, .maint-open-grid, .svc-bento-text, .maint-contact .form-band-side .prose, #related-articles ~ .card-list .card) { text-align: center; }
-  .maint-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
+  .inner--maint :is(.page-hero h1, .claim-grid, .svc-bento-text, #related-articles ~ .card-list .card) { text-align: center; }
 }
-/* "עוד בנושא במרכז הידע" centred on the maintenance page (RelatedArticles, center) */
+
+/* The development page (PageSections, developmentBands), told as one story. The site's own two blues
+   tell its two ways apart, both on the light tile: the partnership in the brand navy, the rental in
+   the accent blue, the same blue as the calculator under it, which counts the rental. */
+.dev-model { --tone-line: var(--tile-line); }
+.dev-model--partner { --tone: var(--navy-900); --tone-ink: var(--navy-900); }
+.dev-model--rental { --tone: var(--accent-500); --tone-ink: var(--accent-700); }
+/* Its button under the opening text */
+.claim-grid .prose .dev-open-cta { margin-block-start: 1.5rem; }
+/* The two ways, side by side (stacked on a phone), each a light tile whose heading, ticks and closing
+   line take its blue: whom it suits, its three points with a tick, its closing line at the foot */
+.dev-models-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 56rem) { .dev-models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dev-model { display: flex; flex-direction: column; padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tone-line); }
+.dev-model .h3 { margin: 0; font-size: clamp(1.6rem, 2.8vw, 2.15rem); color: var(--tone-ink); }
+.dev-model-what { margin: 0.75rem 0 0; font-size: 1.15rem; line-height: 1.7; color: var(--ink-700); }
+.dev-model-fit { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--tone-line); line-height: 1.6; color: var(--ink-700); }
+.dev-model-fit strong { color: var(--tone-ink); }
+.dev-model-label { margin: 1.5rem 0 0; font-weight: 700; color: var(--navy-900); }
+.dev-model-points { list-style: none; margin: 0.75rem 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
+.dev-model-points li { display: flex; align-items: center; gap: 0.7rem; font-size: 1.1rem; color: var(--navy-900); }
+.dev-model-points li::before { content: ""; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--tone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center / 0.95rem; }
+.dev-model-foot { margin: auto 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--tone-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--tone-ink); }
+/* The calculator right under the two ways, close to them */
+.dev-calc { padding-block-start: 0; }
+/* The one break in the light page: a solid tile in the site's blue (the blue of its buttons and the
+   calculator), "שותפות אמיתית. אחריות מלאה..." set large in white and centred, one sentence a line,
+   and what we take care of, the four stages from finding a property to running it, as white cards
+   across it (two by two on a phone), in order, with no numbers, each with a thin line icon in the
+   site's blue on a pale round */
+.dev-path { border-radius: var(--radius-tile); background: var(--accent-700); color: #fff; padding: clamp(1.75rem, 4.5vw, 4rem) clamp(1rem, 3.5vw, 3rem); text-align: center; }
+.dev-path-claim { margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 4vw, 3.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.dev-path-claim span { display: block; }
+.dev-path-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(0.6rem, 1.2vw, 1rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 62rem) { .dev-path-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dev-path-steps li { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: clamp(1rem, 2vw, 1.5rem) clamp(0.75rem, 1.5vw, 1.25rem); border-radius: 1.4rem; background: #fff; }
+.dev-path-icon { display: grid; place-items: center; width: clamp(3.25rem, 4.5vw, 4rem); aspect-ratio: 1; border-radius: 50%; background: var(--tile-bg); border: 1px solid var(--tile-line); color: var(--accent-700); }
+.dev-path-icon svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dev-path-steps h3 { margin: 0; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 700; line-height: 1.3; color: var(--navy-900); text-wrap: balance; }
+/* Why the choice of partner matters: centred, the four questions as light tiles (two by two on a
+   phone), the closing sentence standing out under them */
+.dev-decision .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
+.dev-decision .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
+.dev-questions { list-style: none; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; padding: 0; display: grid; gap: clamp(0.75rem, 1.5vw, 1.25rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 62rem) { .dev-questions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dev-questions li { display: grid; place-items: center; text-align: center; min-height: 8rem; padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.35; color: var(--navy-900); text-wrap: balance; }
+.dev-decision-close { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
+.dev-decision-close p { margin-block: 0.5rem 0; }
+
+/* The development page on a phone: its title and opening centred, down to the button */
+@media (max-width: 47.99rem) {
+  .inner--dev :is(.page-hero h1, .claim-grid) { text-align: center; }
+}
+/* The maintenance and development pages: the contact section centred on a phone, the phone and email
+   lines as one centred block, their icons one above the other; "עוד בנושא במרכז הידע" centred */
+@media (max-width: 47.99rem) {
+  :is(.inner--maint, .inner--dev) .service-contact .form-band-side .prose { text-align: center; }
+  :is(.inner--maint, .inner--dev) .service-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
+}
 #related-articles.heading-accent--center { display: block; text-align: center; }
+#related-articles.heading-accent--center ~ .card-list { grid-template-columns: repeat(auto-fit, minmax(17rem, 24rem)); justify-content: center; }
 /* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
    about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
 .card-carousel .feature-track, .card-carousel-unit { list-style: none; margin: 0; padding: 0; }
