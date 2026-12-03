@@ -932,17 +932,19 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 @media (hover: hover) { .card:hover .card-media img { transform: scale(1.05); } }
 .question-list { display: grid; gap: 0.75rem; margin-block-start: 1.75rem; max-width: 52rem; list-style: none; padding: 0; }
 /* The questions on the knowledge centre page, as an accordion (QuestionAccordion.tsx): a press on a
-   question opens its answer under it and closes the one that was open. */
-.question-list > li { background: #fff; border: 1px solid var(--line); border-radius: 14px; transition: border-color 0.3s, box-shadow 0.3s; }
-.question-list > li[data-open] { border-color: var(--steel-300); box-shadow: var(--shadow-card); }
+   question opens its answer under it and closes the one that was open. Closed, each is a pill, as
+   round as the glossary's chips; open, its corners are half a closed question's height, so the
+   answer under it is never cut by the curve. */
+.question-list > li { background: #fff; border: 1px solid var(--line); border-radius: 999px; transition: border-color 0.3s, box-shadow 0.3s; }
+.question-list > li[data-open] { border-color: var(--steel-300); box-shadow: var(--shadow-card); border-radius: 1.8rem; }
 .question-list h3 { margin: 0; }
-.question-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; color: var(--navy-900); font-weight: 700; font-size: 1.05rem; line-height: 1.4; text-align: start; border-radius: 14px; }
+.question-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.75rem; cursor: pointer; color: var(--navy-900); font-weight: 700; font-size: 1.05rem; line-height: 1.4; text-align: start; border-radius: inherit; }
 .question-list button:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 .question-list .acc-chevron { flex: none; color: var(--accent-700); }
 @media (hover: hover) { .question-list > li:not([data-open]):hover { border-color: var(--navy-700); } }
 .qa-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease-brand); }
 li[data-open] .qa-panel { grid-template-rows: 1fr; }
-.qa-panel > div { overflow: hidden; padding-inline: 1.25rem; opacity: 0; transition: opacity 0.3s; }
+.qa-panel > div { overflow: hidden; padding-inline: 1.75rem; opacity: 0; transition: opacity 0.3s; }
 li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .qa-panel p { margin: 0; color: var(--ink-700); line-height: 1.7; }
 .qa-panel p + p { margin-block-start: 0.6rem; }
