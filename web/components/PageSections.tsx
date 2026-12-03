@@ -148,7 +148,8 @@ const HERO: Record<string, HeroImage> = {
   // Close on two technicians' hands, testing and fastening a rooftop system (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": { name: "maintenance-hands", jpg: 1672, alt: "טכנאי סאן פאוור בודק במכשיר מדידה ושני מהדק פאנל סולארי על גג", focus: "50% 40%" },
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
-  "יזמות-משותפת1": { name: "reservoir-grid", alt: "מערכת סולארית צפה רחבת היקף, צילום אווירי" },
+  // An industrial park with a large solar roof, from the air (supplied by the client, 03.12.2026)
+  "יזמות-משותפת1": { name: "dev-rooftop-park", jpg: 1672, alt: "מבנה תעשייה עם מערכת סולארית רחבת היקף על הגג, בפארק תעשייה בין גבעות, צילום אווירי", focus: "35% 50%" },
   "צרו-קשר-1": { name: "roof-wide", alt: "גג סולארי רחב עם צוות סאן פאוור בעבודה, צילום אווירי", focus: "12% 45%" },
   "דרושים1": { name: "office-team", alt: "צוות סאן פאוור משוחח ועובד יחד במשרד", focus: "50% 30%", shade: "black" },
   "צוות-שטיפת-מערכות-סולאריות1": { name: "roof-team", alt: "צוות שטיפה של סאן פאוור על גג סולארי", focus: "40% 35%" },
