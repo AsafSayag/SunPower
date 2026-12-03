@@ -19,6 +19,11 @@
   --navy-700: #30486c;
   --blue-500: #3c6084;
   --steel-300: #a9c0d8;
+  /* The light tile: a pale ice surface with a hairline edge and round corners, where the site once
+     used a navy band. It sets a section apart by shape, not darkness. */
+  --tile-bg: #f5f8fc;
+  --tile-line: #dde6f0;
+  --radius-tile: 28px;
 
   /* Light surfaces */
   --ice-050: #f3f7fb;
@@ -116,20 +121,15 @@ p, li { text-wrap: pretty; }
    picture band has no padding of its own, so it is set apart by a margin of the other half. */
 body:has(.hero-film) :is(.hero-film, .service-panels) { margin-block-end: var(--section-y); }
 body:has(.hero-film) .safety-film { margin-block-start: var(--section-y); }
-/* The same on the inner pages. Their picture and dark bands: the photo or navy header that opens
-   each page, the navy statement band (service page), the navy bands of the company page and the
-   navy bands (automatic washing, knowledge centre). Under the header the first section starts after
-   the short --hero-gap; the others are set apart from both neighbours, except where a band is last
-   (the footer, also navy, meets it) and
-   where the automatic-washing contact card is drawn up over its band. The footer is set apart from
-   a text section above it, unless a form card runs down onto it (.footer-overlap). */
+/* The same on the inner pages: under the header the first section starts after the short
+   --hero-gap. The statement tile of a service page is set apart from both neighbours by a margin
+   (none at its end where it is last). The footer is set apart from the section above it, unless a
+   form card runs down onto it (.footer-overlap). */
 main > .page-hero + * { padding-block-start: var(--hero-gap); }
-:is(.inner:not(.inner--plain) > .page-section.statement, .surface-navy:not(.hero-film ~ *)) { margin-block: var(--section-y); }
-:is(.inner:not(.inner--plain) > .page-section.statement, .surface-navy:not(.hero-film ~ *)):is(:last-child, .wash-benefits) { margin-block-end: 0; }
-body:not(:has(.footer-overlap, #main .surface-navy:last-child)) .site-footer { margin-block-start: var(--section-y); }
+.inner:not(.inner--plain) > .page-section.statement { margin-block: var(--section-y); }
+.inner:not(.inner--plain) > .page-section.statement:last-child { margin-block-end: 0; }
+body:not(:has(.footer-overlap)) .site-footer { margin-block-start: var(--section-y); }
 .surface-alt { background: var(--surface-alt); }
-.surface-navy { background: var(--navy-900); color: #fff; }
-.surface-navy .h2, .surface-navy .h3 { color: #fff; }
 .section-head { max-width: 46rem; margin-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 .section-head--center { margin-inline: auto; text-align: center; }
 /* A band's padding alone sets the space at its edges: what sits first or last inside drops its outer margin. */
@@ -161,7 +161,6 @@ body:not(:has(.footer-overlap, #main .surface-navy:last-child)) .site-footer { m
 .link-arrow { font-weight: 700; color: var(--navy-900); text-decoration: none; border-block-end: 2px solid var(--accent-500); padding-block-end: 0.15rem; transition: color 0.3s; }
 .link-arrow::after { content: "←"; margin-inline-start: 0.5rem; display: inline-block; transition: transform 0.3s var(--ease-brand); }
 @media (hover: hover) { .link-arrow:hover::after { transform: translateX(-4px); } }
-.surface-navy .link-arrow { color: #fff; }
 
 /* ---------- Header ---------- */
 /* At the top of the page the header is part of the background. Once the visitor scrolls it
@@ -584,29 +583,28 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 }
 
 /* ---------- Home: the country with the company's systems (ProjectsMap.tsx) ----------
-   On a navy band. The heading and text, then the country as a plain flat shape in a light blue
+   On a light tile. The heading and text, then the country as a plain flat shape in a light blue
    with a fine edge, no shadow or texture. The systems are small round points that drop in one
    after another; pointing at one, tapping it or focusing it opens a white card with the system's
    photo, place and size, beside the map, over the point or under it. */
-.pmap-intro { color: #d7e3f1; max-width: 34rem; margin: 1.25rem auto 0; font-size: clamp(1.2rem, 1.6vw, 1.35rem); line-height: 1.75; }
+.pmap-intro { color: var(--ink-700); max-width: 34rem; margin: 1.25rem auto 0; font-size: clamp(1.2rem, 1.6vw, 1.35rem); line-height: 1.75; }
 /* The heading: "פריסה ארצית" as a small line over "מהגליל ועד אילת", which stands larger */
-.pmap .h2 { font-size: clamp(2.25rem, 4.2vw, 3.4rem); line-height: 1.1; color: #fff; }
-.pmap .heading-accent::after { background: var(--accent-400); }
-.pmap-eyebrow { display: block; margin-block-end: 0.6rem; font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 700; letter-spacing: 0.04em; color: var(--accent-400); }
+.pmap .h2 { font-size: clamp(2.25rem, 4.2vw, 3.4rem); line-height: 1.1; color: var(--navy-900); }
+.pmap-eyebrow { display: block; margin-block-end: 0.6rem; font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 700; letter-spacing: 0.04em; color: var(--accent-700); }
 /* Three photos of the kinds of system under the text, each with its kind below it: tall, softly
    rounded, the middle one set a little lower so the row does not read as a grid of tiles */
 .pmap-kinds { list-style: none; margin: clamp(1.75rem, 3vw, 2.5rem) auto 0; padding: 0; max-width: 34rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.4vw, 1rem); }
 .pmap-kinds li:nth-child(2) { translate: 0 clamp(0.75rem, 1.6vw, 1.25rem); }
 .pmap-kinds figure { margin: 0; }
-.pmap-kinds img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(12px, 1.4vw, 18px); box-shadow: 0 18px 36px -18px rgba(2, 8, 20, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08); transition: transform 0.6s var(--ease-brand); }
-.pmap-kinds figcaption { margin-block-start: 0.6rem; font-size: 0.95rem; font-weight: 600; color: #d7e3f1; text-align: center; }
+.pmap-kinds img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(12px, 1.4vw, 18px); box-shadow: var(--shadow-card); transition: transform 0.6s var(--ease-brand); }
+.pmap-kinds figcaption { margin-block-start: 0.6rem; font-size: 0.95rem; font-weight: 600; color: var(--navy-900); text-align: center; }
 @media (hover: hover) { .pmap-kinds li:hover img { transform: scale(1.03); } }
 .pmap-stage { position: relative; isolation: isolate; display: grid; place-items: center; margin-block-start: clamp(2rem, 6vw, 3rem); }
 /* The band: the text and photos on navy, the map in blue lines on the light page. On a phone the
    navy holds the text and photos across the full width and ends on a slant above the map. */
 .pmap-band { padding-block-start: 0; }
 .pmap > .section-head { position: relative; isolation: isolate; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: var(--section-y) var(--gutter) calc(var(--section-y) + 2.5rem); }
-.pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
+.pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tile-bg); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
 .pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; container-type: inline-size; }
 .pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* The country as a raised relief (ProjectsMap): a soft shadow on the page, blue side walls, and a
@@ -646,7 +644,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    opens over the map. */
 @media (min-width: 62rem) {
   .pmap-band { position: relative; isolation: isolate; padding-block-start: var(--section-y); }
-  .pmap-band::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 56%; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+  .pmap-band::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 56%; z-index: -1; background: var(--tile-bg); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
   .pmap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
   .pmap > .section-head { margin: 0; padding: 0; padding-inline-end: clamp(2.5rem, 6vw, 6rem); text-align: start; }
   .pmap > .section-head::before { content: none; }
@@ -982,9 +980,7 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .article-body .lead { font-size: 1.25rem; color: var(--ink-950); }
 .article-body section { margin-block-start: 2.25rem; }
 .article-body h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
-.takeaway { background: var(--navy-900); border-radius: var(--radius-card); padding: 1.5rem 1.75rem; }
-.takeaway h2, .takeaway p { color: #fff !important; }
-.takeaway a { color: #fff !important; }
+.takeaway { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); padding: 1.5rem 1.75rem; }
 .article-side { display: grid; gap: 1.25rem; }
 .article-side .card { padding: 1.5rem; }
 .article-side ul { display: grid; gap: 0.6rem; margin-block-start: 0.85rem; }
@@ -1037,20 +1033,17 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
   .calc--roof .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid var(--line); }
 }
 
-.calc-band .calc { max-width: none; background: var(--navy-950); border-color: var(--navy-700); border-radius: 24px; box-shadow: var(--shadow-lift); isolation: isolate; padding: clamp(1.5rem, 4vw, 3rem); }
+.calc-band .calc { max-width: none; background: var(--tile-bg); border-color: var(--tile-line); border-radius: var(--radius-tile); box-shadow: none; isolation: isolate; padding: clamp(1.5rem, 4vw, 3rem); }
 .calc-band .calc::before { content: none; }
-.calc-band .calc h2 { color: #fff; }
-.calc-band .calc p { color: #d7e3f1; }
-.calc-band .calc-row input { accent-color: var(--accent-400); }
-.calc-band .calc-row output { background: rgba(255, 255, 255, 0.06); border-color: rgba(169, 192, 216, 0.3); color: #fff; }
-.calc-band .calc-scale { color: var(--steel-300); margin-block-end: 0; }
-.calc-band .calc-result { color: var(--accent-400) !important; font-variant-numeric: tabular-nums; }
-.calc-band .calc-note { border-color: rgba(169, 192, 216, 0.22); color: var(--steel-300); }
+.calc-band .calc-row output { background: #fff; border-color: var(--tile-line); }
+.calc-band .calc-scale { margin-block-end: 0; }
+.calc-band .calc-result { font-variant-numeric: tabular-nums; }
+.calc-band .calc-note { border-color: var(--tile-line); }
 .calc-band .calc-output { margin-block-start: clamp(1.5rem, 4vw, 2rem); }
 @media (min-width: 56rem) {
   .calc-band .calc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
   .calc-band .calc h2#wash-calc-title { font-size: clamp(1.35rem, 2vw, 1.75rem); }
-  .calc-band .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid rgba(169, 192, 216, 0.22); }
+  .calc-band .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid var(--tile-line); }
   .calc-band .calc-result { font-size: clamp(3rem, 5.5vw, 4.5rem); }
 }
 
@@ -1066,18 +1059,18 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
   .service-intro .prose .service-lead + p { margin-block-start: 0; }
 }
 
-.inner:not(.inner--plain) > .page-section.statement { background: var(--navy-900); }
+.inner:not(.inner--plain) > .page-section.statement { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); margin-inline: max(var(--gutter), (100% - 1600px) / 2); }
 .statement .prose { display: grid; column-gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }
 /* The paragraphs run the full width of their column, in as few lines as they can (no line ends with
    fewer than five words: keepLastWords in PageSections); a little smaller on a phone. */
 .statement .prose > p + p { margin-block-start: 1rem; }
 @media (max-width: 47.99rem) { .statement .prose > p { font-size: 1rem; line-height: 1.8; } }
-.statement .prose h3 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; color: #fff; margin: 0 0 clamp(1.5rem, 4vw, 2rem); text-wrap: balance; padding-block-end: 1.1rem; position: relative; }
+.statement .prose h3 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--navy-900); margin: 0 0 clamp(1.5rem, 4vw, 2rem); text-wrap: balance; padding-block-end: 1.1rem; position: relative; }
 .statement .prose h3::after { content: ""; position: absolute; inset-inline-start: 0; inset-block-end: 0; width: 3.25rem; height: 3px; border-radius: 2px; background: var(--accent-500); }
 .statement .prose h3 strong { font-weight: inherit; }
-.statement .prose p { color: #d7e3f1; font-size: 1.1rem; line-height: 1.9; margin: 0; }
-.statement .prose p strong { color: #fff; }
-.statement .prose a:not(.btn) { color: #fff; }
+.statement .prose p { color: var(--ink-700); font-size: 1.1rem; line-height: 1.9; margin: 0; }
+.statement .prose p strong { color: var(--navy-900); }
+.statement .prose a:not(.btn) { color: var(--navy-900); }
 /* The heading on one side, its paragraphs one under the other on the other side */
 @media (min-width: 62rem) {
   .statement .prose { grid-template-columns: 0.75fr 1.25fr; } /* a wide column for the text, so it takes fewer lines */
@@ -1483,17 +1476,17 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-field img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
 @media (hover: hover) { .wash-field figure:hover img { scale: 1.05; } }
 
-/* The benefits on a dark band */
+/* The benefits, each on a light tile */
 .wash-benefit-grid { display: grid; gap: clamp(0.9rem, 1.8vw, 1.5rem); grid-template-columns: 1fr; }
 @media (min-width: 48rem) { .wash-benefit-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 62rem) { .wash-benefit-grid { grid-template-columns: repeat(3, 1fr); } }
-.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(169, 192, 216, 0.22); transition: background 0.4s, border-color 0.4s, transform 0.4s var(--ease-brand); }
-@media (hover: hover) { .wash-benefit:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--accent-400); transform: translateY(-4px); } }
-.wash-benefit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: var(--navy-950); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); transition: border-color 0.4s, transform 0.4s var(--ease-brand); }
+@media (hover: hover) { .wash-benefit:hover { border-color: var(--accent-500); transform: translateY(-4px); } }
+.wash-benefit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .wash-benefit .h3 { margin-block: 1.1rem 0.5rem; }
-.wash-benefit p { margin: 0; color: #c9d7e8; }
-.wash-benefit strong { color: #fff; }
-.wash-benefit a { color: #fff; font-weight: 700; text-decoration: none; }
+.wash-benefit p { margin: 0; color: var(--ink-700); }
+.wash-benefit strong { color: var(--navy-900); }
+.wash-benefit a { color: var(--navy-900); font-weight: 700; text-decoration: none; }
 
 /* The form, as on the contact page; here the band sits mid-page, so it needs no room for the header */
 .wash-contact .contact-intro { padding-block-start: clamp(3.5rem, 8vw, 6rem); }
@@ -1501,4 +1494,5 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-contact-sub { margin: 0; color: #d7e3f1; font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
 /* The browser's own arrow sits against the rounded edge; a drawn chevron keeps the same inset as the text. */
 .contact-card .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
+
 

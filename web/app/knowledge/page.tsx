@@ -122,7 +122,7 @@ export default function KnowledgeHub() {
         </div>
       </section>
 
-      {/* The coverage, the same section as on the home page: text and photos on navy, the map on the light side */}
+      {/* The coverage, the same section as on the home page: text and photos on a light tile, the map on the light side */}
       <section className="section pmap-band">
         <div className="container-x">
           <ProjectsMap />

@@ -92,7 +92,7 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 }
 
 // Service pages laid out with the richer modules: opening statement and a comparison in the hero,
-// the calculator first and the text after it, key statements as a dark band, and a button that follows to the form.
+// the calculator first and the text after it, key statements as a light tile, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
@@ -276,7 +276,7 @@ function serviceBands(html: string, page: Page): Band[] {
         .replace(/<\/strong><br>\s*/g, "</strong></p><p>")
         .replace(/\s*<br>\s*/g, " ")
         .replace(/<p>([\s\S]*?)<\/p>/g, (_, text: string) => `<p>${keepLastWords(text, 5)}</p>`);
-      bands.push({ className: "statement surface-navy", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: lines }} /> });
+      bands.push({ className: "statement", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: lines }} /> });
       buffer = statement[2];
     } else {
       buffer += part;

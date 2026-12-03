@@ -143,7 +143,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
         </div>
       </section>
 
-      <section className="page-section surface-navy wash-benefits">
+      <section className="page-section wash-benefits">
         <div className="container-x">
           <div className="wash-benefit-grid">
             {t.benefits.map((b, i) => (
