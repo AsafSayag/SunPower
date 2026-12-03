@@ -1620,5 +1620,22 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-contact-sub { margin: 0; color: #d7e3f1; font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
 /* The browser's own arrow sits against the rounded edge; a drawn chevron keeps the same inset as the text. */
 .contact-card .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
+/* The forms on a photo band (the contact page and the washing page) in the colours of the other
+   contact sections (.service-contact): the photo shows through a lighter shade, and the card is
+   frosted blue glass with white-edged pills, a white button and white text. Below the photo the
+   glass runs on in the site's deep blue. */
+.contact-stage .contact-photo::after { background: linear-gradient(to bottom, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.5) 55%, rgba(14, 31, 56, 0.3)); }
+.contact-stage .contact-card { border: 0; color: #fff; background: linear-gradient(170deg, color-mix(in srgb, var(--accent-700) 92%, transparent) 35%, color-mix(in srgb, var(--accent-500) 80%, transparent) 95%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(6, 16, 31, 0.55); }
+.contact-stage .contact-card .prose :is(h2, h3, p, strong, a) { color: #fff; }
+.contact-stage .contact-card .prose h2::after { background: rgba(255, 255, 255, 0.85); }
+.contact-stage .lead-form :is(input:not([type="checkbox"]), select, textarea) { background-color: transparent; border: 1px solid rgba(255, 255, 255, 0.85); color: #fff; }
+.contact-stage .lead-form :is(input, textarea)::placeholder { color: rgba(255, 255, 255, 0.82); }
+.contact-stage .lead-form :is(input, select, textarea):focus { background-color: rgba(255, 255, 255, 0.1); border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18); }
+.contact-stage .lead-form select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+.contact-stage .lead-form option { color: var(--ink-950); background: #fff; } /* the open list stays dark on white */
+.contact-stage .lead-form :is(.accept, .accept a, [role="status"]) { color: #fff; }
+.contact-stage .lead-form .accept input { accent-color: var(--accent-400); }
+.contact-stage .lead-form .btn { background: #fff; border-color: #fff; color: var(--navy-950); box-shadow: none; }
+@media (hover: hover) { .contact-stage .lead-form .btn:hover { background: var(--accent-400); border-color: var(--accent-400); } }
 
 

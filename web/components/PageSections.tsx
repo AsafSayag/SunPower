@@ -155,7 +155,8 @@ const HERO: Record<string, HeroImage> = {
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
   // An industrial park with a large solar roof, from the air (supplied by the client, 03.12.2026)
   "יזמות-משותפת1": { name: "dev-rooftop-park", jpg: 1672, alt: "מבנה תעשייה עם מערכת סולארית רחבת היקף על הגג, בפארק תעשייה בין גבעות, צילום אווירי", focus: "35% 50%" },
-  "צרו-קשר-1": { name: "roof-wide", alt: "גג סולארי רחב עם צוות סאן פאוור בעבודה, צילום אווירי", focus: "12% 45%" },
+  // The same industrial park at golden hour as the development page (chosen by the client, 03.12.2026)
+  "צרו-קשר-1": { name: "dev-rooftop-park", jpg: 1672, alt: "מבנה תעשייה עם מערכת סולארית רחבת היקף על הגג, בפארק תעשייה בין גבעות, צילום אווירי", focus: "40% 50%" },
   "דרושים1": { name: "office-team", alt: "צוות סאן פאוור משוחח ועובד יחד במשרד", focus: "50% 30%", shade: "black" },
   "צוות-שטיפת-מערכות-סולאריות1": { name: "roof-team", alt: "צוות שטיפה של סאן פאוור על גג סולארי", focus: "40% 35%" },
   "מנטר-מערכות-סולאריות": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
@@ -192,12 +193,13 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
           {photo && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={`/media/${photo.name}-1920.webp`}
-              srcSet={`/media/${photo.name}-960.webp 960w, /media/${photo.name}-1920.webp 1920w`}
+              // A photo supplied as JPEG is kept at its own width (HeroImage `jpg`), as in PageHero
+              src={photo.jpg ? `/media/${photo.name}-${photo.jpg}.jpg` : `/media/${photo.name}-1920.webp`}
+              srcSet={photo.jpg ? `/media/${photo.name}-960.jpg 960w, /media/${photo.name}-${photo.jpg}.jpg ${photo.jpg}w` : `/media/${photo.name}-960.webp 960w, /media/${photo.name}-1920.webp 1920w`}
               sizes="100vw"
               alt={photo.alt}
-              width={1920}
-              height={1080}
+              width={photo.jpg ?? 1920}
+              height={photo.jpg ? Math.round((photo.jpg * 9) / 16) : 1080}
               fetchPriority="high"
               decoding="async"
               style={photo.focus ? { objectPosition: photo.focus } : undefined}
