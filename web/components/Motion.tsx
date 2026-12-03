@@ -9,7 +9,6 @@ import { useEffect, useLayoutEffect, useRef } from "react";
    - figures marked data-countup count up once;
    - elements marked data-parallax drift at their own pace;
    - a thin bar under the top edge shows how far a long page has been read;
-   - cards get a soft light that follows the pointer;
    - a new page fades in after a click on an internal link.
    Nothing here runs for visitors who asked for less motion. */
 
@@ -30,7 +29,6 @@ const AUTO = [
   ".term-chips",
   ".footer-grid > *",
 ].join(",");
-const SPOT = ".card, .feature, .job-card, .quote";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -147,17 +145,6 @@ export default function Motion() {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
 
-    /* ---- A light that follows the pointer over a card ---- */
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      const card = (e.target as Element).closest?.<HTMLElement>(SPOT);
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    };
-    document.addEventListener("pointermove", onMove, { passive: true });
-
     return () => {
       rise.disconnect();
       counted.disconnect();
@@ -169,7 +156,6 @@ export default function Motion() {
       drift.forEach((el) => (el.style.translate = ""));
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      document.removeEventListener("pointermove", onMove);
     };
   }, [pathname]);
 
