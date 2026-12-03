@@ -176,6 +176,11 @@
     ],
     "אודות-החברה-1": [
       [
+        "לייעוץ ללא עלות <br>",
+        "צור קשר <br>",
+        "The heading over the about page's form opened with 'לייעוץ ללא עלות'; it now reads 'צור קשר', over the same second line. Asked for by Ziv on 2026-12-03."
+      ],
+      [
         "<strong>| למה אנחנו כאן</strong>",
         "<strong>למה אנחנו כאן</strong>",
         "The old headings opened with a '| ' as decoration, drawn beside the heading's underline; removed so each heading has the one underline, aligned with its text. Asked for by Ziv on 2026-11-30."

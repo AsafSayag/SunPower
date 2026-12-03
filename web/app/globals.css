@@ -1183,8 +1183,10 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
    phone and email. The white form card runs down onto the footer (.footer-overlap). */
 .about-contact .form-band { position: static; isolation: auto; overflow: visible; background: none; border-radius: 0; padding: 0; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .about-contact .form-band-side { padding-block-start: clamp(0.5rem, 3vw, 2.5rem); }
-.about-contact .form-band-side .prose h3 { color: var(--navy-900); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.18; margin: 0; text-wrap: balance; }
-.about-contact .form-band-side .prose h3::first-line { color: var(--accent-500); }
+/* The heading over the about page's form: "צור קשר" large on the first line, the invitation under it
+   a step smaller, so the two read as a heading and its line. */
+.about-contact .form-band-side .prose h3 { color: var(--navy-900); font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 600; line-height: 1.35; margin: 0; text-wrap: balance; }
+.about-contact .form-band-side .prose h3::first-line { color: var(--accent-500); font-size: clamp(2.3rem, 4.6vw, 3.6rem); font-weight: 800; line-height: 1.2; }
 .about-contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: 2.25rem 0; }
 /* The form card that runs down past its section onto the footer (the home page and the company
    page, .footer-overlap): the section sits above the footer so the card is drawn over it, and the
