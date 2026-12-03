@@ -1428,9 +1428,9 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 }
 
 /* ============================================================
-   Automatic washing page (AutoWash.tsx): opening with the sprinkler at work, how it works beside a
-   drawn panel being washed at night, the kit as tiles, the system in the field, the benefits on a
-   dark band, then the form. The same parts stack in one column on phones.
+   Automatic washing page (AutoWash.tsx), laid out as a product page: the film of the sprinklers at
+   work, what the system is beside a rooftop photo, the benefits and field photos as tiles of
+   different sizes, the kit on one tile, the tagline, then the form. One column on phones.
    ============================================================ */
 /* Opening: the film of the sprinklers at work, filling the short banner like the other service
    pages; each cut is already framed on the spraying (AutoWash.tsx). The shade deepens from the title
@@ -1446,47 +1446,61 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-film img { animation: none; }
 @media (prefers-reduced-motion: reduce) { .wash-film video { display: none; } }
 
-/* How it works: one centred statement, its opening sentence large */
-.wash-how-text { margin: 0 auto; max-width: 52rem; text-align: center; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.8; color: var(--ink-700); }
-.wash-how-text strong { display: block; margin-block-end: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.3; color: var(--navy-900); text-wrap: balance; }
+/* What it is: the explanation, its opening sentence large, beside the rooftop photo; on a phone the
+   photo follows the text */
+.wash-intro .container-x { display: grid; gap: clamp(1.75rem, 4vw, 4.5rem); align-items: center; }
+@media (min-width: 62rem) { .wash-intro .container-x { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
+.wash-how-text { margin: 0; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.85; color: var(--ink-700); }
+.wash-how-text strong { display: block; margin-block-end: 1.25rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--navy-900); text-wrap: balance; }
 /* the old page broke these lines by hand for its own column width; every break sits beside a space */
 .wash-how-text br { display: none; }
+.wash-intro-photo { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-tile); overflow: hidden; background: var(--tile-bg); }
+@media (min-width: 62rem) { .wash-intro-photo { aspect-ratio: 1; } }
+.wash-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
 
-/* The kit */
-.wash-kit-title { margin: 0; text-align: center; }
-.wash-kit-title strong { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.6vw, 2.5rem); color: var(--navy-900); }
-.wash-kit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); }
-@media (min-width: 48rem) { .wash-kit { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 62rem) { .wash-kit { grid-template-columns: repeat(7, 1fr); } }
-.wash-kit li { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 1.5rem 0.75rem; text-align: center; background: #fff; border-radius: 20px; font-weight: 700; color: var(--navy-900); line-height: 1.35; transition: transform 0.4s var(--ease-brand), box-shadow 0.4s var(--ease-brand); }
-.wash-kit li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@media (min-width: 48rem) { .wash-kit li:last-child:nth-child(odd) { grid-column: auto; } }
-.wash-kit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: color-mix(in srgb, var(--accent-500) 14%, #fff); fill: none; stroke: var(--accent-700); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .wash-kit li:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); } }
-
-/* The system in the field: the tagline as a heading, then the five photos, one large */
-.wash-tagline { margin: 0 auto; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.2; color: var(--navy-900); text-wrap: balance; }
-.wash-tagline strong { color: var(--accent-700); }
-.wash-tagline span { display: block; margin-block-start: 0.5rem; font-size: 0.55em; font-weight: 700; color: var(--ink-700); }
-/* Four photos side by side, every other one set lower, so the row steps like a wave */
-.wash-field { --step: clamp(1.5rem, 4vw, 3.5rem); display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); padding-block-end: var(--step); }
-@media (min-width: 62rem) { .wash-field { grid-template-columns: repeat(4, 1fr); } }
-.wash-field figure { margin: 0; aspect-ratio: 3 / 4; border-radius: clamp(16px, 1.8vw, 24px); overflow: hidden; background: var(--navy-950); box-shadow: var(--shadow-card); }
-.wash-field figure:nth-child(even) { translate: 0 var(--step); }
-.wash-field img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
-@media (hover: hover) { .wash-field figure:hover img { scale: 1.05; } }
-
-/* The benefits, each on a light tile */
-.wash-benefit-grid { display: grid; gap: clamp(0.9rem, 1.8vw, 1.5rem); grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .wash-benefit-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 62rem) { .wash-benefit-grid { grid-template-columns: repeat(3, 1fr); } }
-.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); transition: border-color 0.4s, transform 0.4s var(--ease-brand); }
-@media (hover: hover) { .wash-benefit:hover { border-color: var(--accent-500); transform: translateY(-4px); } }
+/* Why: the benefits and the field photos as tiles of different sizes on one grid. The first benefit
+   takes the large tile; a photo fills whatever height its row takes. One column on a phone, in the
+   order of the page; two on a tablet; three on a wide screen. */
+.wash-bento { display: grid; gap: clamp(0.9rem, 1.6vw, 1.25rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+  .wash-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "b0 b0" "p1 b1" "b2 p2" "b3 b4" "b5 p3"; }
+  .wash-bento > * { grid-area: var(--area); }
+}
+@media (min-width: 62rem) {
+  .wash-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "b0 b0 p1" "b1 b2 p1" "p2 b3 b4" "p2 b5 p3"; }
+}
+.wash-tile { margin: 0; border-radius: var(--radius-tile); }
+.wash-tile--photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--tile-bg); }
+@media (min-width: 48rem) { .wash-tile--photo { aspect-ratio: auto; min-height: 15rem; } }
+.wash-tile--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
+@media (hover: hover) { .wash-tile--photo:hover img { scale: 1.04; } }
+.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); background: var(--tile-bg); border: 1px solid var(--tile-line); }
 .wash-benefit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .wash-benefit .h3 { margin-block: 1.1rem 0.5rem; }
 .wash-benefit p { margin: 0; color: var(--ink-700); }
 .wash-benefit strong { color: var(--navy-900); }
-.wash-benefit a { color: var(--navy-900); font-weight: 700; text-decoration: none; }
+.wash-benefit a { color: var(--navy-900); font-weight: 700; text-decoration: none; border-block-end: 1.5px solid var(--accent-500); }
+/* The large tile: the money the system saves, its sum ("clean panel = more output = more income") set large */
+.wash-benefit--lead { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.75rem, 3.5vw, 3rem); }
+.wash-benefit--lead .h3 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
+.wash-benefit--lead p { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.8; max-width: 40rem; }
+.wash-benefit--lead strong { display: block; margin-block-start: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.35rem, 2.3vw, 1.9rem); line-height: 1.3; color: var(--accent-700); text-wrap: balance; }
+
+/* What comes in the kit: one light tile, the title on one side and the parts as a list on the other */
+.wash-kit-tile { display: grid; gap: clamp(1.25rem, 3vw, 2rem) clamp(2rem, 6vw, 5rem); align-items: start; padding: clamp(1.5rem, 4vw, 3.5rem); background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); }
+@media (min-width: 62rem) { .wash-kit-tile { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); } }
+.wash-kit-title { margin: 0; }
+.wash-kit-title strong { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.2; color: var(--navy-900); }
+.wash-kit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 3rem); }
+@media (min-width: 36rem) { .wash-kit { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wash-kit li { display: flex; align-items: center; gap: 0.9rem; padding-block: 0.85rem; border-block-end: 1px solid var(--tile-line); font-weight: 600; font-size: 1.05rem; color: var(--navy-900); line-height: 1.35; }
+.wash-kit li:last-child { border-block-end: 0; }
+.wash-kit svg { flex: none; width: 2.6rem; height: 2.6rem; padding: 0.6rem; border-radius: 50%; background: #fff; border: 1px solid var(--tile-line); fill: none; stroke: var(--accent-700); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The tagline, large and alone, just before the form */
+.wash-tagline { margin: 0 auto; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.15; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+.wash-tagline strong { color: var(--accent-700); }
+.wash-tagline span { display: block; margin-block-start: 0.75rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 600; letter-spacing: 0; color: var(--ink-700); }
 
 /* The form, as on the contact page; here the band sits mid-page, so it needs no room for the header */
 .wash-contact .contact-intro { padding-block-start: clamp(3.5rem, 8vw, 6rem); }
