@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Fragment } from "react";
 import AutoWash from "@/components/AutoWash";
 import FormJump from "@/components/FormJump";
-import ServiceMosaic, { type MosaicItem } from "@/components/ServiceMosaic";
+import ServiceBento, { type ServiceItem } from "@/components/ServiceBento";
 import Founders, { type Founder } from "@/components/Founders";
 import Gallery, { type GalleryItem } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
 import PageHero, { type HeroImage } from "@/components/PageHero";
 import StatsBand, { type Stat } from "@/components/StatsBand";
+import StepTrack from "@/components/StepTrack";
 import RoofCalculator from "@/components/RoofCalculator";
 import WashCalculator from "@/components/WashCalculator";
 import { articles } from "@/content/knowledge";
@@ -20,10 +21,10 @@ const FORM = /<div data-form="(\d+)"><\/div>/;
 // Up to three short blocks right before a form are its introduction.
 const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 
-// Pages whose grid of service cards is shown as a photo mosaic (ServiceMosaic) instead of a grid.
+// Pages whose grid of service cards is shown as light tiles with photos (ServiceBento).
 // The cards carry only small icons, so each service is shown with a photo from the company's own
 // field footage in /public/media, chosen by the card's title.
-const MOSAIC_PHOTOS: Record<string, Record<string, MosaicItem["photo"]>> = {
+const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
   "תחזוקה-כוללת1": {
     "ניטור וקבלת החלטות": media("roof-long", "jpg", 960, 1440),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
@@ -37,7 +38,7 @@ const MOSAIC_PHOTOS: Record<string, Record<string, MosaicItem["photo"]>> = {
 const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
 const FEATURE = /<h3 class="feature-title">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g;
 
-function media(name: string, ext: string, small: number, large: number): MosaicItem["photo"] {
+function media(name: string, ext: string, small: number, large: number): ServiceItem["photo"] {
   return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w` };
 }
 
@@ -45,10 +46,10 @@ const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
 
 /** The cards of a feature grid, each with its photo. Every card needs one: a card without a photo
     would drop out of the page, so its absence fails the build instead. */
-function mosaicItems(cards: string, photos: Record<string, MosaicItem["photo"]>): MosaicItem[] {
+function serviceItems(cards: string, photos: Record<string, ServiceItem["photo"]>): ServiceItem[] {
   return [...cards.matchAll(FEATURE)].map(([, h, p]) => {
     const title = text(h);
-    if (!photos[title]) throw new Error(`No mosaic photo for the card "${title}"`);
+    if (!photos[title]) throw new Error(`No photo for the service card "${title}"`);
     return { title, text: text(p), photo: photos[title] };
   });
 }
@@ -58,14 +59,14 @@ function Blocks({ html, page }: { html: string; page: Page }) {
   return (
     <>
       {html.split(MARKER).map((part, i) => {
-        const photos = MOSAIC_PHOTOS[page.slug];
+        const photos = SERVICE_PHOTOS[page.slug];
         const grid = photos ? part.match(FEATURE_GRID) : null;
         if (grid) {
           const [before, after] = [part.slice(0, grid.index), part.slice(grid.index! + grid[0].length)];
           return (
             <Fragment key={i}>
               {before.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: before }} />}
-              <ServiceMosaic items={mosaicItems(grid[1], photos!)} />
+              <ServiceBento items={serviceItems(grid[1], photos!)} />
               {after.trim() && <div className="prose" dangerouslySetInnerHTML={{ __html: after }} />}
             </Fragment>
           );
@@ -306,14 +307,78 @@ function serviceBands(html: string, page: Page): Band[] {
   return bands;
 }
 
+// The maintenance page: its claim set large beside its text, the line "יש גורם אחד..." standing out
+// under "ניהול לפני ביצוע", the models' sentence laid out as three stops under dots that light in turn (StepTrack), and the closing
+// sentence large before the form. Each part is cut from the converted HTML, word for word; a part
+// that is not found stops the build rather than going missing.
+const MAINT = "תחזוקה-כוללת1";
+const MAINT_CLAIM = /^\s*<h2>([\s\S]*?)<\/h2>\s*(<p>[\s\S]*<\/p>)\s*$/;
+const MAINT_PULL = /<br>\s*(יש גורם אחד[^<]*)<\/p>/;
+const MAINT_MODELS = /^\s*(<h2>[\s\S]*?<\/h2>)\s*<p>([^<]*)<br>\s*(החל מ)([^,<]+), (דרך )([^,<]+), (ועד )([^,<]+), ([^<]+)<\/p>\s*$/;
+
+function maintenanceBand(block: string, page: Page, key: string): Band | null {
+  const must = <T,>(m: T | null, what: string) => {
+    if (!m) throw new Error(`Maintenance page: ${what} not found in the converted page`);
+    return m;
+  };
+  if (block.includes("אצל אחרים")) {
+    const [, claim, text] = must(block.match(MAINT_CLAIM), "the opening claim");
+    return {
+      className: "maint-open",
+      node: (
+        <div className="maint-open-grid reveal">
+          <h2 className="maint-claim" dangerouslySetInnerHTML={{ __html: claim }} />
+          <div className="prose" dangerouslySetInnerHTML={{ __html: text }} />
+        </div>
+      ),
+    };
+  }
+  if (block.includes("ניהול לפני ביצוע")) {
+    must(block.match(MAINT_PULL), "the line 'יש גורם אחד'");
+    return { className: "maint-manage", node: <Blocks key={key} html={block.replace(MAINT_PULL, '</p><p class="maint-pull">$1</p>')} page={page} /> };
+  }
+  if (block.includes("מודלים מותאמים לארגון")) {
+    const m = must(block.match(MAINT_MODELS), "the models' sentence");
+    // The three models as stops, each opening with the sentence's own linking words
+    const stops = [
+      [m[3], m[4]],
+      [m[5], m[6]],
+      [m[7], m[8]],
+    ];
+    return {
+      className: "maint-models",
+      node: (
+        <div className="reveal">
+          <div className="prose" dangerouslySetInnerHTML={{ __html: `${m[1]}<p>${m[2]}</p>` }} />
+          <StepTrack className="maint-steps">
+            <ol className="why-steps">
+              {stops.map(([link, name], i) => (
+                <li key={name} className="why-step" style={{ "--i": i } as React.CSSProperties}>
+                  <span className="why-dot" aria-hidden="true" />
+                  <p>
+                    {link}
+                    <strong>{name}</strong>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </StepTrack>
+          <p className="maint-steps-foot">{m[9]}</p>
+        </div>
+      ),
+    };
+  }
+  return null;
+}
+
 /** "More on this in the knowledge centre": the articles linked to a page, if any. */
-function RelatedArticles({ slug }: { slug: string }) {
+function RelatedArticles({ slug, center }: { slug: string; center?: boolean }) {
   const related = articles.filter((a) => a.relatedPages.includes(slug));
   if (related.length === 0) return null;
   return (
     <section className="page-section" aria-labelledby="related-articles">
       <div className="container-x">
-        <h2 id="related-articles" className="h2 heading-accent">
+        <h2 id="related-articles" className={center ? "h2 heading-accent heading-accent--center" : "h2 heading-accent"}>
           עוד בנושא במרכז הידע
         </h2>
         <ul className="card-list">
@@ -374,11 +439,16 @@ export default function PageSections({ page }: { page: Page }) {
   }
 
   const sections: Band[] = [];
-  const add = (key: string, html: string) => {
+  const add = (key: string, html: string, className?: string) => {
     if (service) sections.push(...serviceBands(html, page));
-    else sections.push({ node: <Blocks key={key} html={html} page={page} /> });
+    else sections.push({ className, node: <Blocks key={key} html={html} page={page} /> });
   };
   blocks.forEach((block, i) => {
+    const own = page.slug === MAINT ? maintenanceBand(block, page, `${i}`) : null;
+    if (own) {
+      sections.push(own);
+      return;
+    }
     if (page.slug === ABOUT && block.includes(WHY)) {
       sections.push({
         className: "founders-band",
@@ -444,7 +514,8 @@ export default function PageSections({ page }: { page: Page }) {
       body += closer[0];
       side = side.slice(closer[0].length);
     }
-    if (body.trim()) add(`${i}-body`, body);
+    // On the maintenance page the sentence before the form closes the page, large and alone
+    if (body.trim()) add(`${i}-body`, body, page.slug === MAINT ? "maint-close" : undefined);
     // On the company page the form closes the page with the office phone and email under its
     // heading, for those who would rather call or write; its card runs down onto the footer. The
     // pages in CONTACT_STAGE have the same, laid out like the client's reference
@@ -452,7 +523,7 @@ export default function PageSections({ page }: { page: Page }) {
     // photo cut on a slant.
     const about = page.slug === ABOUT;
     const withLines = about || !!stage;
-    sections.push({ className: about ? "about-contact footer-overlap" : stage ? "service-contact" : undefined, node: (
+    sections.push({ className: about ? "about-contact footer-overlap" : stage ? (page.slug === MAINT ? "service-contact maint-contact" : "service-contact") : undefined, node: (
       <div key={`${i}-form`} className="form-band" data-band="form" id={form[1] === "0" ? FORM_ID : undefined}>
         {withLines ? (
           <div className="form-band-side">
@@ -496,7 +567,7 @@ export default function PageSections({ page }: { page: Page }) {
   }
 
   return (
-    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : "inner"}>
+    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : "inner"}>
       <PageHero
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
@@ -512,7 +583,8 @@ export default function PageSections({ page }: { page: Page }) {
           <div className="container-x">{s.node}</div>
         </section>
       ))}
-      <RelatedArticles slug={page.slug} />
+      {/* On the maintenance page, centred like the rest of the page */}
+      <RelatedArticles slug={page.slug} center={page.slug === MAINT} />
       {service && forms.length > 0 && <FormJump target={FORM_ID} label={FORM_CTA} />}
     </main>
   );

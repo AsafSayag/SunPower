@@ -828,41 +828,60 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .feature-unit { direction: rtl; }
 .feature-unit .feature { flex: 0 0 auto; width: clamp(15.5rem, 24vw, 19rem); }
 .feature-unit img { pointer-events: none; -webkit-user-drag: none; }
-/* A page's service cards as a photo mosaic (ServiceMosaic.tsx), full width, all of them always in
-   view: three columns of squares in two rows beside one tall tile (the last card), split by thin
-   white lines. Each tile shows its photo under a shade, the name at the foot; under the pointer, or
-   when tapped or focused, the shade deepens, the photo eases in and the card's text opens. The tiles
-   rise in one after another as they come into view (Motion.tsx, .reveal).
-   It runs out over the page's side margins to the screen's edges (up to the widest page, 1920px).
-   Phones: the tall tile on top as a wide picture, the squares two by two under it. */
-.mosaic { list-style: none; padding: 0; margin-block: 2rem; margin-inline: calc(-1 * var(--gutter)); display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr; grid-template-rows: 1fr 1fr; gap: 3px; height: clamp(34rem, calc(100svh - 5rem), 52rem); background: #fff; }
-.mosaic-tile { position: relative; isolation: isolate; overflow: clip; margin: 0; background: var(--navy-950); color: #fff; outline: none; }
-.mosaic-tile:last-child { grid-column: 4; grid-row: 1 / span 2; }
-.mosaic-tile img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand); }
-.mosaic-tile::before, .mosaic-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity 0.44s ease-out; }
-.mosaic-tile::before { background: linear-gradient(to top, rgba(14, 31, 56, 0.92) 0%, rgba(14, 31, 56, 0.6) 30%, rgba(14, 31, 56, 0.18) 65%, rgba(14, 31, 56, 0.1) 100%); }
-.mosaic-tile::after { background: rgba(14, 31, 56, 0.78); opacity: 0; }
-.mosaic-text { position: absolute; inset-inline: clamp(1rem, 1.8vw, 1.75rem); inset-block-end: clamp(1rem, 1.8vw, 1.75rem); }
-.mosaic-title { margin: 0; padding: 0; max-width: none; color: #fff; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; font-size: clamp(1.1rem, 1.6vw, 1.6rem); text-wrap: balance; }
-.mosaic-tile:last-child .mosaic-title { font-size: clamp(1.4rem, 2.4vw, 2.5rem); }
-.mosaic-summary { margin: 0; max-width: 30rem; max-height: 0; overflow: hidden; opacity: 0; color: #e3ecf6; font-size: 0.98rem; line-height: 1.55; transition: max-height 0.44s ease-out, opacity 0.44s ease-out, margin 0.44s ease-out; }
-.mosaic-tile:is(:hover, :focus-within, :focus)::before { opacity: 0; }
-.mosaic-tile:is(:hover, :focus-within, :focus)::after { opacity: 1; }
-.mosaic-tile:is(:hover, :focus-within, :focus) img { transform: none; }
-.mosaic-tile:is(:hover, :focus-within, :focus) .mosaic-summary { max-height: 12rem; opacity: 1; margin-block-start: 0.5rem; }
-.mosaic-tile:focus-visible { box-shadow: inset 0 0 0 3px var(--accent-400); }
+/* A page's service cards as light tiles (ServiceBento.tsx): a photo, then the name and text, always
+   in view. Three columns on a wide screen, the first and last tiles two columns wide; two on a
+   tablet, the first wide; one on a phone. */
+.svc-bento { list-style: none; margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0; padding: 0; display: grid; gap: clamp(0.9rem, 1.6vw, 1.25rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+  .svc-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svc-bento-tile:first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 62rem) {
+  .svc-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .svc-bento-tile:first-child, .svc-bento-tile:last-child { grid-column: span 2; }
+}
+.svc-bento-tile { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); }
+.svc-bento-tile img { display: block; width: 100%; height: clamp(11rem, 18vw, 15rem); object-fit: cover; transition: scale 0.9s var(--ease-brand); }
+@media (hover: hover) { .svc-bento-tile:hover img { scale: 1.04; } }
+.svc-bento-text { padding: clamp(1.25rem, 2.2vw, 1.75rem); }
+.svc-bento-text .h3 { margin: 0 0 0.45rem; }
+.svc-bento-text p { margin: 0; color: var(--ink-700); line-height: 1.7; }
+
+/* The maintenance page (PageSections, maintenanceBand). Its claim large beside its text */
+.maint-open-grid { display: grid; gap: 1rem clamp(2rem, 6vw, 5.5rem); align-items: start; }
+@media (min-width: 62rem) { .maint-open-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.maint-claim { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 3.8vw, 3.1rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 800; color: var(--navy-900); text-wrap: balance; }
+.maint-claim b { font-weight: inherit; }
+.maint-open-grid .prose p { margin: 0; font-size: 1.15rem; line-height: 1.85; color: var(--ink-700); }
+/* "ניהול לפני ביצוע": its heading and text centred over the tiles, "יש גורם אחד שמתכלל..." standing out under the text */
+.maint-manage .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
+.maint-manage .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
+.prose .maint-pull { margin-block-start: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.2rem, 1.9vw, 1.5rem); font-weight: 700; line-height: 1.4; color: var(--navy-900); text-wrap: balance; }
+/* The models, centred: the sentence's three models as stops under the home page's dots (StepTrack,
+   .why-*), lighting one after the other; across on a wide screen and down on a phone, each with its
+   own linking words ("החל מ", "דרך", "ועד") and no numbers */
+.maint-models .prose, .maint-steps-foot { max-width: 52rem; margin-inline: auto; text-align: center; }
+.maint-models .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
+.maint-steps { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
+.maint-steps .why-steps { gap: 1.75rem; }
+.maint-steps .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.1rem); text-align: center; }
+.maint-steps .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
+.maint-steps .why-step p { max-width: 18rem; margin-inline: auto; font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.4; }
+.maint-steps .why-step strong { color: var(--navy-900); font-weight: 700; }
+@media (min-width: 62rem) { .maint-steps .why-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.maint-steps-foot { margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; color: var(--ink-700); font-size: 1.1rem; }
+/* The closing sentence, large and alone before the form */
+.maint-close .prose { text-align: center; }
+.maint-close .prose h2 { margin: 0 auto; max-width: 52rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 4.4vw, 3.4rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+.maint-close .prose h2::after { display: none; }
+/* The whole page centred on a phone: the title, the opening, the service tiles, the contact text and the
+   articles. The phone and email lines stand centred as one block, their icons one above the other */
 @media (max-width: 47.99rem) {
-  .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; height: auto; }
-  .mosaic-tile { aspect-ratio: 1; }
-  .mosaic-tile:last-child { order: -1; grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 10; }
-  .mosaic-text { inset-inline: 0.85rem; inset-block-end: 0.85rem; }
-  .mosaic-title { font-size: clamp(1rem, 4.4vw, 1.2rem); }
-  .mosaic-tile:last-child .mosaic-title { font-size: clamp(1.3rem, 6vw, 1.75rem); }
-  .mosaic-summary { font-size: 0.86rem; line-height: 1.45; }
+  .inner--maint :is(.page-hero h1, .maint-open-grid, .svc-bento-text, .maint-contact .form-band-side .prose, #related-articles ~ .card-list .card) { text-align: center; }
+  .maint-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mosaic-tile img, .mosaic-summary, .mosaic-tile::before, .mosaic-tile::after { transition: none; }
-}
+/* "עוד בנושא במרכז הידע" centred on the maintenance page (RelatedArticles, center) */
+#related-articles.heading-accent--center { display: block; text-align: center; }
 /* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
    about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
 .card-carousel .feature-track, .card-carousel-unit { list-style: none; margin: 0; padding: 0; }
