@@ -354,7 +354,9 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 }
 
 /* ---------- Safety: the team at work, filmed from the air (SafetyFilm) ---------- */
-.safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; min-height: clamp(34rem, 88svh, 46rem); display: flex; align-items: center; padding-block: var(--section-y); }
+/* As low as its content: no floor height, a short padding inside the film, and a text column wide
+   enough for the heading to sit on one line and the intro on two. */
+.safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; display: flex; align-items: center; padding-block: clamp(2.5rem, 4vw, 3.5rem); }
 .safety-film > .container-x { width: 100%; }
 .safety-media { position: absolute; inset: 0; z-index: -1; overflow: clip; }
 .safety-media-inner { position: absolute; inset: -8% 0; will-change: translate; }
@@ -363,7 +365,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .safety-media video.is-playing { opacity: 1; }
 /* Shade: deep on the side of the text, clear over the team */
 .safety-film::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to left, rgba(14, 31, 56, 0.95) 0%, rgba(14, 31, 56, 0.84) 32%, rgba(14, 31, 56, 0.3) 66%, rgba(14, 31, 56, 0.1) 100%), linear-gradient(to top, rgba(14, 31, 56, 0.55), transparent 32%); }
-.safety-body { max-width: 34rem; }
+.safety-body { max-width: 42rem; }
 .safety-body .h2 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.12; }
 .safety-body p { color: #e3ecf6; font-size: clamp(1.1rem, 1.7vw, 1.3rem); font-weight: 600; margin-block: 1.25rem 2rem; }
 /* In the wide layout the list holds the room of its tallest open state (--safety-room, measured by
