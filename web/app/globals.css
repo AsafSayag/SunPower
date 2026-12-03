@@ -49,9 +49,12 @@
   --gutter: clamp(16px, max(calc(16px + (100vw - 390px) * 0.060952), calc(80px + (100vw - 1440px) / 6)), 160px);
   --container: calc(1600px + 2 * var(--gutter));
   /* The one vertical rhythm of the site: the space at the top and bottom of every band, so from the
-     end of one section to the start of the next is twice this: 48px a side on a phone (96px
-     between two sections), growing to 80px from about 1340px wide (160px between). */
-  --section-y: clamp(3rem, 6vw, 5rem);
+     end of one section to the start of the next is twice this: 40px a side on a phone (80px
+     between two sections), growing to 60px from about 1340px wide (120px between). */
+  --section-y: clamp(2.5rem, 4.5vw, 3.75rem);
+  /* From the foot of an inner page's hero to the first content under it: one short gap, so the next
+     section already shows on the first screen and invites the reader to scroll. */
+  --hero-gap: clamp(1.75rem, 3.5vw, 3rem);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -115,11 +118,12 @@ body:has(.hero-film) :is(.hero-film, .service-panels) { margin-block-end: var(--
 body:has(.hero-film) .safety-film { margin-block-start: var(--section-y); }
 /* The same on the inner pages. Their picture and dark bands: the photo or navy header that opens
    each page, the navy statement band (service page), the navy bands of the company page and the
-   navy bands (automatic washing, knowledge centre). The header is set apart from what follows; the
-   others from both neighbours, except where a band is last (the footer, also navy, meets it) and
+   navy bands (automatic washing, knowledge centre). Under the header the first section starts after
+   the short --hero-gap; the others are set apart from both neighbours, except where a band is last
+   (the footer, also navy, meets it) and
    where the automatic-washing contact card is drawn up over its band. The footer is set apart from
    a text section above it, unless a form card runs down onto it (.footer-overlap). */
-.page-hero { margin-block-end: var(--section-y); }
+main > .page-hero + * { padding-block-start: var(--hero-gap); }
 :is(.inner:not(.inner--plain) > .page-section.statement, .surface-navy:not(.hero-film ~ *)) { margin-block: var(--section-y); }
 :is(.inner:not(.inner--plain) > .page-section.statement, .surface-navy:not(.hero-film ~ *)):is(:last-child, .wash-benefits) { margin-block-end: 0; }
 body:not(:has(.footer-overlap, #main .surface-navy:last-child)) .site-footer { margin-block-start: var(--section-y); }
@@ -778,7 +782,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .page-section { padding-block: var(--section-y); position: relative; isolation: isolate; }
 .inner:not(.inner--plain) > .page-section:nth-of-type(even) { background: var(--surface-alt); }
 .inner--plain > .page-section { padding-block: clamp(1.25rem, 3vw, 2rem); }
-.inner--plain > .page-section:first-of-type { padding-block-start: var(--section-y); }
+.inner--plain > .page-section:first-of-type { padding-block-start: var(--hero-gap); }
 .inner--plain > .page-section:last-of-type { padding-block-end: var(--section-y); }
 .page-section > .container-x > * + * { margin-block-start: clamp(1.5rem, 3vw, 2.5rem); }
 
