@@ -53,6 +53,12 @@ const BENEFIT_ICONS = [
   "M12 3v8 M7 6.3a8 8 0 1 0 10 0", // simple to run
 ];
 
+const ROOFTOP = {
+  src: "/media/auto-rooftop-1122.webp",
+  srcSet: "/media/auto-rooftop-600.jpg 600w, /media/auto-rooftop-1122.webp 1122w",
+  alt: "ממטרות מערכת השטיפה האוטומטית מתיזות מים על פאנלים סולאריים בגג בניין",
+};
+
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d={d} />
@@ -81,8 +87,10 @@ function WashFilm() {
 
 export default function AutoWash({ page, forms, related, formId }: { page: Page; forms: FormField[][]; related: React.ReactNode; formId: string }) {
   const t = parse(page.html);
-  // Four of the five photos: the fifth (7-2) is nearly the same shot as the first (2-2), so it is left out.
-  const field = [t.photos[0], t.photos[1], t.photos[3], t.photos[2]];
+  // Four photos: first (on the right) the client's photo of the system's sprinklers on a rooftop
+  // (03.12.2026), then three of the page's five (its first, 2-2, gave way to it; its fifth, 7-2, is
+  // nearly the same shot as 2-2).
+  const field = [ROOFTOP, t.photos[1], t.photos[3], t.photos[2]];
 
   return (
     <main id="main" className="wash-page">
