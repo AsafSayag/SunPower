@@ -43,6 +43,8 @@ export default function KnowledgeHub() {
       <PageHero
         banner
         title="מרכז הידע"
+        // A technician on a rooftop system reading its output on a tablet (supplied by the client, 03.12.2026)
+        image={{ name: "knowledge-monitor", jpg: 1671, alt: "טכנאי סאן פאוור בקסדה ורתמת בטיחות בודק בטאבלט את נתוני הייצור של מערכת סולארית על גג", focus: "30% 30%" }}
         lead={
           <p>
             כל מה שבעלי נכסים ומנהלי מערכות צריכים לדעת על שטיפה, תחזוקה וניהול של מערכות סולאריות, בשפה פשוטה

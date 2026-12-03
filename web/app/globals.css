@@ -949,11 +949,12 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .qa-panel p:last-child { padding-block-end: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .qa-panel, .qa-panel > div { transition: none; } }
 .section-intro { color: var(--ink-700); max-width: 46rem; }
-/* The knowledge centre's front page (/knowledge/) is centred throughout: the hero, each heading,
-   the intro line, the list of questions and the chips of terms; the articles drift across the
-   grid's width (CardCarousel). The articles, questions and glossary pages keep their own layout. */
-.knowledge-hub .page-hero .container-x { text-align: center; }
-.knowledge-hub .page-hero .h1, .knowledge-hub .page-hero-lead { margin-inline: auto; }
+/* The knowledge centre's front page (/knowledge/) is centred throughout: each heading, the intro
+   line, the list of questions and the chips of terms; the articles drift across the grid's width
+   (CardCarousel). Its hero, a photo, keeps its text at the start, as on every photo hero, clear of
+   the technician. The articles, questions and glossary pages keep their own layout. */
+.knowledge-hub .page-hero:not(.page-hero--photo) .container-x { text-align: center; }
+.knowledge-hub .page-hero:not(.page-hero--photo) :is(.h1, .page-hero-lead) { margin-inline: auto; }
 .knowledge-hub .page-section > .container-x > .h2 { display: table; margin-inline: auto; text-align: center; }
 .knowledge-hub .section-intro { margin-inline: auto; text-align: center; }
 .knowledge-hub .question-list { margin-inline: auto; }
