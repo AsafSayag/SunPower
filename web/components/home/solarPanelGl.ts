@@ -120,7 +120,7 @@ function paintSide(side: Side, fonts: { figure: string; label: string }) {
     ctx.fillText(side.unit, left, base);
   }
   ctx.font = `800 ${px}px ${fonts.figure}`;
-  ctx.fillStyle = "#b3eaa8";
+  ctx.fillStyle = "#b9dbfa";
   ctx.fillText(side.figure, left + unitW + gap(), base);
 
   // The label, on one line or balanced over two.

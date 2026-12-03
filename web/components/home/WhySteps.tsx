@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 type Item = { title: string; text: string };
 
 /** "Why choose us": the four reasons as steps on one green line (no step numbers: the order shows in the line and the <ol>).
-    - Wide screens ("time"): the line runs across the full width. Each time the section comes into
+    - Wide screens ("time"): the line runs from the first dot to the last. Each time the section comes into
       view the line fills from right to left and each step lights as the line passes its dot; when
       the section leaves the screen it resets, so the next visit plays it again.
     - Phones ("scroll"): the line runs down the side and follows the scroll. It fills up to a reading

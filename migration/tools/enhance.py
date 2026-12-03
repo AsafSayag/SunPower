@@ -201,6 +201,17 @@ for p in d["pages"]:
     src = open(glob.glob(f"{raw}/html/{p['id']}_*.html")[0], encoding="utf-8").read()
     body = src[src.find('data-elementor-type="wp-page"'):src.find('data-elementor-type="footer"')]
     p["forms"] = [field_groups(f) for f in re.findall(r"<form\b.*?</form>", body, re.S)]
+    # Approved changes to a page's form fields (overrides.json "form_fixes"): a run of fields, named by
+    # their labels, is replaced by the fields given, e.g. first and last name by one full-name field.
+    for labels, new, _why in OV.get("form_fixes", {}).get(p["slug"], []):
+        for fm in p["forms"]:
+            names = [f.get("label") for f in fm]
+            at = next((i for i in range(len(names)) if names[i:i + len(labels)] == labels), None)
+            if at is None: continue
+            fm[at:at + len(labels)] = new
+            break
+        else:
+            print("FORM FIX NOT FOUND:", p["slug"], labels)
     for a, b, _why in OV.get("text_fixes", {}).get(p["slug"], []):
         if a not in p["html"]: print("TEXT FIX NOT FOUND:", p["slug"], a[:40])
         p["html"] = p["html"].replace(a, b)
@@ -222,6 +233,8 @@ hdr_src = home_src[home_src.find('data-elementor-type="header"'):home_src.find('
 contact = []
 for href in dict.fromkeys(re.findall(r'<a[^>]*href="((?:tel:|https://wa\.me/)[^"]*)"', hdr_src)):
     if href.startswith("tel:"):
+        # The phone shown in the header can be set in overrides.json ("header_phone"); the rest of the site keeps its own.
+        if OV.get("header_phone", {}).get("tel"): href = "tel:" + OV["header_phone"]["tel"]
         n = href[4:].replace("+972", "0"); label = f"{n[:3]}-{n[3:]}"
         contact.append(f'<li><a href="{href}" aria-label="טלפון {label}">{label}</a></li>')
     else:

@@ -37,7 +37,6 @@ export default function GlossaryPage() {
     <main id="main" className="inner knowledge">
       <JsonLd data={ld} />
       <PageHero
-        trail={[{ name: "מרכז הידע", path: KNOWLEDGE }, { name: "מילון מונחים" }]}
         title="מילון מונחים"
         lead={<p>המונחים המקצועיים שחוזרים בכל שיחה על מערכות סולאריות, עם הסבר קצר לכל אחד.</p>}
       />

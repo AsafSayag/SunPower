@@ -31,7 +31,6 @@ export default function QuestionsPage() {
     <main id="main" className="inner knowledge">
       <JsonLd data={ld} />
       <PageHero
-        trail={[{ name: "מרכז הידע", path: KNOWLEDGE }, { name: "שאלות ותשובות" }]}
         title="שאלות ותשובות"
         lead={<p>תשובות קצרות לשאלות שאנחנו שומעים הכי הרבה מבעלי נכסים וממנהלי מערכות.</p>}
       />

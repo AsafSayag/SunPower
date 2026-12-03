@@ -54,7 +54,6 @@ export default async function ArticlePage({ params }: Props) {
         )}
       />
       <PageHero
-        trail={[{ name: "מרכז הידע", path: KNOWLEDGE }, { name: article.title }]}
         title={article.title}
         meta={
           <>

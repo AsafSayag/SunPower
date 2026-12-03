@@ -5,10 +5,7 @@ import Picture from "@/components/Picture";
 import type { Img } from "@/lib/site";
 
 /** Comparison slider: the dirty panel underneath, the washed one revealed from the right.
-    With `heading` it is the featured comparison, cleaned by two small workers: the picture stays in
-    place while the visitor scrolls, the workers walk down it sweeping with their brushes, and the
-    clean panels show from the top down behind them. The page moves on once it is fully clean.
-    Dragging with the mouse (or the arrow keys) takes over from the scroll. */
+    With `heading` it is the featured comparison, scrubbed clean as the visitor scrolls (Scrub). */
 export default function BeforeAfter({ before, after, heading }: { before: Img; after: Img; heading?: string }) {
   return heading ? <Featured before={before} after={after} heading={heading} /> : <Slider before={before} after={after} />;
 }
@@ -28,31 +25,42 @@ function Slider({ before, after }: { before: Img; after: Img }) {
   );
 }
 
+/* The picture's own frame, and the bar that sweeps it from the top down, in picture units.
+   A slim dark bar a little wider than the picture, with a blue light hanging under it that fades
+   down and toward the ends. Built from whole numbers so the server and the browser draw the same. */
+const W = 1200;
+const H = 800;
+const BAR = 14; // the bar's thickness
+const GLOW = 110; // how far the light reaches under the bar
+const SOFT = 24; // the soft edge of the clean part
+const TRAVEL = H + BAR + GLOW; // the bar goes from the top edge until its light has left the bottom one
+
+/** A fixed pseudo-random number (0-999) for item `i`, so every visit draws the same light. */
+const hash = (i: number, salt: number) => (Math.imul(i + salt, 2654435761) >>> 0) % 1000;
+
+/* Fine streaks of light in the glow, of uneven length and brightness. */
+const RAYS = Array.from({ length: 260 }, (_, i) => {
+  const h = hash(i, 11);
+  return { x: 40 + ((h * 37 + i * 7) % (W - 80)), len: 14 + (h % 38), w: 0.6 + (h % 3) * 0.4, o: 0.12 + (h % 30) / 100 };
+});
+
+/** The featured comparison, scrubbed clean as the visitor scrolls: the picture stays in place while
+    a slim bar with a blue light under it sweeps it from the top down, the clean glass showing above
+    it with a soft edge. Once all of it is clean a gleam of light runs over the glass. The page
+    moves on once it is fully clean. Dragging with the mouse (or the arrow keys) takes over from the
+    scroll; with less motion it rests half done. */
 function Featured({ before, after, heading }: { before: Img; after: Img; heading: string }) {
-  const [clean, setClean] = useState(0); // how much of the picture, from the top, is washed (0-100)
+  const [clean, setClean] = useState(0); // how much of the path is scrubbed (0-100)
   const pin = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const manual = useRef(false);
-  const sizes = "(max-width: 64rem) 100vw, 960px";
 
   useEffect(() => {
     const el = pin.current!;
     const frameEl = box.current!;
-    // The workers walk and sweep only while the edge is moving, and stand still when the page rests.
-    let idle = 0;
-    let last = -1;
-    const walk = (v: number) => {
-      if (v === last) return;
-      last = v;
-      frameEl.dataset.walk = "";
-      clearTimeout(idle);
-      idle = window.setTimeout(() => delete frameEl.dataset.walk, 280);
-    };
-    const set = (v: number) => {
-      setClean(v);
-      walk(v);
-    };
-    // Mouse: drag up and down on the picture to wash it by hand.
+    const set = (v: number) => setClean(v);
+
+    // Mouse: drag up and down on the picture to scrub it by hand.
     let dragging = false;
     const at = (e: PointerEvent) => {
       const r = frameEl.getBoundingClientRect();
@@ -75,10 +83,8 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
       frameEl.removeEventListener("pointermove", move);
       frameEl.removeEventListener("pointerup", up);
       frameEl.removeEventListener("pointercancel", up);
-      clearTimeout(idle);
     };
 
-    // Less motion: no pinning or walking; the picture rests half cleaned.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const half = () => setClean(50);
       half();
@@ -116,6 +122,11 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
     };
   }, []);
 
+  const t = clean / 100;
+  const bar = t * TRAVEL - GLOW; // the bar's lower edge, in picture units
+  const done = Math.min(H, Math.max(0, bar)); // how far down the glass is clean
+  const working = t > 0 && t < 1;
+
   return (
     <div ref={pin} className="ba-pin">
       <div className="ba-stage">
@@ -123,15 +134,72 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
           <div className="section-head section-head--center">
             <h2 className="h2 heading-accent heading-accent--center">{heading}</h2>
           </div>
-          <div ref={box} className="ba ba--feature ba--brush" style={{ "--clean": clean } as React.CSSProperties}>
-            <Picture image={sharp(before)} sizes={sizes} />
-            <Picture image={sharp(after)} sizes={sizes} className="ba-after" />
-            <span className="ba-crew" aria-hidden="true">
-              <Worker className="ba-worker ba-worker--a" />
-              <Worker className="ba-worker ba-worker--b" />
-            </span>
-            <span className="ba-tag ba-tag--before">לפני</span>
-            <span className="ba-tag ba-tag--after">אחרי</span>
+          <div ref={box} className="ba ba--feature ba--scrub" data-done={t >= 1 || undefined}>
+            {/* The two pictures as plain images too, so search engines see them on the page (the old
+                site had them as <img>). They sit under the drawing, at the same addresses as its
+                <image>s, so each file loads once; "before" on top, as the scrub starts from it.
+                They carry the alt text, and the drawing is hidden from screen readers. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={after.src} alt={after.alt} width={W} height={H} decoding="async" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={before.src} alt={before.alt} width={W} height={H} decoding="async" />
+            <svg className="ba-scrub" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                {/* The clean part: everything above the bristles, with a soft edge. */}
+                <mask id="scrub-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+                  <rect width={W} height={H} fill="#000" />
+                  <rect width={W} height={Math.max(0, done - SOFT)} fill="#fff" />
+                  <rect y={Math.max(0, done - SOFT)} width={W} height={Math.min(SOFT, done)} fill="url(#scrub-edge)" />
+                </mask>
+                <linearGradient id="scrub-edge" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#fff" />
+                  <stop offset="1" stopColor="#000" />
+                </linearGradient>
+                {/* the bar: dark graphite, a light top edge and a darker underside */}
+                <linearGradient id="scrub-bar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#8a929c" />
+                  <stop offset="0.18" stopColor="#4a525c" />
+                  <stop offset="0.6" stopColor="#2a3038" />
+                  <stop offset="1" stopColor="#161a20" />
+                </linearGradient>
+                {/* the light under it: strong blue at the bar, fading down */}
+                <linearGradient id="scrub-glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#2f86e0" stopOpacity="1" />
+                  <stop offset="0.3" stopColor="#5fa4ea" stopOpacity="0.8" />
+                  <stop offset="0.55" stopColor="#a9cbf0" stopOpacity="0.45" />
+                  <stop offset="1" stopColor="#dbe8f7" stopOpacity="0" />
+                </linearGradient>
+                {/* the light fades toward both ends of the bar */}
+                <linearGradient id="scrub-ends" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#000" />
+                  <stop offset="0.05" stopColor="#fff" />
+                  <stop offset="0.95" stopColor="#fff" />
+                  <stop offset="1" stopColor="#000" />
+                </linearGradient>
+                <mask id="scrub-glow-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={GLOW}>
+                  <rect width={W} height={GLOW} fill="url(#scrub-ends)" />
+                </mask>
+              </defs>
+
+              <image href={before.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+              <image href={after.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" mask="url(#scrub-mask)" />
+
+              {working && (
+                <g transform={`translate(0 ${bar.toFixed(1)})`} aria-hidden="true">
+                  {/* the light under the bar, with fine streaks */}
+                  <g mask="url(#scrub-glow-mask)">
+                    <rect width={W} height={GLOW} fill="url(#scrub-glow)" />
+                    {RAYS.map((r, i) => (
+                      <line key={i} x1={r.x} x2={r.x} y1="0" y2={r.len} stroke="#ffffff" strokeOpacity={r.o} strokeWidth={r.w} />
+                    ))}
+                  </g>
+                  {/* the bar, with a soft shadow */}
+                  <rect x="-10" y={-BAR + 3} width={W + 20} height={BAR} rx={BAR / 2} fill="#020814" opacity="0.25" />
+                  <rect x="-10" y={-BAR} width={W + 20} height={BAR} rx={BAR / 2} fill="url(#scrub-bar)" />
+                </g>
+              )}
+            </svg>
+            <span className="ba-gleam" aria-hidden="true" />
             <input
               type="range"
               min={0}
@@ -150,53 +218,4 @@ function Featured({ before, after, heading }: { before: Img; after: Img; heading
       </div>
     </div>
   );
-}
-
-/** A small crew member walking toward the viewer with a panel brush, as in the company's photos:
-    white helmet, blue shirt, orange safety harness, dark work trousers. The legs and the brush are
-    their own groups so the walk and the sweep can move them (globals.css). */
-function Worker({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 64 128">
-      {/* shadow on the glass */}
-      <ellipse cx="32" cy="104" rx="15" ry="3.6" fill="#020814" opacity="0.28" />
-      {/* legs: dark trousers and boots, each swinging from the hip */}
-      <g className="ba-leg ba-leg--l">
-        <rect x="23.5" y="66" width="8" height="32" rx="3.5" fill="#2a313b" />
-        <rect x="22.5" y="95" width="10" height="6" rx="3" fill="#3b2a1d" />
-      </g>
-      <g className="ba-leg ba-leg--r">
-        <rect x="32.5" y="66" width="8" height="32" rx="3.5" fill="#323a45" />
-        <rect x="31.5" y="95" width="10" height="6" rx="3" fill="#3b2a1d" />
-      </g>
-      {/* body: blue company shirt with the orange harness */}
-      <path d="M20 42 Q20 36 26 35 L38 35 Q44 36 44 42 L45 68 Q45 71 42 71 L22 71 Q19 71 19 68 Z" fill="#2f63c4" />
-      <path d="M20 42 Q20 36 26 35 L32 35 L32 71 L22 71 Q19 71 19 68 Z" fill="#ffffff" opacity="0.08" />
-      <path d="M25 36 L30 70 M39 36 L34 70 M24 58 L40 58" stroke="#f08a24" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      {/* the brush: pole from the hands down to a brush head on the glass in front of the feet */}
-      <g className="ba-sweep">
-        <line x1="32" y1="56" x2="32" y2="114" stroke="#c9d1da" strokeWidth="2.2" strokeLinecap="round" />
-        <rect x="19" y="111" width="26" height="6" rx="3" fill="#3a4654" />
-        <path d="M20 117 L44 117 L45 123 L19 123 Z" fill="#e9eef3" opacity="0.9" />
-      </g>
-      {/* arms reaching down to the pole */}
-      <path d="M22 40 Q17 50 29 57" stroke="#2f63c4" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-      <path d="M42 40 Q47 50 35 57" stroke="#2a59b3" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-      <circle cx="30" cy="57" r="2.8" fill="#d9a47c" />
-      <circle cx="34" cy="57" r="2.8" fill="#cf9a72" />
-      {/* head and white helmet */}
-      <circle cx="32" cy="27" r="7.2" fill="#d9a47c" />
-      <path d="M23.5 25 Q24 14 32 13.5 Q40 14 40.5 25 Z" fill="#ffffff" />
-      <path d="M22 25 L42 25" stroke="#e4e8ec" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M27 16.5 Q30 15 33 15.3" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" opacity="0.9" fill="none" />
-    </svg>
-  );
-}
-
-/* The featured picture is shown large, where the recompressed copies look soft. Small screens keep
-   the light copies; anything wider gets the original file, untouched. */
-function sharp(image: Img): Img {
-  if (!image.srcset) return image;
-  const small = image.srcset.split(", ").filter((entry) => Number(entry.match(/ (\d+)w$/)?.[1]) <= 640);
-  return { ...image, srcset: [...small, `${image.src} ${image.width}w`].join(", ") };
 }

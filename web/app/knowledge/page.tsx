@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { articles, questions, terms } from "@/content/knowledge";
 import PageHero from "@/components/PageHero";
+import QuestionAccordion from "@/components/QuestionAccordion";
+import RichText from "@/components/RichText";
 import Picture from "@/components/Picture";
-import CoverageMap from "@/components/CoverageMap";
+import CardCarousel from "@/components/CardCarousel";
+import ProjectsMap from "@/components/home/ProjectsMap";
 import JsonLd from "@/components/JsonLd";
 import { absolute, articlePath, breadcrumbLd, GLOSSARY, graph, KNOWLEDGE, ORG, QUESTIONS, termPath } from "@/lib/knowledge";
 import { knowledgeMetadata } from "@/lib/knowledgeMeta";
@@ -35,10 +38,10 @@ export default function KnowledgeHub() {
   );
 
   return (
-    <main id="main" className="inner knowledge">
+    <main id="main" className="inner knowledge knowledge-hub">
       <JsonLd data={ld} />
       <PageHero
-        trail={[{ name: "מרכז הידע" }]}
+        banner
         title="מרכז הידע"
         lead={
           <p>
@@ -50,12 +53,12 @@ export default function KnowledgeHub() {
 
       <section className="page-section" aria-labelledby="hub-articles">
         <div className="container-x">
-          <h2 id="hub-articles" className="h2 heading-accent">
+          <h2 id="hub-articles" className="h2 heading-accent heading-accent--center">
             מאמרים
           </h2>
-          <ul className="card-list card-list--media">
+          <CardCarousel label="מאמרים">
             {articles.map((a) => (
-              <li key={a.slug} className="card reveal">
+              <li key={a.slug} className="card">
                 <div className="card-media">
                   <Picture
                     image={{ src: a.image, alt: "", width: 1500, height: 1000, srcset: [640, 828, 1200].map((w) => `/_next/image/?url=${encodeURIComponent(a.image)}&w=${w}&q=75 ${w}w`).join(", ") }}
@@ -68,22 +71,26 @@ export default function KnowledgeHub() {
                 <p>{a.description}</p>
               </li>
             ))}
-          </ul>
+          </CardCarousel>
         </div>
       </section>
 
       <section className="page-section" aria-labelledby="hub-questions">
         <div className="container-x">
-        <h2 id="hub-questions" className="h2 heading-accent">
+        <h2 id="hub-questions" className="h2 heading-accent heading-accent--center">
           שאלות ותשובות
         </h2>
-        <ul className="question-list">
-          {questions.map((q) => (
-            <li key={q.id}>
-              <Link href={`${QUESTIONS}#${q.id}`}>{q.question}</Link>
-            </li>
-          ))}
-        </ul>
+        <QuestionAccordion
+          items={questions.map((q) => ({
+            id: q.id,
+            question: q.question,
+            answer: q.answer.map((p, i) => (
+              <p key={i}>
+                <RichText text={p} />
+              </p>
+            )),
+          }))}
+        />
         <p className="section-foot">
           <Link href={QUESTIONS} className="link-arrow">
             לכל השאלות והתשובות
@@ -94,7 +101,7 @@ export default function KnowledgeHub() {
 
       <section className="page-section" aria-labelledby="hub-glossary">
         <div className="container-x">
-        <h2 id="hub-glossary" className="h2 heading-accent">
+        <h2 id="hub-glossary" className="h2 heading-accent heading-accent--center">
           מילון מונחים
         </h2>
         <p className="section-intro">הסברים קצרים למונחים המקצועיים שחוזרים בכל שיחה על מערכות סולאריות.</p>
@@ -113,9 +120,10 @@ export default function KnowledgeHub() {
         </div>
       </section>
 
-      <section className="section surface-navy">
+      {/* The coverage, the same section as on the home page: text and photos on navy, the map on the light side */}
+      <section className="section pmap-band">
         <div className="container-x">
-          <CoverageMap />
+          <ProjectsMap />
         </div>
       </section>
     </main>
