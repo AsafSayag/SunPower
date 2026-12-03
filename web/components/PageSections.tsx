@@ -106,9 +106,9 @@ const INTRO_PHOTO = {
 };
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
-// The company page and the service pages open on a short banner hero (PageHero `banner`); the
+// The company, careers and service pages open on a short banner hero (PageHero `banner`); the
 // automatic washing page, a service page too, sets it on its own hero (AutoWash.tsx).
-const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1"]);
+const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1", "דרושים1"]);
 // The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
 // that section then stands on its own, without the two field photos the old page set beside it.
 const WHY = "למה אנחנו כאן";
@@ -426,6 +426,20 @@ const DEV_STAGE_ICONS: Record<string, string[]> = {
   "ניהול ותפעול ארוך טווח": ["M20 12a8 8 0 1 1-2.35-5.65", "M20 4v4h-4", "M12 8v4l2.5 1.5"],
 };
 
+/** A thin line drawing in the site's blue, in a pale round badge (the development page's stages,
+    the careers page's jobs). `paths` are SVG path data on a 24-unit square. */
+function LineIcon({ paths }: { paths: string[] }) {
+  return (
+    <span className="line-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        {paths.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
 /** The development page's decision block, cut into its parts: the text before the questions, the
     four questions, the closing sentence in two lines, and the four stages, each with its line icon. */
 function devDecision(block: string) {
@@ -498,13 +512,7 @@ function developmentBands(block: string, blocks: string[]): Band[] | null {
             <ol className="dev-path-steps">
               {stages.map((s) => (
                 <li key={s.title}>
-                  <span className="dev-path-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      {s.icon.map((d) => (
-                        <path key={d} d={d} />
-                      ))}
-                    </svg>
-                  </span>
+                  <LineIcon paths={s.icon} />
                   <h3>{s.title}</h3>
                 </li>
               ))}
@@ -538,6 +546,66 @@ function developmentBands(block: string, blocks: string[]): Band[] | null {
   }
   if (block.includes(DEV_PARTNER)) return [];
   return null;
+}
+
+// The careers page: its opening sentence stands alone as the page's claim, under a short banner
+// hero that carries only the title; the jobs follow as light tiles, each under its line icon, with
+// its tags as small pills and the whole tile leading to the job's page. The old site's "מס' משרה N"
+// stays in the converted page but is not shown (no decorative numbering).
+const JOBS = "דרושים1";
+const JOBS_CLAIM = /^<p><strong>([\s\S]*?)<\/strong><br>([\s\S]*)<\/p>$/;
+const JOB_CARD = /<article class="job-card"><p class="job-num">[^<]*<\/p><h2 class="job-title">([^<]*)<\/h2><p>([^<]*)<\/p><p class="job-tags">([\s\S]*?)<\/p><a class="btn btn--primary" href="([^"]+)">([^<]*)<\/a><\/article>/g;
+// Each job's icon, chosen by its title (a job without one fails the build rather than going bare)
+const JOB_ICONS: Record<string, string[]> = {
+  "מנטר מערכות סולאריות": ["M4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-10A1.5 1.5 0 0 1 4.5 4Z", "M8 20.5h8", "M12 17v3.5", "M6.5 11h2.5l1.5-3 2.5 5 1.5-2h3"],
+  "צוות שטיפת מערכות סולאריות": ["M12 3.5S6 10.1 6 14a6 6 0 0 0 12 0c0-3.9-6-10.5-6-10.5Z", "M9.5 14.5A2.5 2.5 0 0 0 12 17"],
+  "מנהלת משרד": ["M5 7h14a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 5 7Z", "M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7", "M3.5 12.5h17", "M12 11.5v2"],
+};
+
+/** The careers page's two sections: the claim, from the paragraph that opens the page, its first
+    sentences in navy and its answer in the site's blue; then the job tiles. */
+function jobsBands(block: string, lead: string): Band[] {
+  const claim = lead.trim().match(JOBS_CLAIM);
+  if (!claim) throw new Error("Careers page: the opening sentence not found in the converted page");
+  const jobs = [...block.matchAll(JOB_CARD)].map(([, title, about, tags, href, button]) => {
+    if (!JOB_ICONS[title]) throw new Error(`Careers page: no icon for the job "${title}"`);
+    return { title, about, href, button: button.trim(), icon: JOB_ICONS[title], tags: text(tags).split("|").map((t) => t.trim()).filter(Boolean) };
+  });
+  if (!jobs.length || block.replace(/<div class="job-grid">[\s\S]*<\/div>/, "").trim()) throw new Error("Careers page: the jobs not found, or text beside them would be lost");
+  return [
+    {
+      className: "jobs-open",
+      node: (
+        <p className="jobs-claim reveal">
+          <span dangerouslySetInnerHTML={{ __html: claim[1] }} />
+          <span dangerouslySetInnerHTML={{ __html: claim[2] }} />
+        </p>
+      ),
+    },
+    {
+      className: "jobs-list",
+      node: (
+        <div className="job-grid">
+          {jobs.map((j) => (
+            <article key={j.title} className="job-card">
+              {/* The whole tile is the link to the job's page; the button shows where it leads */}
+              <a href={j.href} className="job-link">
+                <LineIcon paths={j.icon} />
+                <h2 className="job-title">{j.title}</h2>
+                <p className="job-about">{j.about}</p>
+                <ul className="job-tags">
+                  {j.tags.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                <span className="btn btn--primary">{j.button}</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      ),
+    },
+  ];
 }
 
 /** "More on this in the knowledge centre": the articles linked to a page, if any. */
@@ -589,8 +657,9 @@ export default function PageSections({ page }: { page: Page }) {
   // that already follows it, so the photo carries only the title.
   // There its first sentence stands as the statement and the second becomes its own paragraph; every
   // paragraph before the first H2 keeps its last two words together, so no line ends on a lone word.
-  const leadInHero = page.slug !== ABOUT;
-  if (lead && !leadInHero) {
+  // On the careers page it stands as the page's claim instead (jobsBands).
+  const leadInHero = page.slug !== ABOUT && page.slug !== JOBS;
+  if (lead && page.slug === ABOUT) {
     const cut = rest.search(/<h2>/);
     const opening = (lead.replace(/<br>\s*/, "</p><p>") + rest.slice(0, cut)).replace(/ ([^\s<>]+[^\s]*)<\/p>/g, "&nbsp;$1</p>");
     rest = opening + rest.slice(cut);
@@ -613,7 +682,7 @@ export default function PageSections({ page }: { page: Page }) {
     else sections.push({ className, node: <Blocks key={key} html={html} page={page} /> });
   };
   blocks.forEach((block, i) => {
-    const own = page.slug === MAINT ? maintenanceBand(block, page, `${i}`) : page.slug === DEV ? developmentBands(block, blocks) : null;
+    const own = page.slug === MAINT ? maintenanceBand(block, page, `${i}`) : page.slug === DEV ? developmentBands(block, blocks) : page.slug === JOBS ? jobsBands(block, lead) : null;
     if (own) {
       sections.push(...(Array.isArray(own) ? own : [own]));
       return;
@@ -738,7 +807,7 @@ export default function PageSections({ page }: { page: Page }) {
   }
 
   return (
-    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : page.slug === DEV ? "inner inner--dev" : "inner"}>
+    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : page.slug === DEV ? "inner inner--dev" : page.slug === JOBS ? "inner inner--jobs" : "inner"}>
       <PageHero
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
