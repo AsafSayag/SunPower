@@ -15,7 +15,15 @@ const y = (lat: number) => 14 + (33.38 - lat) * S;
 const W = Math.ceil(x(35.95)) + 14;
 const H = Math.ceil(y(29.45)) + 14;
 const LAND = smooth(OUTLINE, x, y);
+// How far each point's button may reach, as a share of the map's width: the distance to its nearest
+// neighbour, so where two systems stand close together (Haifa and Yagur) each keeps its own point.
+const REACH = mapProjects.map((a) =>
+  Math.min(...mapProjects.filter((b) => b !== a).map((b) => Math.hypot(x(a.lon) - x(b.lon), y(a.lat) - y(b.lat)))) / W * 100,
+);
 const [EYEBROW, REST] = COVERAGE_TITLE.split(/:\s*/);
+// A system's size as the card shows it: in kilowatts, at most one decimal (21,193 / 262.4).
+const kwFmt = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 1 });
+const size = (kw: number) => `${kwFmt.format(kw)} קילוואט`;
 
 /* Three of the kinds of system the text names, in photos from the site; captioned by kind, not by
    place, until photos of named projects are supplied. */
@@ -28,8 +36,8 @@ const KINDS: { src: string; alt: string; caption: string; focus?: string }[] = [
 /** The coverage section of the home page and the knowledge centre: on navy, the heading, the text and three photos of the kinds of
     system; beside them on the light page (under them on a phone), the country as a fine blue
     outline with the company's systems marked on it by small points. Pointing at a point on a
-    computer, or tapping it on a phone, opens a card with the system's photo, name, place and a
-    short text; another tap, a tap elsewhere or Escape closes it. The points are buttons, so the
+    computer, or tapping it on a phone, opens a card with the system's photo, its place and
+    its size; another tap, a tap elsewhere or Escape closes it. The points are buttons, so the
     cards open from the keyboard too. The points are in content/projectsMap.ts. */
 export default function ProjectsMap() {
   const [open, setOpen] = useState<number | null>(null);
@@ -119,14 +127,14 @@ export default function ProjectsMap() {
 
           <ul className="pmap-pins">
             {mapProjects.map((pr, i) => (
-              <li key={`${pr.place}-${i}`} style={{ left: `${(x(pr.lon) / W) * 100}%`, top: `${(y(pr.lat) / H) * 100}%`, "--i": i } as React.CSSProperties}>
+              <li key={`${pr.place}-${i}`} style={{ left: `${(x(pr.lon) / W) * 100}%`, top: `${(y(pr.lat) / H) * 100}%`, "--i": i, "--reach": REACH[i].toFixed(2) } as React.CSSProperties}>
                 <button
                   type="button"
                   className="pmap-pin"
                   data-pin={i}
                   aria-expanded={open === i}
                   aria-controls={`${id}-card`}
-                  aria-label={`${pr.name}, ${pr.place}`}
+                  aria-label={`${pr.place}, ${size(pr.kw)}`}
                   onPointerEnter={(e) => e.pointerType === "mouse" && hovers() && show(i)}
                   onPointerLeave={(e) => e.pointerType === "mouse" && hovers() && hide()}
                   // Keyboard focus opens the card; a tap's focus does not, the tap's click does.
@@ -148,7 +156,7 @@ export default function ProjectsMap() {
           className="pmap-card"
           role="region"
           aria-live="polite"
-          aria-label={p ? `${p.name}, ${p.place}` : undefined}
+          aria-label={p ? `${p.place}, ${size(p.kw)}` : undefined}
           data-open={p && place ? "" : undefined}
           data-mode={place?.mode}
           style={place ? { left: place.left, top: place.top } : undefined}
@@ -156,11 +164,10 @@ export default function ProjectsMap() {
           {p && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/media/${p.photo}-960.${p.jpg ? "jpg" : "webp"}`} alt="" width={960} height={540} decoding="async" />
+              <img src={`/media/sites/${p.photo}.jpg`} alt="" width={640} height={480} decoding="async" style={p.focus ? { objectPosition: p.focus } : undefined} />
               <div className="pmap-card-body">
-                <p className="pmap-card-name">{p.name}</p>
-                <p className="pmap-card-place">{p.place}</p>
-                <p className="pmap-card-text">{p.text}</p>
+                <p className="pmap-card-name">{p.place}</p>
+                <p className="pmap-card-place">גודל המערכת: {size(p.kw)}</p>
               </div>
             </>
           )}

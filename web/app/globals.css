@@ -533,7 +533,7 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
    On a navy band. The heading and text, then the country as a plain flat shape in a light blue
    with a fine edge, no shadow or texture. The systems are small round points that drop in one
    after another; pointing at one, tapping it or focusing it opens a white card with the system's
-   photo, name, place and text, beside the map, over the point or under it. */
+   photo, place and size, beside the map, over the point or under it. */
 .pmap-intro { color: #d7e3f1; max-width: 34rem; margin: 1.25rem auto 0; font-size: clamp(1.2rem, 1.6vw, 1.35rem); line-height: 1.75; }
 /* The heading: "פריסה ארצית" as a small line over "מהגליל ועד אילת", which stands larger */
 .pmap .h2 { font-size: clamp(2.25rem, 4.2vw, 3.4rem); line-height: 1.1; color: #fff; }
@@ -553,14 +553,16 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
 .pmap-band { padding-block-start: 0; }
 .pmap > .section-head { position: relative; isolation: isolate; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: var(--section-y) var(--gutter) calc(var(--section-y) + 2.5rem); }
 .pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
-.pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; }
+.pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; container-type: inline-size; }
 .pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pmap-land { fill: none; stroke: var(--accent-500); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pmap-pins { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .pmap-pins li { position: absolute; translate: -50% -50%; animation: pmapDrop 0.7s var(--ease-brand) calc(0.3s + var(--i) * 0.08s) both; } /* the drop is on the item, so the tile's own transform stays free for hover */
 /* A point: a small brand-blue dot ringed in white, on the outlined country; the button round it is
-   larger than the dot, so it is easy to tap. Pointed at or open, the dot grows a little and turns navy. */
-.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 1.75rem; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
+   larger than the dot, so it is easy to tap, but no wider than the distance to the nearest point
+   (--reach, a share of the map's width), so close points never cover each other. Pointed at or
+   open, the dot grows a little and turns navy. */
+.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: min(1.75rem, calc(var(--reach, 100) * 1cqi)); aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
 .pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
 .pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--navy-900); }
 .pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
@@ -580,7 +582,6 @@ body:has(.hero-film) .ba-pin[data-pin="true"] .ba--feature { width: min(100%, 60
 .pmap-card p { margin: 0; }
 .pmap-card-name { font-weight: 700; font-size: 1.05rem; line-height: 1.3; color: var(--navy-900); }
 .pmap-card-place { font-size: 0.88rem; font-weight: 600; color: var(--accent-700); margin-block-start: 0.1rem !important; }
-.pmap-card-text { font-size: 0.92rem; line-height: 1.55; color: var(--ink-700); margin-block-start: 0.45rem !important; }
 @keyframes pmapDrop { from { opacity: 0; transform: translateY(-14px) scale(0.7); } to { opacity: 1; transform: none; } }
 /* Wide screens: the navy covers the right half of the band, from top to bottom, and ends on a slant
    (a little past the middle at the top, a little short of it at the bottom); the text and photos sit

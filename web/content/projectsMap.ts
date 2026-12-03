@@ -1,38 +1,41 @@
-/* The points on the home page's map (ProjectsMap): one per system the company built or looks after.
-   Hovering a point on a computer, or tapping it on a phone, opens a card with the photo, the name,
-   the place and the short text.
-
-   PLACEHOLDERS: every point below is an example, spread over the country so the map can be seen
-   working. Replace each one with a real system (or delete it) before launch:
-     name   the system's name as it should appear on the card
-     place  the town or area, shown under the name
-     lon, lat  its position (decimal degrees, e.g. from Google Maps: right-click > the numbers)
-     text   one or two short sentences
-     photo  a photo in /public/media: the name before "-960.webp" (or "-960.jpg", with `jpg: true`) */
+/* The points on the coverage map (ProjectsMap, on the home page and in the knowledge centre): one per
+   system the company looks after, from the client's list "אתרי סאן פאוור צפון לדרום" (02.12.2026).
+   Pointing at a point on a computer, or tapping it on a phone, opens a card with the system's photo,
+   its place and its size.
+     place  the town or kibbutz, as in the list
+     kw     the system's size in kilowatts
+     lon, lat  its position, from the list's map link (decimal degrees)
+     photo  the photo's file in /public/media/sites, without ".jpg"
+     focus  optional: which part of the photo the card shows (CSS object-position), for a tall photo */
 
 export type MapProject = {
-  name: string;
   place: string;
+  kw: number;
   lon: number;
   lat: number;
-  text: string;
   photo: string;
-  jpg?: boolean;
+  focus?: string;
 };
 
-const EXAMPLE_TEXT = "כאן יופיע תיאור קצר של המערכת: סוג ההתקנה, ההספק והעבודות שסאן פאוור מבצעת בה.";
-
 export const mapProjects: MapProject[] = [
-  { name: "מערכת לדוגמה", place: "הגליל העליון", lon: 35.56, lat: 33.06, text: EXAMPLE_TEXT, photo: "roof-wide" },
-  { name: "מערכת לדוגמה", place: "ירכא", lon: 35.21, lat: 32.95, text: EXAMPLE_TEXT, photo: "roof-team" },
-  { name: "מערכת לדוגמה", place: "עמק יזרעאל", lon: 35.3, lat: 32.6, text: EXAMPLE_TEXT, photo: "reservoir-horizon" },
-  { name: "מערכת לדוגמה", place: "חדרה", lon: 34.95, lat: 32.43, text: EXAMPLE_TEXT, photo: "panels-close" },
-  { name: "מערכת לדוגמה", place: "כפר סבא", lon: 34.92, lat: 32.18, text: EXAMPLE_TEXT, photo: "crew-rooftop", jpg: true },
-  { name: "מערכת לדוגמה", place: "משמר איילון", lon: 34.97, lat: 31.88, text: EXAMPLE_TEXT, photo: "reservoir-grid" },
-  { name: "מערכת לדוגמה", place: "באר טוביה", lon: 34.74, lat: 31.73, text: EXAMPLE_TEXT, photo: "crew-washing", jpg: true },
-  { name: "מערכת לדוגמה", place: "באר שבע", lon: 34.8, lat: 31.25, text: EXAMPLE_TEXT, photo: "roof-long", jpg: true },
-  { name: "מערכת לדוגמה", place: "דימונה", lon: 35.05, lat: 31.07, text: EXAMPLE_TEXT, photo: "reservoir-wide" },
-  { name: "מערכת לדוגמה", place: "מצפה רמון", lon: 34.82, lat: 30.62, text: EXAMPLE_TEXT, photo: "reservoir-sunny" },
-  { name: "מערכת לדוגמה", place: "הערבה", lon: 35.13, lat: 30.25, text: EXAMPLE_TEXT, photo: "roof-team" },
-  { name: "מערכת לדוגמה", place: "אילת", lon: 34.95, lat: 29.62, text: EXAMPLE_TEXT, photo: "reservoir-float", jpg: true },
+  { place: "רמת הגולן", kw: 21193, lat: 33.135, lon: 35.773, photo: "golan" },
+  { place: "מעלות-תרשיחא", kw: 262.44, lat: 33.013, lon: 35.262, photo: "maalot" },
+  { place: "קיבוץ שמרת", kw: 282.94, lat: 32.952, lon: 35.097, photo: "shomrat" },
+  { place: "קיבוץ חוקוק", kw: 427.5, lat: 32.884, lon: 35.487, photo: "hukuk" },
+  { place: "חיפה", kw: 545.7, lat: 32.79, lon: 35.019, photo: "haifa" },
+  { place: "קיבוץ יגור", kw: 1306.08, lat: 32.743, lon: 35.077, photo: "yagur" },
+  { place: "קיבוץ יפעת", kw: 483.39, lat: 32.675, lon: 35.235, photo: "yifat" },
+  { place: "קיבוץ עין השופט", kw: 637.44, lat: 32.6, lon: 35.098, photo: "ein-hashofet" },
+  { place: "קיבוץ בית השיטה", kw: 628.4, lat: 32.553, lon: 35.44, photo: "beit-hashita" },
+  { place: "קיסריה", kw: 852.93, lat: 32.488, lon: 34.92, photo: "caesarea" },
+  { place: "קיבוץ עין שמר", kw: 814.4, lat: 32.468, lon: 35.008, photo: "ein-shemer" },
+  { place: "קיבוץ טירת צבי", kw: 159.6, lat: 32.422, lon: 35.524, photo: "tirat-zvi" },
+  { place: "נתניה", kw: 159.5, lat: 32.276, lon: 34.847, photo: "netanya" },
+  { place: "רמת גן", kw: 561, lat: 32.1, lon: 34.826, photo: "ramat-gan" },
+  { place: "נמל התעופה בן גוריון", kw: 1452.7, lat: 32.003, lon: 34.88, photo: "ben-gurion" },
+  { place: "רחובות", kw: 2956.8, lat: 31.906, lon: 34.809, photo: "rehovot" },
+  { place: "בית שמש", kw: 699.87, lat: 31.758, lon: 34.996, photo: "beit-shemesh" },
+  { place: "רהט", kw: 1417, lat: 31.375, lon: 34.76, photo: "rahat" },
+  { place: "באר שבע", kw: 570, lat: 31.24, lon: 34.79, photo: "beer-sheva" },
+  { place: "דימונה", kw: 200.56, lat: 31.068, lon: 35.032, photo: "dimona", focus: "50% 68%" },
 ];
