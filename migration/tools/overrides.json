@@ -117,6 +117,53 @@
   ],
   "text_fixes": {
     "_note": "Exact replacements approved by the business. Key = page slug ('' is the home page).",
+    "מערכת-שטיפה-אוטומטית": [
+      [
+        "<p><strong>חברת סאן פאוור נותנת פתרון שטיפה אוטומטית למערכות סולאריות ביתיות.</strong></p>",
+        "<p><strong>סאן פאוור מציעה שטיפה אוטומטית למערכות סולאריות ביתיות.</strong></p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p><strong> אנו משתפים פעולה עם החברות המובילות ביותר בשוק <br>וכך נותנים את המוצר הטוב ביותר למערכת הסולארית הביתית שלכם.<br></strong>המערכת שלנו פועלת עם טכנולוגיית סינון והנדסת מים ייחודית, <br>שוטפת את הפאנל הסולארי באמצעות ”מים מטופלים” בלחץ נמוך וללא מגע פיזי – בתדירות קבועה <br>ובשעות התואמות את הנחיות יצרני פאנלים סולאריים. בכך, המערכת מונעת את ההפסד שנגרם כתוצאה מלכלוך.</p>",
+        "<p><strong>בשיתוף החברות המובילות בשוק, אנו מביאים את המוצר הטוב ביותר למערכת הסולארית שלכם.</strong>המערכת שוטפת את הפאנלים ב”מים מטופלים” בטכנולוגיית סינון ייחודית, בלחץ נמוך וללא מגע, בתדירות קבועה ובשעות שקבעו יצרני הפאנלים. כך היא מונעת את ההפסד שגורם הלכלוך.</p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p><strong>הקיט כולל:</strong></p>",
+        "<p><strong>הקיט כולל</strong></p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p>מעוניין לשמוע עוד פרטים על המערכת שלנו?</p> <p>השאר פרטים ונחזור אלייך בהקדם</p>",
+        "<p>רוצים לשמוע עוד על המערכת?</p> <p>השאירו פרטים ונחזור אליכם בהקדם</p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p>המערכת שומרת על תדירות ניקוי רצפה ובכך מונעת ירידות בתפוקה הנוסעות מלכלוך (אשר יוצר שכבות חסם לקרינה).<br>החשבון פשוט: <br><strong>פנל נקי = שיפור בתקופה = <br>הגדלת ההכנסה השוטפת שלכם.<br></strong></p>",
+        "<p>ניקוי רציף מונע את ירידת התפוקה שגורם הלכלוך.<br>החשבון פשוט: <br><strong>פנל נקי = שיפור בתפוקה = <br>הגדלת ההכנסה שלכם.</strong></p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p>שטיפה ידנית של הפנלים לאורך 20 שנים תעלה לכם עשרות אלפי שקלים.<br>רכישת מערכת אוטומטית, לעומת זאת הינה הוצאה חד פעמית נמוכה המאפשרת להפטר מהוצאות הניקוי לתמיד.</p>",
+        "<p>שטיפה ידנית של הפנלים לאורך 20 שנה תעלה לכם עשרות אלפי שקלים. מערכת אוטומטית היא הוצאה חד־פעמית נמוכה שחוסכת את עלויות הניקוי לתמיד.</p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p>ניקוי הפנלים באמצעות המערכת האוטומטית מתבצע בשעות הלילה הקרות <strong>בהתאם להנחיות תחזוקה וכתבי האחריות של יצרני הפנלים.</strong><br>ובכך משמרת המערכת את הנצילות ואת ביצועי הפנל, תוך עמידה בתנאי אחריות של היצרנים.</p>",
+        "<p>הניקוי מתבצע בשעות הלילה הקרות, <strong>לפי הנחיות התחזוקה וכתבי האחריות של היצרנים.</strong> כך נשמרים ביצועי הפנל ותנאי האחריות.</p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p>המערכת האוטומטית מפחית את הסיכוי לנזק שעלול להיגרם כתוצאה מעלייה תדירה הנדרשת לטובת ניקוי הפנלים.</p>",
+        "<p>בלי עליות תכופות לגג לצורך ניקוי, הסיכון לנזק בגג קטן.</p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ],
+      [
+        "<p>המערכת האוטומטית חוסכת מכם את הצורך לעלות לגג ואת החשיפה לסכנה הכרוכה בניקוי פאנלים בגובה.</p>",
+        "<p>אין צורך לעלות לגג ולהיחשף לסכנה שבניקוי פאנלים בגובה.</p>",
+        "Auto-wash page texts shortened, keeping their message, with the old spelling mistakes fixed. Approved by Ziv on 2026-12-03."
+      ]
+    ],
     "": [
       [
         "<div class=\"t\">עובדים בפריסה ארצית</div> <div class=\"t\">+</div>",
