@@ -13,11 +13,13 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
     focus: "50% 40%",
     film: "/media/safety-team-720.mp4",
   },
-  // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
+  // The automatic washing page's opening film: a sprinkler of the system spraying the panels. Its
+  // closer cut (770x616, the phone hero's), the tallest of the two, over its own poster as the still
   "מערכת-שטיפה-אוטומטית": {
-    src: "/media/auto-sprinkler-1122.jpg",
-    srcSet: "/media/auto-sprinkler-640.jpg 640w, /media/auto-sprinkler-1122.jpg 1122w",
-    focus: "55% 55%",
+    src: "/video/autowash-poster-mobile.jpg",
+    srcSet: "/video/autowash-poster-mobile.jpg 770w",
+    focus: "68% 55%",
+    film: "/video/autowash-mobile.mp4",
   },
   // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
