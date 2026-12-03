@@ -605,16 +605,19 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
 .pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; container-type: inline-size; }
 .pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pmap-land { fill: none; stroke: var(--accent-500); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* The country as a raised relief (ProjectsMap): a soft shadow on the page, blue side walls, and a
+   lit face whose rim catches the light */
+.pmap-shadow { fill: rgba(30, 110, 170, 0.22); }
+.pmap-land { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pmap-pins { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .pmap-pins li { position: absolute; translate: -50% -50%; animation: pmapDrop 0.7s var(--ease-brand) calc(0.3s + var(--i) * 0.08s) both; } /* the drop is on the item, so the tile's own transform stays free for hover */
-/* A point: a small brand-blue dot ringed in white, on the outlined country; the button round it is
+/* A point: a small navy dot ringed in white, so it stands out on the blue relief; the button round it is
    larger than the dot, so it is easy to tap, but no wider than the distance to the nearest point
    (--reach, a share of the map's width), so close points never cover each other. Pointed at or
-   open, the dot grows a little and turns navy. */
+   open, the dot grows a little and turns brand blue. */
 .pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: min(1.75rem, calc(var(--reach, 100) * 1cqi)); aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
-.pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
-.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--navy-900); }
+.pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--navy-900); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
+.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--accent-500); }
 .pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 .pmap-pins li:has(.pmap-pin:is(:hover, :focus-visible, [aria-expanded="true"])) { z-index: 2; }
 .pmap-card { position: absolute; z-index: 5; top: 0; left: 0; width: min(17.5rem, calc(100% - 16px)); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lift), 0 0 0 1px rgba(14, 31, 56, 0.06);
