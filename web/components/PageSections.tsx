@@ -73,7 +73,7 @@ function Blocks({ html, page }: { html: string; page: Page }) {
         if (part.startsWith('<div data-calc="roof"')) return <RoofCalculator key={i} />;
         if (part.startsWith('<div data-calc="wash"')) return <WashCalculator key={i} />;
         const g = part.match(/^<div data-gallery="(\d+)"/);
-        if (g) return <Gallery key={i} items={galleries[Number(g[1])]} as={page.slug.startsWith("פרויקטים") ? "h3" : "p"} />;
+        if (g) return <Gallery key={i} items={galleries[Number(g[1])]} as={page.slug.startsWith("פרויקטים") ? "h3" : "p"} lead={SERVICE.has(page.slug) ? FEATURED_PROJECT : undefined} />;
         if (!part.trim()) return null;
         // On the company page a block's photos stand beside its text rather than under it.
         const media = page.slug === ABOUT ? part.indexOf('<div class="media-row"') : -1;
@@ -92,8 +92,17 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 }
 
 // Service pages laid out with the richer modules: opening statement and a comparison in the hero,
-// the calculator first and the text after it, key statements as a light tile, and a button that follows to the form.
+// the opening text beside a field photo, then the calculator, key statements as a light tile, one
+// project's before-and-after large with the rest in a row, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
+// The project shown large, ahead of the row of the others (matched in its caption)
+const FEATURED_PROJECT = "מאגר יסודות";
+// The photo beside the opening text: two of the crew washing a rooftop system
+const INTRO_PHOTO = {
+  src: "/media/crew-spraying-1122.jpg",
+  srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
+  alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות שוטפים פאנלים סולאריים על גג",
+};
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
 // The company page and the service pages open on a short banner hero (PageHero `banner`); the
@@ -256,15 +265,26 @@ function serviceBands(html: string, page: Page): Band[] {
     const marker = part.startsWith("<div data-");
     const statement = marker ? null : part.match(STATEMENT);
     if (!marker && !statement && next.startsWith("<div data-calc=")) {
-      // The calculator opens the page right after the hero, across the grid; the text that stood
-      // beside it follows, its first sentence as the lead and the rest as body text.
+      // The text that stood beside the calculator opens the page, its first sentence as the lead and
+      // the rest as body text, beside a field photo; the calculator follows it across the grid.
       flush();
+      const intro = part.replace(/<p>([\s\S]*?)<br>\s*/, '<p class="service-lead">$1</p><p>').replace(/<br>\s*/g, "</p><p>");
+      bands.push({
+        className: "service-intro",
+        node: (
+          <div className="service-intro-grid">
+            <div className="prose reveal" dangerouslySetInnerHTML={{ __html: intro }} />
+            <figure className="service-intro-photo reveal">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={INTRO_PHOTO.src} srcSet={INTRO_PHOTO.srcSet} sizes="(max-width: 61.99rem) 100vw, 40vw" alt={INTRO_PHOTO.alt} width={1122} height={1402} loading="lazy" decoding="async" />
+            </figure>
+          </div>
+        ),
+      });
       bands.push({
         className: "calc-band",
         node: <div className="reveal">{next.startsWith('<div data-calc="roof"') ? <RoofCalculator /> : <WashCalculator />}</div>,
       });
-      const intro = part.replace(/<p>([\s\S]*?)<br>\s*/, '<p class="service-lead">$1</p><p>').replace(/<br>\s*/g, "</p><p>");
-      bands.push({ className: "service-intro", node: <div className="prose reveal" dangerouslySetInnerHTML={{ __html: intro }} /> });
       i++;
     } else if (statement) {
       flush();
