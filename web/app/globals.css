@@ -366,7 +366,11 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .safety-body { max-width: 34rem; }
 .safety-body .h2 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.12; }
 .safety-body p { color: #e3ecf6; font-size: clamp(1.1rem, 1.7vw, 1.3rem); font-weight: 600; margin-block: 1.25rem 2rem; }
-.safety-points { display: grid; gap: 0.75rem; }
+/* In the wide layout the list holds the room of its tallest open state (--safety-room, measured by
+   SafetyPoints.tsx), its items at the top of it, so the band's height never changes as an item opens
+   or closes. The narrow, stacked layout keeps no room: the band grows with the open item. */
+.safety-points { display: grid; gap: 0.75rem; align-content: start; }
+@media (min-width: 48rem) { .safety-points { min-height: var(--safety-room); } }
 /* Pills, the round icon set snug in the rounded end (the same small gap all round it), so the two curves follow each other.
    Each opens as an accordion (SafetyPoints.tsx): the title row stays put and the text slides open
    under it, lined up with the title, not the icon. The corners are half the closed height, so
@@ -389,12 +393,6 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .safety-point-panel p + p { margin-block-start: 0.4rem; }
 .safety-point-panel p:last-child { padding-block-end: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .safety-point-panel, .safety-point-panel > div, .acc-chevron { transition: none; } }
-/* Wide screens: once the script has measured the text with every item closed (--safety-closed), the
-   band keeps its height and centred text by padding instead of a minimum height, so an item that
-   opens lengthens the band at the bottom rather than shifting the text up. */
-@media (min-width: 48rem) {
-  .safety-film[style*="--safety-closed"] { --safety-h: clamp(34rem, 88svh, 46rem); min-height: 0; align-items: flex-start; padding-block: max(var(--section-y), (var(--safety-h) - var(--safety-closed)) / 2); }
-}
 /* On a phone the film sits above the text instead of behind it, so the team stays in view */
 @media (max-width: 47.99rem) {
   .safety-film { display: block; min-height: 0; padding-block: 62vw var(--section-y); }
