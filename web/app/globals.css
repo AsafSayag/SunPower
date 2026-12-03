@@ -322,10 +322,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .sp-panel { position: relative; flex: 1 1 0; min-width: 0; }
 .sp-panel > a { position: relative; isolation: isolate; display: block; height: 100%; min-height: clamp(13rem, 56.25vw, 26rem); overflow: clip; color: #fff; text-decoration: none; background: var(--navy-950); }
 .sp-panel-media { position: absolute; inset: 0; z-index: -2; }
-.sp-panel-media :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand), opacity 1s var(--ease-brand); }
-/* a column's film (PanelFilm) fades in over its still once it plays */
-.sp-panel-media video { opacity: 0; }
-.sp-panel-media video.is-playing { opacity: 1; }
+.sp-panel-media img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand); }
 /* Two shades, as two layers so the change between them can fade: a light corner-to-corner one at
    rest, a deep even one when the column opens. */
 .sp-panel > a::before, .sp-panel > a::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity 0.44s ease-out; }
@@ -349,11 +346,11 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
   .sp-panel:is(:hover, :has(:focus-visible)) > a::before { opacity: 0; }
   .sp-panel:is(:hover, :has(:focus-visible)) > a::after { opacity: 1; }
   .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-summary { max-height: 10rem; opacity: 1; }
-  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-media :is(img, video) { transform: scale(1); }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-media img { transform: scale(1); }
   .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-arrow { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp-panel, .sp-panel-media :is(img, video), .sp-panel-summary, .sp-panel > a::before, .sp-panel > a::after { transition: none; }
+  .sp-panel, .sp-panel-media img, .sp-panel-summary, .sp-panel > a::before, .sp-panel > a::after { transition: none; }
 }
 
 /* ---------- Safety: the team at work, filmed from the air (SafetyFilm) ---------- */

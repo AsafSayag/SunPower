@@ -1,25 +1,20 @@
 import Link from "next/link";
 import { footerGroups, getPage } from "@/lib/site";
-import PanelFilm from "@/components/home/PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
-    (a smaller and a larger file each), and for one a film over it. Keyed by the service page's slug. */
-const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string }> = {
-  // The washing page's opening film: the team washing a roof, from the air (1280x720, the largest
-  // copy there is), over its own first frame as the still
+    (a smaller and a larger file each). Keyed by the service page's slug. */
+const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = {
+  // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
   "שטיפת-מערכות-סולאריות": {
-    src: "/media/roof-team-1920.webp",
-    srcSet: "/media/roof-team-960.webp 960w, /media/roof-team-1920.webp 1920w",
-    focus: "50% 40%",
-    film: "/media/safety-team-720.mp4",
+    src: "/media/crew-spraying-1122.jpg",
+    srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
+    focus: "28% 55%",
   },
-  // The automatic washing page's opening film: a sprinkler of the system spraying the panels. Its
-  // closer cut (770x616, the phone hero's), the tallest of the two, over its own poster as the still
+  // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
-    src: "/video/autowash-poster-mobile.jpg",
-    srcSet: "/video/autowash-poster-mobile.jpg 770w",
-    focus: "68% 55%",
-    film: "/video/autowash-mobile.mp4",
+    src: "/media/auto-sprinkler-1122.jpg",
+    srcSet: "/media/auto-sprinkler-640.jpg 640w, /media/auto-sprinkler-1122.jpg 1122w",
+    focus: "55% 55%",
   },
   // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
@@ -27,13 +22,9 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
     srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w",
     focus: "55% 45%",
   },
-  // A floating system on a reservoir, from the air (the client's film, 03.12.2026; full 1080p,
-  // without its opening black frames, so the loop does not blink), over its first frame as the still
   "יזמות-משותפת1": {
-    src: "/media/reservoir-film-1920.jpg",
-    srcSet: "/media/reservoir-film-960.jpg 960w, /media/reservoir-film-1920.jpg 1920w",
-    focus: "50% 45%",
-    film: "/media/reservoir-film-1080.mp4",
+    src: "/media/reservoir-sunny-1672.webp",
+    srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
   },
 };
 
@@ -61,9 +52,7 @@ export default function ServicePanels() {
         {items.map((s) => (
           <li key={s.href} className="sp-panel reveal">
             <Link href={s.href}>
-              {s.photo?.film ? (
-                <PanelFilm still={s.photo.src} srcSet={s.photo.srcSet} film={s.photo.film} focus={s.photo.focus} />
-              ) : s.photo && (
+              {s.photo && (
                 <span className="sp-panel-media" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
