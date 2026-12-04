@@ -112,7 +112,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
 
   return (
     <main id="main" className="wash-page">
-      <header className="page-hero page-hero--photo page-hero--banner wash-hero">
+      <header className="page-hero page-hero--photo page-hero--banner page-hero--arc wash-hero">
         <WashFilm />
         <div className="container-x">
           <div className="page-hero-main">
@@ -124,14 +124,17 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
         </div>
       </header>
 
-      {/* What it is: the explanation beside the client's photo of the sprinklers on a rooftop */}
-      <section className="page-section wash-intro">
+      {/* What it is: the explanation beside the client's photo of the sprinklers on a rooftop, on the
+          white card that rises over the hero's arc (.hero-lift, .hero-card) */}
+      <section className="page-section wash-intro hero-lift">
         <div className="container-x">
-          <p className="wash-how-text reveal" dangerouslySetInnerHTML={{ __html: t.how }} />
-          <figure className="wash-intro-photo reveal">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ROOFTOP.src} srcSet={ROOFTOP.srcSet} sizes="(max-width: 61.99rem) 100vw, 50vw" alt={ROOFTOP.alt} width={1122} height={1402} loading="lazy" decoding="async" />
-          </figure>
+          <div className="hero-card">
+            <p className="wash-how-text reveal" dangerouslySetInnerHTML={{ __html: t.how }} />
+            <figure className="wash-intro-photo reveal">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ROOFTOP.src} srcSet={ROOFTOP.srcSet} sizes="(max-width: 61.99rem) 100vw, 50vw" alt={ROOFTOP.alt} width={1122} height={1402} loading="lazy" decoding="async" />
+            </figure>
+          </div>
         </div>
       </section>
 

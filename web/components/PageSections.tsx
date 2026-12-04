@@ -109,6 +109,9 @@ const ABOUT = "אודות-החברה-1";
 // The company, careers and service pages open on a short banner hero (PageHero `banner`); the
 // automatic washing page, a service page too, sets it on its own hero (AutoWash.tsx).
 const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1", "דרושים1"]);
+// These heroes also end on a gentle arc, and the page's first section rises over it as a white card
+// (PageHero `arc`, .hero-lift and .hero-card in globals.css).
+const ARC = BANNER;
 // The company page introduces its two founders, each in a framed card, right before "למה אנחנו כאן";
 // that section then stands on its own, without the two field photos the old page set beside it.
 const WHY = "למה אנחנו כאן";
@@ -162,8 +165,8 @@ const HERO: Record<string, HeroImage> = {
   "מנטר-מערכות-סולאריות": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
   "מנהלת-משרד1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
 };
-// The about page shows the company's four figures, as the home page does, right after the sentence
-// that follows its hero: that sentence finishes the introduction, and the figures then bear it out.
+// The about page shows the company's four figures, as the home page does, on a white card that rises
+// over the arc its hero ends on (.hero-lift); the opening sentences follow under the card.
 const FIGURES = new Set(["אודות-החברה-1"]);
 const FORM_ID = "lead-form";
 // The pages whose contact section is laid out like the washing page's, each with its field photo.
@@ -839,7 +842,7 @@ export default function PageSections({ page }: { page: Page }) {
     if (after.trim()) add(`${i}-after`, after);
   });
   if (FIGURES.has(page.slug) && home?.stats) {
-    sections.splice(1, 0, { className: "stats-band", node: <StatsBand stats={home.stats as Stat[]} /> });
+    sections.unshift({ className: "stats-band", node: <StatsBand stats={home.stats as Stat[]} /> });
   }
 
   return (
@@ -853,12 +856,17 @@ export default function PageSections({ page }: { page: Page }) {
         image={HERO[page.slug]}
         film={service}
         banner={BANNER.has(page.slug)}
+        arc={ARC.has(page.slug)}
       />
-      {sections.map((s, i) => (
-        <section key={i} className={s.className ? `page-section ${s.className}` : "page-section"}>
-          <div className="container-x">{s.node}</div>
-        </section>
-      ))}
+      {sections.map((s, i) => {
+        const lift = i === 0 && ARC.has(page.slug);
+        const cls = ["page-section", s.className, lift && "hero-lift"].filter(Boolean).join(" ");
+        return (
+          <section key={i} className={cls}>
+            <div className="container-x">{lift ? <div className="hero-card">{s.node}</div> : s.node}</div>
+          </section>
+        );
+      })}
       {/* On the maintenance and development pages, centred like the rest of the page */}
       <RelatedArticles slug={page.slug} center={page.slug === MAINT || page.slug === DEV} />
       {service && forms.length > 0 && <FormJump target={FORM_ID} label={FORM_CTA} />}

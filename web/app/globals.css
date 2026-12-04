@@ -285,7 +285,11 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 }
 
 /* ---------- Opening film ---------- */
-.hero-film { position: relative; height: 100svh; min-height: 22rem; overflow: hidden; background: var(--navy-950); isolation: isolate; }
+/* It ends on a gentle arc, as the knowledge centre's hero does, not on a straight line. The arc is
+   drawn by the band's own corners and by the same corners on the picture, the film and the shade,
+   so the band itself can let the hint button hang over its edge (overflow stays visible). */
+.hero-film { --arc: clamp(1.5rem, 5vw, 4.5rem); position: relative; height: 100svh; min-height: 22rem; overflow: visible; background: var(--navy-950); isolation: isolate; }
+.hero-film, .hero-film > picture img, .hero-film > video, .hero-film::after { border-bottom-left-radius: 50% var(--arc); border-bottom-right-radius: 50% var(--arc); }
 /* On phones the film is a 4:5 frame rather than the full tall screen, so it shows about 45% of the
    shot's width instead of a quarter, and plays the matching 864x1080 crop at its own size. */
 @media (max-width: 48rem) { .hero-film { height: auto; aspect-ratio: 4 / 5; max-height: 100svh; } }
@@ -304,8 +308,11 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 @media (prefers-reduced-motion: reduce) {
   .hero-film-logo, .hero-film-slogan span { animation: none; }
 }
-.hero-film-hint { position: absolute; inset-block-end: clamp(1.25rem, 3vw, 2rem); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
+/* The hint sits on the seam, at the lowest point of the arc: a white button, half over the film and
+   half over the page under it. */
+.hero-film-hint { position: absolute; inset-block-end: 0; inset-inline-start: 50%; transform: translateX(50%); translate: 0 50%; z-index: 2; width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-lift); transition: background-color 0.3s; }
+@media (hover: hover) { .hero-film-hint:hover { background: var(--ice-100); } }
+.hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--navy-900); border-bottom: 2px solid var(--navy-900); transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
 /* ---------- Hero ---------- */
@@ -1098,6 +1105,22 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .knowledge-hub .page-hero:not(.page-hero--photo) .container-x { text-align: center; }
 .knowledge-hub .page-hero:not(.page-hero--photo) :is(.h1, .page-hero-lead) { margin-inline: auto; }
 .knowledge-hub .page-section > .container-x > .h2 { display: table; margin-inline: auto; text-align: center; }
+/* An inner hero that ends on a gentle arc instead of a straight line (PageHero `arc`), and the white
+   card that rises over its lowest point (.hero-lift, the section right after it): on the knowledge
+   centre the counts of its three parts, on the company page the four figures, on the service and
+   careers pages the opening text (.hero-card). The hero keeps --lift of room under its text so the
+   card never covers the title or the lead. */
+main:has(> .page-hero--arc) { --lift: clamp(2.25rem, 4.5vw, 3.5rem); --arc: clamp(1.25rem, 3.5vw, 3rem); }
+.page-hero.page-hero--arc { border-bottom-left-radius: 50% var(--arc); border-bottom-right-radius: 50% var(--arc); }
+.page-hero.page-hero--arc.page-hero--banner { padding-block-end: calc(max(1.75rem, 5vw) + var(--lift)); }
+main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-block-start: calc(-1 * var(--lift)); padding-block: 0 var(--section-y); }
+.hero-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--line); border-radius: var(--radius-tile); box-shadow: var(--shadow-lift); padding: clamp(1.5rem, 4vw, 3.25rem); }
+/* The knowledge centre's card: three counts, each a jump to its section */
+.hub-jump ul { list-style: none; margin: 0 auto; padding: 0.5rem; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 52rem; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--line); border-radius: var(--radius-tile); box-shadow: var(--shadow-lift); }
+.hub-jump li + li { border-inline-start: 1px solid var(--line); }
+.hub-jump a { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; height: 100%; padding: clamp(0.9rem, 2vw, 1.4rem) 0.5rem; border-radius: calc(var(--radius-tile) - 0.5rem); text-align: center; text-decoration: none; color: var(--ink-700); font-weight: 600; font-size: clamp(0.85rem, 1.4vw, 1rem); line-height: 1.3; transition: background-color 0.3s; }
+.hub-jump strong { font-family: var(--font-display), sans-serif; font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 700; line-height: 1; color: var(--navy-900); }
+@media (hover: hover) { .hub-jump a:hover { background: var(--ice-100); } }
 .knowledge-hub .section-intro { margin-inline: auto; text-align: center; }
 .knowledge-hub .question-list { margin-inline: auto; }
 .knowledge-hub .term-chips { justify-content: center; max-width: 60rem; margin-inline: auto; }
@@ -1230,10 +1253,12 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
    section to the next; a section of text alone sets its heading beside its paragraphs.
    ============================================================ */
 
-/* The opening and the four figures read as one block: the figures follow the sentence closely,
-   with no full section's space between them. */
-.inner--about > .page-section:first-of-type { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
-.inner--about > .page-section.stats-band { padding-block-start: 0; }
+/* The four figures on the white card that rises over the hero's arc (.hero-lift, .hero-card): the
+   same row as on the home page, the card narrower and its numbers a size smaller. */
+.stats-band .hero-card { max-width: 64rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 1.75rem) clamp(0.5rem, 1.5vw, 1rem); }
+.stats-band.hero-lift .stats { padding-block: 0; row-gap: clamp(1.25rem, 4vw, 2rem); }
+.stats-band.hero-lift .stat-value { font-size: clamp(1.9rem, 22cqi, 3.5rem); }
+.stats-band.hero-lift .stat-label { font-size: clamp(0.88rem, 1.2vw, 1rem); }
 
 .about-open-claim p { margin: 0; }
 .about-open-claim a { color: var(--accent-700); text-decoration: none; }
@@ -1594,8 +1619,8 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 
 /* What it is: the explanation, its opening sentence large, beside the rooftop photo; on a phone the
    photo follows the text */
-.wash-intro .container-x { display: grid; gap: clamp(1.75rem, 4vw, 4.5rem); align-items: center; }
-@media (min-width: 62rem) { .wash-intro .container-x { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
+.wash-intro .hero-card { display: grid; gap: clamp(1.75rem, 4vw, 4.5rem); align-items: center; }
+@media (min-width: 62rem) { .wash-intro .hero-card { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
 .wash-how-text { margin: 0; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.85; color: var(--ink-700); }
 .wash-how-text strong { display: block; margin-block-end: 1.25rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--navy-900); text-wrap: balance; }
 /* the old page broke these lines by hand for its own column width; every break sits beside a space */

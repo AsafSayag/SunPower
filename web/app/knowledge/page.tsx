@@ -42,6 +42,7 @@ export default function KnowledgeHub() {
       <JsonLd data={ld} />
       <PageHero
         banner
+        arc
         title="מרכז הידע"
         // A technician on a rooftop system reading its output on a tablet (supplied by the client, 03.12.2026)
         image={{ name: "knowledge-monitor", jpg: 1671, alt: "טכנאי סאן פאוור בקסדה ורתמת בטיחות בודק בטאבלט את נתוני הייצור של מערכת סולארית על גג", focus: "30% 30%" }}
@@ -52,6 +53,29 @@ export default function KnowledgeHub() {
           </p>
         }
       />
+
+      {/* A white card that rises over the hero's arc: the way into the three parts of the page */}
+      <nav className="hub-jump hero-lift" aria-label="בעמוד הזה">
+        <div className="container-x">
+          <ul>
+            <li>
+              <a href="#hub-articles">
+                <strong>{articles.length}</strong> מאמרים
+              </a>
+            </li>
+            <li>
+              <a href="#hub-questions">
+                <strong>{questions.length}</strong> שאלות ותשובות
+              </a>
+            </li>
+            <li>
+              <a href="#hub-glossary">
+                <strong>{terms.length}</strong> מונחים במילון
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
 
       <section className="page-section" aria-labelledby="hub-articles">
         <div className="container-x">
