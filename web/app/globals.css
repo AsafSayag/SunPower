@@ -1390,7 +1390,14 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
   /* the photo is placed by the section: from the slant to the edge of the screen, the band's full height */
   .inner > .page-section.service-contact { padding-block: clamp(3.5rem, 7vw, 6rem); }
   .service-contact .form-stage { position: static; }
-  .service-contact .form-stage-photo { inset: 0; inset-inline-start: auto; width: 44%; clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%); }
+  /* The photo runs from the screen's edge to just short of the card's far edge, its slant over the
+     card's inner part, so at every width most of the card sits on the photo and its inner part on
+     the page, by the same share (as it was at 1440). Measured from
+     the card, not the screen: the content column stops growing and centres, the screen does not.
+     --sc-edge: the screen's edge to the card (the column's margin and gutter); --sc-card: the
+     card's width (its 1.1 share of the two columns, at most 36rem). */
+  .service-contact { --sc-content: calc(min(100%, var(--container)) - 2 * var(--gutter)); --sc-card: min(36rem, (var(--sc-content) - clamp(2rem, 5vw, 4rem)) * 1.1 / 2.1); --sc-edge: calc(max(0px, (100% - var(--container)) / 2) + var(--gutter)); }
+  .service-contact .form-stage-photo { inset: 0; inset-inline-start: auto; width: calc(var(--sc-edge) + 0.97 * var(--sc-card)); clip-path: polygon(0 0, calc(100% - 0.21 * var(--sc-card)) 0, 100% 100%, 0 100%); }
   .service-contact .form-card { max-width: 36rem; margin-inline-start: auto; }
 }
 @media (max-width: 55.99rem) {
@@ -1461,15 +1468,20 @@ body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(
 
 
 /* ============================================================
-   Home: "why choose us" (WhySteps.tsx). Four steps, each under its own dot, with no line between
-   them. Lit is the plain state; the script dims the steps whose turn has not come yet:
-   - wide screens, data-mode="time": the steps are centred under their dots. "wait" dims them all;
-     on "go" step i lights at beat i, so the dots light one after the other.
-   - phones, data-mode="scroll": a step glows once it has data-on.
+   Home: "why choose us" (WhySteps.tsx). Four steps, each under its own dot, the dots joined by one
+   line (.why-line; its span is the fill). Lit is the plain state; the script dims the steps whose
+   turn has not come yet:
+   - wide screens, data-mode="time": the steps are centred under their dots and the line runs from
+     the first dot to the last, not beyond. "wait" dims them all and empties the line; on "go" the
+     line fills in three beats, one per gap, and step i lights as the fill reaches its dot, at beat i.
+   - phones, data-mode="scroll": the line runs down the side between the first and last dot (placed
+     by the script), filled to --p, and a step glows once it has data-on.
    ============================================================ */
 .why-track { --dot: 1.1rem; --beat: 0.6s; position: relative; }
 .why-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; position: relative; }
 .why-step { position: relative; padding-inline-start: 2.75rem; }
+.why-line { position: absolute; inset-inline-start: calc(var(--dot) / 2 - 1px); top: calc(0.4rem + var(--dot) / 2); bottom: 4rem; width: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.why-line span { position: absolute; inset: 0; background: var(--accent-500); transform-origin: 50% 0; }
 .why-dot { position: absolute; z-index: 1; inset-inline-start: 0; top: 0.4rem; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-500) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--accent-400) 70%, transparent); }
 .why-step .h3 { margin-block-end: 0.4rem; }
 .why-step p { margin: 0; color: var(--ink-700); max-width: 22rem; }
@@ -1481,14 +1493,21 @@ body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(
   .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.75rem); text-align: center; }
   .why-step p { margin-inline: auto; }
   .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
+  /* from the middle of the first column to the middle of the last: half a column in from each side */
+  .why-line { inset-inline: calc((100% - 3 * var(--col-gap)) / 8); top: calc(var(--dot) / 2 - 1px); bottom: auto; width: auto; height: 2px; }
+  /* the line fills from right to left */
+  .why-line span { transform-origin: 100% 50%; }
 }
 
 /* not reached yet: dot grey, number pale, text dimmed */
 :is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) .why-dot { background: var(--line); box-shadow: 0 0 0 6px transparent, 0 0 0 0 transparent; }
 :is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) :is(.h3, p) { opacity: 0.35; }
-/* wide screens: one beat apart, each step lit in its turn */
+.why-track[data-state="wait"] .why-line span { transform: scaleX(0); }
+/* wide screens: the line fills in three beats, each step lit as the fill reaches its dot */
+.why-track[data-state="go"] .why-line span { transition: transform calc(var(--beat) * 3) linear; }
 .why-track[data-state="go"] :is(.why-dot, .h3, p) { transition: background 0.4s, box-shadow 0.7s var(--ease-brand), color 0.5s, opacity 0.6s; transition-delay: calc(var(--i) * var(--beat)); }
-/* phones: a step lights (and dims back) as the reading line passes it */
+/* phones: the fill follows the scroll; a step lights (and dims back) as the reading line passes it */
+.why-track[data-mode="scroll"] .why-line span { transform: scaleY(var(--p, 0)); }
 .why-track[data-mode="scroll"] :is(.why-dot, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
 
 /* ============================================================
