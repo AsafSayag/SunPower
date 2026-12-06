@@ -28,3 +28,28 @@ export function smooth(points: [number, number][], x: (lon: number) => number, y
   });
   return d + "Z";
 }
+
+/** The Sea of Galilee, as (lon, lat) points clockwise from its northern shore: a hole in the
+    country, as on a relief model. */
+export const KINNERET: [number, number][] = [
+  [35.575, 32.885], [35.62, 32.87], [35.645, 32.83], [35.64, 32.77], [35.615, 32.72], [35.585, 32.705],
+  [35.565, 32.73], [35.545, 32.79], [35.52, 32.83], [35.535, 32.87],
+];
+
+/** The same rounded path as `smooth`, as points `per` to a segment, each with the index of the
+    outline point that shapes it (for the 3D map, which needs points rather than a path). */
+export function sampled(points: [number, number][], x: (lon: number) => number, y: (lat: number) => number, per = 12) {
+  const p = points.map(([lon, lat]) => [x(lon), y(lat)]);
+  const mid = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const out: { x: number; y: number; i: number }[] = [];
+  p.forEach((pt, i) => {
+    const a = mid(p[(i - 1 + p.length) % p.length], pt);
+    const b = mid(pt, p[(i + 1) % p.length]);
+    for (let s = 0; s < per; s++) {
+      const t = s / per;
+      const u = 1 - t;
+      out.push({ x: u * u * a[0] + 2 * u * t * pt[0] + t * t * b[0], y: u * u * a[1] + 2 * u * t * pt[1] + t * t * b[1], i });
+    }
+  });
+  return out;
+}

@@ -657,6 +657,11 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    lit face whose rim catches the light */
 .pmap-shadow { fill: rgba(30, 110, 170, 0.22); }
 .pmap-land { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* Once the page is up, the country is redrawn in WebGL as a relief model (israelMapGl.ts) and the
+   drawing gives way to it; the points then stand where the model shows each place. */
+.pmap-canvas { position: absolute; display: block; max-width: none; pointer-events: none; animation: pmapIn 0.6s ease both; }
+.pmap-country.is-gl .pmap-svg { visibility: hidden; }
+@keyframes pmapIn { from { opacity: 0; } }
 .pmap-pins { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .pmap-pins li { position: absolute; translate: -50% -50%; animation: pmapDrop 0.7s var(--ease-brand) calc(0.3s + var(--i) * 0.08s) both; } /* the drop is on the item, so the tile's own transform stays free for hover */
 /* A point: a small navy dot ringed in white, so it stands out on the blue relief; the button round it is
