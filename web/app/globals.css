@@ -1042,7 +1042,10 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    blue. Then the jobs as light tiles, each under its line icon, its tags as small pills and the
    button at the foot, level across the row; the whole tile is the link. */
 .jobs-open { padding-block-end: 0; }
-.jobs-claim { margin: 0 auto; max-width: 58rem; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.8rem); line-height: 1.2; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+/* The careers claim on a card over the hero's arc: narrower than the column and its words a step
+   smaller, so the card sits in proportion to the hero instead of spanning the whole page */
+.jobs-open .hero-card { max-width: 60rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.5rem); }
+.jobs-claim { margin: 0 auto; max-width: 50rem; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(1.45rem, 2.6vw, 2.2rem); line-height: 1.2; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
 .jobs-claim span { display: block; }
 .jobs-claim span + span { margin-block-start: 0.6em; color: var(--accent-700); }
 .job-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
