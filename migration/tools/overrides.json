@@ -521,6 +521,15 @@
         ],
         "One full-name field instead of first and last name, as on the other forms; asked for by Ziv on 2026-11-30."
       ]
+    ],
+    "מנטר-מערכות-סולאריות": [
+      [
+        [
+          "העבודה מתבצעת בזוגות, האם יש לך חבר נוסף?"
+        ],
+        [],
+        "The pairs question belongs to the washing team only; removed from the monitor job's form, asked for on 2026-12-06."
+      ]
     ]
   }
 }
