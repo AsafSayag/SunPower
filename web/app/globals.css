@@ -1402,7 +1402,11 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
   .service-contact { --sc-content: calc(min(100%, var(--container)) - 2 * var(--gutter)); --sc-card: min(36rem, (var(--sc-content) - clamp(2rem, 5vw, 4rem)) * 1.1 / 2.1); --sc-edge: calc(max(0px, (100% - var(--container)) / 2) + var(--gutter)); }
   .service-contact .form-stage-photo { inset: 0; inset-inline-start: auto; width: calc(var(--sc-edge) + 0.97 * var(--sc-card)); clip-path: polygon(0 0, calc(100% - 0.21 * var(--sc-card)) 0, 100% 100%, 0 100%); }
   .service-contact .form-card { max-width: 36rem; margin-inline-start: auto; }
+  /* The card is pulled toward the text, onto the page's background, while the photo stays put:
+     1cm where the columns are close, 3cm from 1440 up, where the gap allows it. */
+  .service-contact .form-card { translate: 1cm 0; }
 }
+@media (min-width: 90rem) { .service-contact .form-card { translate: 3cm 0; } }
 @media (max-width: 55.99rem) {
   .inner > .page-section.service-contact { padding-block-end: 0; }
   .service-contact .form-stage { margin-inline: calc(-1 * var(--gutter)); padding: clamp(2.5rem, 8vw, 3.5rem) var(--gutter); }
