@@ -2,8 +2,10 @@ import LeadForm from "@/components/LeadForm";
 import type { FormField } from "@/lib/forms";
 import type { Page } from "@/lib/site";
 
-/* The automatic washing page, laid out in its own order: an opening film of the sprinklers at work,
-   how it works, the kit, the system in the field, the benefits, then the form (as on the contact page). Every word comes from the converted page: each part is
+/* The automatic washing page, laid out as a product page: an opening film of the sprinklers at work,
+   what the system is (the text beside the rooftop photo), why (the benefits and the field photos
+   together on tiles of different sizes), what comes in the kit, the tagline, then the form (as on
+   the contact page). Every word comes from the converted page: each part is
    cut out of its HTML below, and a part that is not found stops the build rather than going missing.
    The one exception is the tagline, which the old site showed as a picture of text; it is set here as
    live text with the same words. */
@@ -87,14 +89,30 @@ function WashFilm() {
 
 export default function AutoWash({ page, forms, related, formId }: { page: Page; forms: FormField[][]; related: React.ReactNode; formId: string }) {
   const t = parse(page.html);
-  // Four photos: first (on the right) the client's photo of the system's sprinklers on a rooftop
-  // (03.12.2026), then three of the page's five (its first, 2-2, gave way to it; its fifth, 7-2, is
-  // nearly the same shot as 2-2).
-  const field = [ROOFTOP, t.photos[1], t.photos[3], t.photos[2]];
+  // Four photos: the client's photo of the system's sprinklers on a rooftop (03.12.2026) beside the
+  // explanation, and three of the page's five among the benefits (its first, 2-2, gave way to the
+  // rooftop photo; its fifth, 7-2, is nearly the same shot as 2-2).
+  const [p1, p2, p3] = [t.photos[1], t.photos[3], t.photos[2]];
+  const photo = (p: { src: string; srcSet?: string; alt: string }, area: string) => (
+    <figure key={p.src} className="wash-tile wash-tile--photo reveal" style={{ "--area": area } as React.CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={p.src} srcSet={p.srcSet || undefined} sizes="(max-width: 47.99rem) 100vw, (max-width: 61.99rem) 50vw, 33vw" alt={p.alt} width={600} height={800} loading="lazy" decoding="async" />
+    </figure>
+  );
+  const benefit = (i: number) => {
+    const b = t.benefits[i];
+    return (
+      <article key={b.title} className={`wash-tile wash-benefit reveal${i === 0 ? " wash-benefit--lead" : ""}`} style={{ "--area": `b${i}` } as React.CSSProperties}>
+        <Icon d={BENEFIT_ICONS[i]} />
+        <h2 className="h3" dangerouslySetInnerHTML={{ __html: b.title }} />
+        <div dangerouslySetInnerHTML={{ __html: b.body }} />
+      </article>
+    );
+  };
 
   return (
     <main id="main" className="wash-page">
-      <header className="page-hero page-hero--photo page-hero--banner wash-hero">
+      <header className="page-hero page-hero--photo page-hero--banner page-hero--arc wash-hero">
         <WashFilm />
         <div className="container-x">
           <div className="page-hero-main">
@@ -106,54 +124,61 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
         </div>
       </header>
 
-      <section className="page-section">
+      {/* What it is: the explanation beside the client's photo of the sprinklers on a rooftop, on the
+          white card that rises over the hero's arc (.hero-lift, .hero-card) */}
+      <section className="page-section wash-intro hero-lift">
         <div className="container-x">
-          <p className="wash-how-text reveal" dangerouslySetInnerHTML={{ __html: t.how }} />
+          <div className="hero-card">
+            <p className="wash-how-text reveal" dangerouslySetInnerHTML={{ __html: t.how }} />
+            <figure className="wash-intro-photo reveal">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ROOFTOP.src} srcSet={ROOFTOP.srcSet} sizes="(max-width: 61.99rem) 100vw, 50vw" alt={ROOFTOP.alt} width={1122} height={1402} loading="lazy" decoding="async" />
+            </figure>
+          </div>
         </div>
       </section>
 
-      <section className="page-section surface-alt">
+      {/* Why: the six benefits and three field photos on one grid of tiles. The first benefit, the
+          money it saves, takes the large tile; globals.css places the rest (grid areas b0-b5, p1-p3). */}
+      <section className="page-section">
         <div className="container-x">
-          <p className="wash-kit-title reveal" dangerouslySetInnerHTML={{ __html: t.kitTitle }} />
-          <ul className="wash-kit">
-            {t.kit.map((item, i) => (
-              <li key={item} className="reveal">
-                <Icon d={KIT_ICONS[i]} />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="wash-bento">
+            {benefit(0)}
+            {photo(p1, "p1")}
+            {benefit(1)}
+            {benefit(2)}
+            {photo(p2, "p2")}
+            {benefit(3)}
+            {benefit(4)}
+            {benefit(5)}
+            {photo(p3, "p3")}
+          </div>
         </div>
       </section>
 
+      {/* What comes in the kit: its title on one side, the seven parts as a list on the other, on one light tile */}
       <section className="page-section">
+        <div className="container-x">
+          <div className="wash-kit-tile reveal">
+            <p className="wash-kit-title" dangerouslySetInnerHTML={{ __html: t.kitTitle }} />
+            <ul className="wash-kit">
+              {t.kit.map((item, i) => (
+                <li key={item}>
+                  <Icon d={KIT_ICONS[i]} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section wash-close">
         <div className="container-x">
           <p className="wash-tagline reveal">
             מינימום לכלוך, <strong>מקסימום תפוקה!</strong>
             <span>מערכת שטיפה אוטומטית למערכות סולאריות</span>
           </p>
-          <div className="wash-field">
-            {field.map((p) => (
-              <figure key={p.src} className="reveal">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.src} srcSet={p.srcSet || undefined} sizes="(max-width: 62rem) 50vw, 25vw" alt={p.alt} width={600} height={800} loading="lazy" decoding="async" />
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="page-section surface-navy wash-benefits">
-        <div className="container-x">
-          <div className="wash-benefit-grid">
-            {t.benefits.map((b, i) => (
-              <article key={b.title} className="wash-benefit reveal">
-                <Icon d={BENEFIT_ICONS[i]} />
-                <h2 className="h3" dangerouslySetInnerHTML={{ __html: b.title }} />
-                <div dangerouslySetInnerHTML={{ __html: b.body }} />
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 

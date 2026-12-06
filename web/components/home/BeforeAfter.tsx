@@ -6,9 +6,8 @@ import type { Img } from "@/lib/site";
 
 /** Comparison slider: the dirty panel underneath, the washed one revealed from the right. The home
     page's featured comparison, scrubbed clean as the visitor scrolls, is ScrubFrame below. */
-export default function BeforeAfter({ before, after }: { before: Img; after: Img }) {
+export default function BeforeAfter({ before, after, sizes = "(max-width: 48rem) 100vw, 50vw" }: { before: Img; after: Img; sizes?: string }) {
   const [pos, setPos] = useState(50);
-  const sizes = "(max-width: 48rem) 100vw, 50vw";
   return (
     <div className="ba" style={{ "--pos": `${pos}%` } as React.CSSProperties}>
       <Picture image={before} sizes={sizes} />

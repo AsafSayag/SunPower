@@ -42,14 +42,40 @@ export default function KnowledgeHub() {
       <JsonLd data={ld} />
       <PageHero
         banner
+        arc
         title="מרכז הידע"
+        // A technician on a rooftop system reading its output on a tablet (supplied by the client, 03.12.2026)
+        image={{ name: "knowledge-monitor", jpg: 1671, alt: "טכנאי סאן פאוור בקסדה ורתמת בטיחות בודק בטאבלט את נתוני הייצור של מערכת סולארית על גג", focus: "30% 30%" }}
         lead={
           <p>
-            כל מה שבעלי נכסים ומנהלי מערכות צריכים לדעת על שטיפה, תחזוקה וניהול של מערכות סולאריות, בשפה פשוטה
+            כל מה שבעלי נכסים ומנהלי מערכות צריכים לדעת על שטיפה, תחזוקה וניהול של&nbsp;מערכות סולאריות, בשפה פשוטה
             ומהניסיון שלנו בשטח.
           </p>
         }
       />
+
+      {/* A white card that rises over the hero's arc: the way into the three parts of the page */}
+      <nav className="hub-jump hero-lift" aria-label="בעמוד הזה">
+        <div className="container-x">
+          <ul>
+            <li>
+              <a href="#hub-articles">
+                <strong>{articles.length}</strong> מאמרים
+              </a>
+            </li>
+            <li>
+              <a href="#hub-questions">
+                <strong>{questions.length}</strong> שאלות ותשובות
+              </a>
+            </li>
+            <li>
+              <a href="#hub-glossary">
+                <strong>{terms.length}</strong> מונחים במילון
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
 
       <section className="page-section" aria-labelledby="hub-articles">
         <div className="container-x">
@@ -120,7 +146,7 @@ export default function KnowledgeHub() {
         </div>
       </section>
 
-      {/* The coverage, the same section as on the home page: text and photos on navy, the map on the light side */}
+      {/* The coverage, the same section as on the home page: text and photos on a light tile, the map on the light side */}
       <section className="section pmap-band">
         <div className="container-x">
           <ProjectsMap />

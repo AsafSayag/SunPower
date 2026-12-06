@@ -355,6 +355,11 @@ for slug, spec in OV.get("gallery_merge", {}).items():
             if key in seen: continue
             seen.add(key)
             items.append({"after": it["after"], "before": it["before"], "caption": it.get("caption") or spec.get("captions", {}).get(it["before"]["src"], "")})
+    # Captions reworded for this page only ("caption_fixes": old -> new); the source pages keep theirs.
+    for old, new in spec.get("caption_fixes", {}).items():
+        hits = [it for it in items if it["caption"] == old]
+        if not hits: print("CAPTION FIX NOT FOUND:", slug, old[:40])
+        for it in hits: it["caption"] = new
     report.setdefault("gallery_merge", []).append(f"{slug}: {len(items)} pairs")
 
 # Navigation as data for the designed header and footer.

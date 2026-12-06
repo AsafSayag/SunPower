@@ -15,6 +15,10 @@ const y = (lat: number) => 14 + (33.38 - lat) * S;
 const W = Math.ceil(x(35.95)) + 14;
 const H = Math.ceil(y(29.45)) + 14;
 const LAND = smooth(OUTLINE, x, y);
+// The country as a raised relief: the face lifted off the page by DEPTH map units, its side walls
+// built from copies of the shape stepped down and to the east (the light comes from the north-west).
+const DEPTH = 10;
+const WALL = Array.from({ length: DEPTH }, (_, k) => k + 1);
 // How far each point's button may reach, as a share of the map's width: the distance to its nearest
 // neighbour, so where two systems stand close together (Haifa and Yagur) each keeps its own point.
 const REACH = mapProjects.map((a) =>
@@ -34,8 +38,8 @@ const KINDS: { src: string; alt: string; caption: string; focus?: string }[] = [
 ];
 
 /** The coverage section of the home page and the knowledge centre: on navy, the heading, the text and three photos of the kinds of
-    system; beside them on the light page (under them on a phone), the country as a fine blue
-    outline with the company's systems marked on it by small points. Pointing at a point on a
+    system; beside them on the light page (under them on a phone), the country as a raised blue
+    relief, lit from the north-west, with the company's systems marked on it by small points. Pointing at a point on a
     computer, or tapping it on a phone, opens a card with the system's photo, its place and
     its size; another tap, a tap elsewhere or Escape closes it. The points are buttons, so the
     cards open from the keyboard too. The points are in content/projectsMap.ts. */
@@ -45,6 +49,7 @@ export default function ProjectsMap() {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const id = useId();
+  const uid = `pm${id.replace(/[^a-zA-Z0-9]/g, "")}`; // for the SVG's own gradients and filters
 
   const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const show = useCallback((i: number) => setOpen(i), []);
@@ -122,6 +127,35 @@ export default function ProjectsMap() {
       <div className="pmap-stage reveal" ref={stage}>
         <div className="pmap-country" style={{ aspectRatio: `${W} / ${H}` }}>
           <svg className="pmap-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            <defs>
+              {/* the face: turquoise on the coastal plain in the south-west, deeper blue to the north-east */}
+              <linearGradient id={`${uid}-face`} x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stopColor="#5ee6fb" />
+                <stop offset="0.5" stopColor="#4ccaf4" />
+                <stop offset="1" stopColor="#4cb0ea" />
+              </linearGradient>
+              <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#38acdf" />
+                <stop offset="1" stopColor="#2493d2" />
+              </linearGradient>
+              {/* hills and ridges: fractal noise lit from the north-west, laid over the face's colour */}
+              <filter id={`${uid}-relief`} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.07 0.05" numOctaves="5" seed="11" result="noise" />
+                <feDiffuseLighting in="noise" surfaceScale="1.7" lightingColor="#ffffff" result="light">
+                  <feDistantLight azimuth="225" elevation="58" />
+                </feDiffuseLighting>
+                <feComposite in="light" in2="SourceGraphic" operator="arithmetic" k1="0.32" k2="0" k3="0.8" k4="0" />
+              </filter>
+              <filter id={`${uid}-shadow`} x="-30%" y="-10%" width="160%" height="125%">
+                <feGaussianBlur stdDeviation="9" />
+              </filter>
+            </defs>
+            {/* its soft shadow on the page, then the side walls, then the face with a light rim */}
+            <path d={LAND} className="pmap-shadow" transform={`translate(${DEPTH * 0.9} ${DEPTH * 1.8})`} filter={`url(#${uid}-shadow)`} />
+            {WALL.map((k) => (
+              <path key={k} d={LAND} fill={`url(#${uid}-wall)`} transform={`translate(${(k * 0.4).toFixed(1)} ${k})`} />
+            ))}
+            <path d={LAND} fill={`url(#${uid}-face)`} filter={`url(#${uid}-relief)`} />
             <path d={LAND} className="pmap-land" />
           </svg>
 

@@ -19,6 +19,11 @@
   --navy-700: #30486c;
   --blue-500: #3c6084;
   --steel-300: #a9c0d8;
+  /* The light tile: a pale ice surface with a hairline edge and round corners, where the site once
+     used a navy band. It sets a section apart by shape, not darkness. */
+  --tile-bg: #f5f8fc;
+  --tile-line: #dde6f0;
+  --radius-tile: 28px;
 
   /* Light surfaces */
   --ice-050: #f3f7fb;
@@ -49,9 +54,12 @@
   --gutter: clamp(16px, max(calc(16px + (100vw - 390px) * 0.060952), calc(80px + (100vw - 1440px) / 6)), 160px);
   --container: calc(1600px + 2 * var(--gutter));
   /* The one vertical rhythm of the site: the space at the top and bottom of every band, so from the
-     end of one section to the start of the next is twice this: 48px a side on a phone (96px
-     between two sections), growing to 80px from about 1340px wide (160px between). */
-  --section-y: clamp(3rem, 6vw, 5rem);
+     end of one section to the start of the next is twice this: 40px a side on a phone (80px
+     between two sections), growing to 60px from about 1340px wide (120px between). */
+  --section-y: clamp(2.5rem, 4.5vw, 3.75rem);
+  /* From the foot of an inner page's hero to the first content under it: one short gap, so the next
+     section already shows on the first screen and invites the reader to scroll. */
+  --hero-gap: clamp(1.75rem, 3.5vw, 3rem);
   --cell: 56px;
   --radius-card: 20px;
   --shadow-card: 0 18px 40px -24px rgba(14, 31, 56, 0.28);
@@ -113,19 +121,15 @@ p, li { text-wrap: pretty; }
    picture band has no padding of its own, so it is set apart by a margin of the other half. */
 body:has(.hero-film) :is(.hero-film, .service-panels) { margin-block-end: var(--section-y); }
 body:has(.hero-film) .safety-film { margin-block-start: var(--section-y); }
-/* The same on the inner pages. Their picture and dark bands: the photo or navy header that opens
-   each page, the navy statement band (service page), the navy bands of the company page and the
-   navy bands (automatic washing, knowledge centre). The header is set apart from what follows; the
-   others from both neighbours, except where a band is last (the footer, also navy, meets it) and
-   where the automatic-washing contact card is drawn up over its band. The footer is set apart from
-   a text section above it, unless a form card runs down onto it (.footer-overlap). */
-.page-hero { margin-block-end: var(--section-y); }
-:is(.inner:not(.inner--plain) > .page-section.statement, .surface-navy:not(.hero-film ~ *)) { margin-block: var(--section-y); }
-:is(.inner:not(.inner--plain) > .page-section.statement, .surface-navy:not(.hero-film ~ *)):is(:last-child, .wash-benefits) { margin-block-end: 0; }
-body:not(:has(.footer-overlap, #main .surface-navy:last-child)) .site-footer { margin-block-start: var(--section-y); }
+/* The same on the inner pages: under the header the first section starts after the short
+   --hero-gap. The statement tile of a service page is set apart from both neighbours by a margin
+   (none at its end where it is last). The footer is set apart from the section above it, unless a
+   form card runs down onto it (.footer-overlap). */
+main > .page-hero + * { padding-block-start: var(--hero-gap); }
+.inner:not(.inner--plain) > .page-section.statement { margin-block: var(--section-y); }
+.inner:not(.inner--plain) > .page-section.statement:last-child { margin-block-end: 0; }
+body:not(:has(.footer-overlap)) .site-footer { margin-block-start: var(--section-y); }
 .surface-alt { background: var(--surface-alt); }
-.surface-navy { background: var(--navy-900); color: #fff; }
-.surface-navy .h2, .surface-navy .h3 { color: #fff; }
 .section-head { max-width: 46rem; margin-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 .section-head--center { margin-inline: auto; text-align: center; }
 /* A band's padding alone sets the space at its edges: what sits first or last inside drops its outer margin. */
@@ -157,7 +161,6 @@ body:not(:has(.footer-overlap, #main .surface-navy:last-child)) .site-footer { m
 .link-arrow { font-weight: 700; color: var(--navy-900); text-decoration: none; border-block-end: 2px solid var(--accent-500); padding-block-end: 0.15rem; transition: color 0.3s; }
 .link-arrow::after { content: "←"; margin-inline-start: 0.5rem; display: inline-block; transition: transform 0.3s var(--ease-brand); }
 @media (hover: hover) { .link-arrow:hover::after { transform: translateX(-4px); } }
-.surface-navy .link-arrow { color: #fff; }
 
 /* ---------- Header ---------- */
 /* At the top of the page the header is part of the background. Once the visitor scrolls it
@@ -197,7 +200,8 @@ body:has(:is(.page-hero, .contact-photo)) .site-header:not([data-scrolled="true"
 .main-nav > ul { display: flex; align-items: center; gap: clamp(0.5rem, 1.4vw, 1.5rem); }
 .nav-link { position: relative; display: block; padding: 0.5rem 0.75rem; font-weight: 600; font-size: 1.125rem; color: var(--navy-900); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit; }
 .nav-link::after { content: ""; position: absolute; inset-inline: 0.75rem; inset-block-end: 0.2rem; height: 2px; background: var(--accent-500); transform: scaleX(0); transition: transform 0.3s var(--ease-brand); }
-.nav-link:hover::after, .nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after, .has-sub[data-current] > .nav-link::after { transform: scaleX(1); }
+.nav-link[aria-current="page"]::after, .has-sub:focus-within > .nav-link::after, .has-sub[data-current] > .nav-link::after { transform: scaleX(1); }
+@media (hover: hover) { .nav-link:hover::after { transform: scaleX(1); } }
 /* The page the visitor is on (MainNav): its link underlined in blue, its text in the accent blue on the white header */
 .nav-link[aria-current="page"], .has-sub[data-current] > .nav-link { color: var(--accent-700); }
 .has-sub { position: relative; }
@@ -225,14 +229,14 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 /* Set by HeaderState after a pick in the menu; cleared once the pointer leaves the item. */
 @media (min-width: 62.01rem) { .has-sub[data-closed] .sub-nav { opacity: 0; visibility: hidden; transform: translateY(6px); } }
 .sub-nav a { display: block; padding: 0.55rem 0.75rem; border-radius: 9px; color: var(--navy-900); text-decoration: none; font-weight: 600; font-size: 0.98rem; }
-.sub-nav a:hover { background: var(--ice-050); }
+@media (hover: hover) { .sub-nav a:hover { background: var(--ice-050); } } /* on a touch screen a tapped link would keep this "hover" on the next page */
 .sub-nav a[aria-current="page"] { background: var(--ice-050); color: var(--accent-700); font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 0.75rem; }
 .header-actions .btn { padding: 0.75rem 1.4rem; font-size: 1.125rem; }
 .nav-toggle-input { position: absolute; opacity: 0; pointer-events: none; }
 .nav-toggle { display: none; }
 @media (max-width: 62rem) {
-  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; margin-inline-start: auto; background: #fff; }
+  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; margin-inline-start: auto; background: #fff; }
   .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { display: block; width: 1.25rem; height: 2px; background: var(--navy-900); border-radius: 2px; transition: transform 0.3s var(--ease-brand); }
   .nav-toggle span { position: relative; }
   .nav-toggle span::before, .nav-toggle span::after { content: ""; position: absolute; inset-inline: 0; }
@@ -244,15 +248,48 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
   .header-row, .site-header[data-scrolled="true"] .header-row { flex-wrap: wrap; gap: 0.75rem; min-height: 0; padding-block: 1rem; }
   .main-nav, .header-actions { display: none; flex-basis: 100%; margin: 0; }
   .nav-toggle-input:checked ~ .main-nav, .nav-toggle-input:checked ~ .header-actions { display: block; }
-  .main-nav > ul { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.5rem; }
-  .nav-link { padding: 0.8rem 0.25rem; font-size: 1.125rem; }
-  .sub-nav { position: static; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; padding: 0 1rem 0.5rem; background: transparent; }
+  /* The open menu, in a clear order: the pages as one list, each on its own line between hairlines;
+     the services as a group under a small blue label, their links a step lighter; the contact
+     button at the foot. The page the visitor is on shows in blue with a dot beside it. */
+  .main-nav > ul { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.25rem 0; }
+  .main-nav > ul > li { border-block-end: 1px solid var(--tile-line); }
+  .main-nav > ul > li:last-child { border-block-end: 0; }
+  .nav-link { padding: 0.95rem 0.25rem; font-size: 1.15rem; font-weight: 600; }
+  .nav-link::after { content: none; }
+  .nav-link[aria-current="page"] { display: flex; align-items: center; gap: 0.6rem; }
+  .nav-link[aria-current="page"]::before, .sub-nav a[aria-current="page"]::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent-500); }
+  .has-sub > .nav-link { padding-block: 1.1rem 0.35rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-700); cursor: default; pointer-events: none; }
+  .has-sub > .nav-link::before { content: none; }
+  .has-sub[data-current] > .nav-link { color: var(--accent-700); }
+  .sub-nav { position: static; min-width: 0; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; padding: 0 0 0.6rem; background: transparent; }
+  .sub-nav a { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.25rem; border-radius: 0; font-size: 1.05rem; font-weight: 500; color: var(--navy-800); }
+  .sub-nav a[aria-current="page"] { background: none; color: var(--accent-700); font-weight: 600; }
   .header-actions { padding-block-end: 1.25rem; }
-  .header-actions .btn { width: 100%; margin-block-start: 0.75rem; }
+  .header-actions .btn { width: 100%; margin-block-start: 0.5rem; }
+  /* The menu settles in as it opens; the button's three lines turn into a cross and back */
+  .nav-toggle-input:checked ~ :is(.main-nav, .header-actions) { animation: menuIn 0.35s var(--ease-brand) both; }
+  .nav-toggle-input:checked ~ .header-actions { animation-delay: 0.05s; }
+  .nav-toggle span::before, .nav-toggle span::after { transition: transform 0.35s var(--ease-brand), top 0.35s var(--ease-brand); }
+  .nav-toggle span { transition: background-color 0.2s; }
+  .nav-toggle-input:checked + .nav-toggle span { background-color: transparent; }
+  .nav-toggle-input:checked + .nav-toggle span::before { top: 0; transform: rotate(45deg); }
+  .nav-toggle-input:checked + .nav-toggle span::after { top: 0; transform: rotate(-45deg); }
+  /* The floating WhatsApp button steps aside while the menu is open, so it covers nothing */
+  .wa-fab { transition: opacity 0.25s, visibility 0.25s; }
+  body:has(#nav-toggle:checked) .wa-fab { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@keyframes menuIn { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle-input:checked ~ :is(.main-nav, .header-actions) { animation: none; }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { transition: none; }
 }
 
 /* ---------- Opening film ---------- */
-.hero-film { position: relative; height: 100svh; min-height: 22rem; overflow: hidden; background: var(--navy-950); isolation: isolate; }
+/* It ends on a gentle arc, as the knowledge centre's hero does, not on a straight line. The arc is
+   drawn by the band's own corners and by the same corners on the picture, the film and the shade,
+   so the band itself can let the hint button hang over its edge (overflow stays visible). */
+.hero-film { --arc: clamp(1.5rem, 5vw, 4.5rem); position: relative; height: 100svh; min-height: 22rem; overflow: visible; background: var(--navy-950); isolation: isolate; }
+.hero-film, .hero-film > picture img, .hero-film > video, .hero-film::after { border-bottom-left-radius: 50% var(--arc); border-bottom-right-radius: 50% var(--arc); }
 /* On phones the film is a 4:5 frame rather than the full tall screen, so it shows about 45% of the
    shot's width instead of a quarter, and plays the matching 864x1080 crop at its own size. */
 @media (max-width: 48rem) { .hero-film { height: auto; aspect-ratio: 4 / 5; max-height: 100svh; } }
@@ -271,8 +308,11 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 @media (prefers-reduced-motion: reduce) {
   .hero-film-logo, .hero-film-slogan span { animation: none; }
 }
-.hero-film-hint { position: absolute; inset-block-end: clamp(1.25rem, 3vw, 2rem); inset-inline-start: 50%; transform: translateX(50%); z-index: 2; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
+/* The hint sits on the seam, at the lowest point of the arc: a white button, half over the film and
+   half over the page under it. */
+.hero-film-hint { position: absolute; inset-block-end: 0; inset-inline-start: 50%; transform: translateX(50%); translate: 0 50%; z-index: 2; width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-lift); transition: background-color 0.3s; }
+@media (hover: hover) { .hero-film-hint:hover { background: var(--ice-100); } }
+.hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--navy-900); border-bottom: 2px solid var(--navy-900); transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
 /* ---------- Hero ---------- */
@@ -313,8 +353,9 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .about-photo[data-second] picture:last-child img { opacity: 1; }
 
 /* ---------- Services: four photo columns (ServicePanels) ----------
-   Desktop: columns side by side, the screen's height; the one under the pointer or focus takes
-   twice the width, its shade deepens and the page's summary opens under the name. Phones and
+   Desktop: columns side by side, the screen's height; the one under the pointer or with keyboard
+   focus takes twice the width, its shade deepens and the page's summary opens under the name (not
+   with the focus a mouse click leaves on its link, or a clicked column would stay open). Phones and
    tablets: the columns stack as wide rows, name only. */
 .service-panels { padding-block-start: var(--section-y); }
 .sp-panels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; background: #fff; }
@@ -341,19 +382,21 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
      breaks the same way in every state and does not re-wrap while the columns change width. */
   .sp-panel-name { width: calc(100vw / 5 - 2 * clamp(1.25rem, 2.2vw, 2rem)); font-size: clamp(1.5rem, 1.9vw, 2.25rem); }
   .sp-panel-summary { display: block; max-width: 30rem; max-height: 0; overflow: hidden; opacity: 0; margin-block-start: 0.6rem; color: #e3ecf6; font-size: 1.05rem; line-height: 1.6; transition: max-height 0.44s ease-out, opacity 0.44s ease-out; }
-  .sp-panel:is(:hover, :focus-within) { flex-grow: 2; }
-  .sp-panel:is(:hover, :focus-within) > a::before { opacity: 0; }
-  .sp-panel:is(:hover, :focus-within) > a::after { opacity: 1; }
-  .sp-panel:is(:hover, :focus-within) .sp-panel-summary { max-height: 10rem; opacity: 1; }
-  .sp-panel:is(:hover, :focus-within) .sp-panel-media img { transform: scale(1); }
-  .sp-panel:is(:hover, :focus-within) .sp-panel-arrow { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
+  .sp-panel:is(:hover, :has(:focus-visible)) { flex-grow: 2; }
+  .sp-panel:is(:hover, :has(:focus-visible)) > a::before { opacity: 0; }
+  .sp-panel:is(:hover, :has(:focus-visible)) > a::after { opacity: 1; }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-summary { max-height: 10rem; opacity: 1; }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-media img { transform: scale(1); }
+  .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-arrow { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sp-panel, .sp-panel-media img, .sp-panel-summary, .sp-panel > a::before, .sp-panel > a::after { transition: none; }
 }
 
 /* ---------- Safety: the team at work, filmed from the air (SafetyFilm) ---------- */
-.safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; min-height: clamp(34rem, 88svh, 46rem); display: flex; align-items: center; padding-block: var(--section-y); }
+/* As low as its content: no floor height, a short padding inside the film, and a text column wide
+   enough for the heading to sit on one line and the intro on two. */
+.safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; display: flex; align-items: center; padding-block: clamp(2.5rem, 4vw, 3.5rem); }
 .safety-film > .container-x { width: 100%; }
 .safety-media { position: absolute; inset: 0; z-index: -1; overflow: clip; }
 .safety-media-inner { position: absolute; inset: -8% 0; will-change: translate; }
@@ -362,10 +405,14 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .safety-media video.is-playing { opacity: 1; }
 /* Shade: deep on the side of the text, clear over the team */
 .safety-film::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to left, rgba(14, 31, 56, 0.95) 0%, rgba(14, 31, 56, 0.84) 32%, rgba(14, 31, 56, 0.3) 66%, rgba(14, 31, 56, 0.1) 100%), linear-gradient(to top, rgba(14, 31, 56, 0.55), transparent 32%); }
-.safety-body { max-width: 34rem; }
+.safety-body { max-width: 42rem; }
 .safety-body .h2 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.12; }
 .safety-body p { color: #e3ecf6; font-size: clamp(1.1rem, 1.7vw, 1.3rem); font-weight: 600; margin-block: 1.25rem 2rem; }
-.safety-points { display: grid; gap: 0.75rem; }
+/* In the wide layout the list holds the room of its tallest open state (--safety-room, measured by
+   SafetyPoints.tsx), its items at the top of it, so the band's height never changes as an item opens
+   or closes. The narrow, stacked layout keeps no room: the band grows with the open item. */
+.safety-points { display: grid; gap: 0.75rem; align-content: start; }
+@media (min-width: 48rem) { .safety-points { min-height: var(--safety-room); } }
 /* Pills, the round icon set snug in the rounded end (the same small gap all round it), so the two curves follow each other.
    Each opens as an accordion (SafetyPoints.tsx): the title row stays put and the text slides open
    under it, lined up with the title, not the icon. The corners are half the closed height, so
@@ -388,12 +435,6 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 .safety-point-panel p + p { margin-block-start: 0.4rem; }
 .safety-point-panel p:last-child { padding-block-end: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .safety-point-panel, .safety-point-panel > div, .acc-chevron { transition: none; } }
-/* Wide screens: once the script has measured the text with every item closed (--safety-closed), the
-   band keeps its height and centred text by padding instead of a minimum height, so an item that
-   opens lengthens the band at the bottom rather than shifting the text up. */
-@media (min-width: 48rem) {
-  .safety-film[style*="--safety-closed"] { --safety-h: clamp(34rem, 88svh, 46rem); min-height: 0; align-items: flex-start; padding-block: max(var(--section-y), (var(--safety-h) - var(--safety-closed)) / 2); }
-}
 /* On a phone the film sits above the text instead of behind it, so the team stays in view */
 @media (max-width: 47.99rem) {
   .safety-film { display: block; min-height: 0; padding-block: 62vw var(--section-y); }
@@ -562,55 +603,60 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .quote-carousel .card-carousel-unit > li { display: flex; }
 /* Each card lies wide, like the client-logo cards: the logo on the start side, the words and the name beside it
    (two classes, to win over the narrow upright cards of .card-carousel further down; right to left, as the row itself runs left to right) */
-.card-carousel.quote-carousel .card { direction: rtl; width: clamp(19rem, 86vw, 36rem); padding: 1.5rem 1.6rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1.25rem; row-gap: 0.9rem; }
+/* Small and all one size: no review is longer than Hezi's, so one card size holds every one of them. */
+.card-carousel.quote-carousel .card { direction: rtl; width: clamp(18rem, 86vw, 28rem); padding: 1.15rem 1.25rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1rem; row-gap: 0.7rem; }
 .quote-carousel .quote figcaption { display: contents; }
-.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 4.25rem; height: 4.25rem; }
-.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; }
-.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.8rem; }
+.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 3.25rem; height: 3.25rem; }
+.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; font-size: 0.95rem; line-height: 1.6; }
+.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.6rem; }
+.quote-carousel .quote-name { font-size: 0.95rem; }
+.quote-carousel .quote-role { font-size: 0.85rem; }
 /* On a phone the words take the whole width of the card, with the logo beside the name under them */
 @media (max-width: 36rem) {
-  .card-carousel.quote-carousel .card { column-gap: 0.85rem; padding: 1.25rem; }
+  .card-carousel.quote-carousel .card { column-gap: 0.75rem; padding: 1.1rem; }
   .quote-carousel .quote blockquote { grid-column: 1 / -1; }
-  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 3.25rem; height: 3.25rem; }
+  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 2.75rem; height: 2.75rem; }
   .quote-carousel .quote figcaption > div { align-self: center; border: 0; padding: 0; }
 }
 
 /* ---------- Home: the country with the company's systems (ProjectsMap.tsx) ----------
-   On a navy band. The heading and text, then the country as a plain flat shape in a light blue
+   On a light tile. The heading and text, then the country as a plain flat shape in a light blue
    with a fine edge, no shadow or texture. The systems are small round points that drop in one
    after another; pointing at one, tapping it or focusing it opens a white card with the system's
    photo, place and size, beside the map, over the point or under it. */
-.pmap-intro { color: #d7e3f1; max-width: 34rem; margin: 1.25rem auto 0; font-size: clamp(1.2rem, 1.6vw, 1.35rem); line-height: 1.75; }
+.pmap-intro { color: var(--ink-700); max-width: 34rem; margin: 1.25rem auto 0; font-size: clamp(1.2rem, 1.6vw, 1.35rem); line-height: 1.75; }
 /* The heading: "פריסה ארצית" as a small line over "מהגליל ועד אילת", which stands larger */
-.pmap .h2 { font-size: clamp(2.25rem, 4.2vw, 3.4rem); line-height: 1.1; color: #fff; }
-.pmap .heading-accent::after { background: var(--accent-400); }
-.pmap-eyebrow { display: block; margin-block-end: 0.6rem; font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 700; letter-spacing: 0.04em; color: var(--accent-400); }
+.pmap .h2 { font-size: clamp(2.25rem, 4.2vw, 3.4rem); line-height: 1.1; color: var(--navy-900); }
+.pmap-eyebrow { display: block; margin-block-end: 0.6rem; font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 700; letter-spacing: 0.04em; color: var(--accent-700); }
 /* Three photos of the kinds of system under the text, each with its kind below it: tall, softly
    rounded, the middle one set a little lower so the row does not read as a grid of tiles */
 .pmap-kinds { list-style: none; margin: clamp(1.75rem, 3vw, 2.5rem) auto 0; padding: 0; max-width: 34rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.4vw, 1rem); }
 .pmap-kinds li:nth-child(2) { translate: 0 clamp(0.75rem, 1.6vw, 1.25rem); }
 .pmap-kinds figure { margin: 0; }
-.pmap-kinds img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(12px, 1.4vw, 18px); box-shadow: 0 18px 36px -18px rgba(2, 8, 20, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08); transition: transform 0.6s var(--ease-brand); }
-.pmap-kinds figcaption { margin-block-start: 0.6rem; font-size: 0.95rem; font-weight: 600; color: #d7e3f1; text-align: center; }
+.pmap-kinds img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(12px, 1.4vw, 18px); box-shadow: var(--shadow-card); transition: transform 0.6s var(--ease-brand); }
+.pmap-kinds figcaption { margin-block-start: 0.6rem; font-size: 0.95rem; font-weight: 600; color: var(--navy-900); text-align: center; }
 @media (hover: hover) { .pmap-kinds li:hover img { transform: scale(1.03); } }
 .pmap-stage { position: relative; isolation: isolate; display: grid; place-items: center; margin-block-start: clamp(2rem, 6vw, 3rem); }
 /* The band: the text and photos on navy, the map in blue lines on the light page. On a phone the
    navy holds the text and photos across the full width and ends on a slant above the map. */
 .pmap-band { padding-block-start: 0; }
 .pmap > .section-head { position: relative; isolation: isolate; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: var(--section-y) var(--gutter) calc(var(--section-y) + 2.5rem); }
-.pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
+.pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tile-bg); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
 .pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; container-type: inline-size; }
 .pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pmap-land { fill: none; stroke: var(--accent-500); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* The country as a raised relief (ProjectsMap): a soft shadow on the page, blue side walls, and a
+   lit face whose rim catches the light */
+.pmap-shadow { fill: rgba(30, 110, 170, 0.22); }
+.pmap-land { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pmap-pins { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .pmap-pins li { position: absolute; translate: -50% -50%; animation: pmapDrop 0.7s var(--ease-brand) calc(0.3s + var(--i) * 0.08s) both; } /* the drop is on the item, so the tile's own transform stays free for hover */
-/* A point: a small brand-blue dot ringed in white, on the outlined country; the button round it is
+/* A point: a small navy dot ringed in white, so it stands out on the blue relief; the button round it is
    larger than the dot, so it is easy to tap, but no wider than the distance to the nearest point
    (--reach, a share of the map's width), so close points never cover each other. Pointed at or
-   open, the dot grows a little and turns navy. */
+   open, the dot grows a little and turns brand blue. */
 .pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: min(1.75rem, calc(var(--reach, 100) * 1cqi)); aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
-.pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
-.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--navy-900); }
+.pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--navy-900); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
+.pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--accent-500); }
 .pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 .pmap-pins li:has(.pmap-pin:is(:hover, :focus-visible, [aria-expanded="true"])) { z-index: 2; }
 .pmap-card { position: absolute; z-index: 5; top: 0; left: 0; width: min(17.5rem, calc(100% - 16px)); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lift), 0 0 0 1px rgba(14, 31, 56, 0.06);
@@ -635,7 +681,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    opens over the map. */
 @media (min-width: 62rem) {
   .pmap-band { position: relative; isolation: isolate; padding-block-start: var(--section-y); }
-  .pmap-band::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 56%; z-index: -1; background: linear-gradient(170deg, var(--navy-900), var(--navy-950)); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+  .pmap-band::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 56%; z-index: -1; background: var(--tile-bg); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
   .pmap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
   .pmap > .section-head { margin: 0; padding: 0; padding-inline-end: clamp(2.5rem, 6vw, 6rem); text-align: start; }
   .pmap > .section-head::before { content: none; }
@@ -692,6 +738,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .lead-form .btn { width: 100%; }
 .lead-form button[disabled] { opacity: 0.6; }
 .lead-form .hp { position: absolute; inset-inline-start: -9999px; }
+.lead-form > .lead-full-name { display: none; } /* shown only where it replaces the two name fields (the contact page on a phone) */
 .lead-form [role="status"] { font-weight: 700; color: var(--navy-900); min-height: 1.5rem; margin: 0; }
 
 /* ---------- Footer ---------- */
@@ -731,7 +778,11 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    Inner pages
    ============================================================ */
 /* Dark opening band: a field of panels receding to the horizon with the sun rising behind it (HeroField) */
-.page-hero { background: linear-gradient(170deg, var(--navy-900), var(--navy-950) 70%); color: #fff; padding-block: clamp(1.5rem, 4vw, 2.5rem) calc(var(--ground) + clamp(1.5rem, 3vw, 2.5rem)); position: relative; isolation: isolate; overflow: clip; --ground: clamp(5.5rem, 11vw, 9rem); --horizon: calc(100% - var(--ground)); }
+/* Every inner page's hero is one height, the careers page's: --hero-h (a phone has its own, below),
+   its content at the foot of it. The home page opens on its film instead (.hero-film). */
+:root { --hero-h: clamp(27rem, 72svh, 43rem); }
+@media (max-width: 47.99rem) { :root { --hero-h: clamp(24rem, 60svh, 34rem); } }
+.page-hero { min-height: var(--hero-h); display: flex; align-items: flex-end; background: linear-gradient(170deg, var(--navy-900), var(--navy-950) 70%); color: #fff; padding-block: clamp(1.5rem, 4vw, 2.5rem) calc(var(--ground) + clamp(1.5rem, 3vw, 2.5rem)); position: relative; isolation: isolate; overflow: clip; --ground: clamp(5.5rem, 11vw, 9rem); --horizon: calc(100% - var(--ground)); }
 .hero-field { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; contain: strict; }
 .hero-sun { position: absolute; left: 20%; top: var(--horizon); width: min(44rem, 95vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sun-400) 78%, transparent), color-mix(in srgb, var(--sun-400) 30%, transparent) 28%, color-mix(in srgb, var(--sun-400) 9%, transparent) 55%, transparent 72%); animation: sunRise 2.4s var(--ease-brand) both; }
 @keyframes sunRise { from { translate: -50% -36%; opacity: 0.25; } }
@@ -767,7 +818,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .page-section { padding-block: var(--section-y); position: relative; isolation: isolate; }
 .inner:not(.inner--plain) > .page-section:nth-of-type(even) { background: var(--surface-alt); }
 .inner--plain > .page-section { padding-block: clamp(1.25rem, 3vw, 2rem); }
-.inner--plain > .page-section:first-of-type { padding-block-start: var(--section-y); }
+.inner--plain > .page-section:first-of-type { padding-block-start: var(--hero-gap); }
 .inner--plain > .page-section:last-of-type { padding-block-end: var(--section-y); }
 .page-section > .container-x > * + * { margin-block-start: clamp(1.5rem, 3vw, 2.5rem); }
 
@@ -814,41 +865,120 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .feature-unit { direction: rtl; }
 .feature-unit .feature { flex: 0 0 auto; width: clamp(15.5rem, 24vw, 19rem); }
 .feature-unit img { pointer-events: none; -webkit-user-drag: none; }
-/* A page's service cards as a photo mosaic (ServiceMosaic.tsx), full width, all of them always in
-   view: three columns of squares in two rows beside one tall tile (the last card), split by thin
-   white lines. Each tile shows its photo under a shade, the name at the foot; under the pointer, or
-   when tapped or focused, the shade deepens, the photo eases in and the card's text opens. The tiles
-   rise in one after another as they come into view (Motion.tsx, .reveal).
-   It runs out over the page's side margins to the screen's edges (up to the widest page, 1920px).
-   Phones: the tall tile on top as a wide picture, the squares two by two under it. */
-.mosaic { list-style: none; padding: 0; margin-block: 2rem; margin-inline: calc(-1 * var(--gutter)); display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr; grid-template-rows: 1fr 1fr; gap: 3px; height: clamp(34rem, calc(100svh - 5rem), 52rem); background: #fff; }
-.mosaic-tile { position: relative; isolation: isolate; overflow: clip; margin: 0; background: var(--navy-950); color: #fff; outline: none; }
-.mosaic-tile:last-child { grid-column: 4; grid-row: 1 / span 2; }
-.mosaic-tile img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand); }
-.mosaic-tile::before, .mosaic-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity 0.44s ease-out; }
-.mosaic-tile::before { background: linear-gradient(to top, rgba(14, 31, 56, 0.92) 0%, rgba(14, 31, 56, 0.6) 30%, rgba(14, 31, 56, 0.18) 65%, rgba(14, 31, 56, 0.1) 100%); }
-.mosaic-tile::after { background: rgba(14, 31, 56, 0.78); opacity: 0; }
-.mosaic-text { position: absolute; inset-inline: clamp(1rem, 1.8vw, 1.75rem); inset-block-end: clamp(1rem, 1.8vw, 1.75rem); }
-.mosaic-title { margin: 0; padding: 0; max-width: none; color: #fff; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; font-size: clamp(1.1rem, 1.6vw, 1.6rem); text-wrap: balance; }
-.mosaic-tile:last-child .mosaic-title { font-size: clamp(1.4rem, 2.4vw, 2.5rem); }
-.mosaic-summary { margin: 0; max-width: 30rem; max-height: 0; overflow: hidden; opacity: 0; color: #e3ecf6; font-size: 0.98rem; line-height: 1.55; transition: max-height 0.44s ease-out, opacity 0.44s ease-out, margin 0.44s ease-out; }
-.mosaic-tile:is(:hover, :focus-within, :focus)::before { opacity: 0; }
-.mosaic-tile:is(:hover, :focus-within, :focus)::after { opacity: 1; }
-.mosaic-tile:is(:hover, :focus-within, :focus) img { transform: none; }
-.mosaic-tile:is(:hover, :focus-within, :focus) .mosaic-summary { max-height: 12rem; opacity: 1; margin-block-start: 0.5rem; }
-.mosaic-tile:focus-visible { box-shadow: inset 0 0 0 3px var(--accent-400); }
+/* A page's service cards as light tiles (ServiceBento.tsx): a photo, then the name and text, always
+   in view. Three columns on a wide screen, the first and last tiles two columns wide; two on a
+   tablet, the first wide; one on a phone. */
+.svc-bento { list-style: none; margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0; padding: 0; display: grid; gap: clamp(0.9rem, 1.6vw, 1.25rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+  .svc-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svc-bento-tile:first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 62rem) {
+  .svc-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .svc-bento-tile:first-child, .svc-bento-tile:last-child { grid-column: span 2; }
+}
+.svc-bento-tile { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); }
+.svc-bento-tile img { display: block; width: 100%; height: clamp(11rem, 18vw, 15rem); object-fit: cover; transition: scale 0.9s var(--ease-brand); }
+@media (hover: hover) { .svc-bento-tile:hover img { scale: 1.04; } }
+.svc-bento-text { padding: clamp(1.25rem, 2.2vw, 1.75rem); }
+.svc-bento-text .h3 { margin: 0 0 0.45rem; }
+.svc-bento-text p { margin: 0; color: var(--ink-700); line-height: 1.7; }
+
+/* A page's statement large beside its text (maintenance and development pages, PageSections) */
+.claim-grid { display: grid; gap: 1rem clamp(2rem, 6vw, 5.5rem); align-items: start; }
+@media (min-width: 62rem) { .claim-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.claim-large { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 3.8vw, 3.1rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 800; color: var(--navy-900); text-wrap: balance; }
+.claim-large :is(b, strong) { font-weight: inherit; }
+.claim-grid .prose p { margin: 0; font-size: 1.15rem; line-height: 1.85; color: var(--ink-700); }
+/* One line standing out under a text: "יש גורם אחד שמתכלל...", "שותפות אמיתית. אחריות מלאה..." */
+.prose .pull-line { margin-block-start: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.2rem, 1.9vw, 1.5rem); font-weight: 700; line-height: 1.4; color: var(--navy-900); text-wrap: balance; }
+/* Steps under the home page's dots (StepTrack, .why-*), centred at every width: across on a wide
+   screen and down on a phone, the dot over each step, no numbers */
+.dot-steps { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
+.dot-steps .why-steps { gap: 1.75rem; }
+.dot-steps .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.1rem); text-align: center; }
+.dot-steps .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
+.dot-steps .why-step p { max-width: 18rem; margin-inline: auto; font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.4; }
+.dot-steps .why-step strong { color: var(--navy-900); font-weight: 700; }
+@media (min-width: 62rem) { .dot-steps--3 .why-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dot-steps-foot { margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; color: var(--ink-700); font-size: 1.1rem; }
+
+/* The maintenance page (PageSections, maintenanceBand). "ניהול לפני ביצוע" and the models centred */
+:is(.maint-manage, .maint-models) .prose, .dot-steps-foot { max-width: 52rem; margin-inline: auto; text-align: center; }
+:is(.maint-manage, .maint-models) .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
+/* The closing sentence, large and alone before the form */
+.maint-close .prose { text-align: center; }
+.maint-close .prose h2 { margin: 0 auto; max-width: 52rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 4.4vw, 3.4rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+.maint-close .prose h2::after { display: none; }
+/* The whole page centred on a phone: the title, the opening, the service tiles and the articles */
 @media (max-width: 47.99rem) {
-  .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; height: auto; }
-  .mosaic-tile { aspect-ratio: 1; }
-  .mosaic-tile:last-child { order: -1; grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 10; }
-  .mosaic-text { inset-inline: 0.85rem; inset-block-end: 0.85rem; }
-  .mosaic-title { font-size: clamp(1rem, 4.4vw, 1.2rem); }
-  .mosaic-tile:last-child .mosaic-title { font-size: clamp(1.3rem, 6vw, 1.75rem); }
-  .mosaic-summary { font-size: 0.86rem; line-height: 1.45; }
+  .inner--maint :is(.page-hero h1, .claim-grid, .svc-bento-text, #related-articles ~ .card-list .card) { text-align: center; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mosaic-tile img, .mosaic-summary, .mosaic-tile::before, .mosaic-tile::after { transition: none; }
+
+/* The development page (PageSections, developmentBands), told as one story. The site's own two blues
+   tell its two ways apart, both on the light tile: the partnership in the brand navy, the rental in
+   the accent blue, the same blue as the calculator under it, which counts the rental. */
+.dev-model { --tone-line: var(--tile-line); }
+.dev-model--partner { --tone: var(--navy-900); --tone-ink: var(--navy-900); }
+.dev-model--rental { --tone: var(--accent-500); --tone-ink: var(--accent-700); }
+/* Its button under the opening text */
+.claim-grid .prose .dev-open-cta { margin-block-start: 1.5rem; }
+/* The two ways, side by side (stacked on a phone), each a light tile whose heading, ticks and closing
+   line take its blue: whom it suits, its three points with a tick, its closing line at the foot */
+.dev-models-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 56rem) { .dev-models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dev-model { display: flex; flex-direction: column; padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tone-line); }
+.dev-model .h3 { margin: 0; font-size: clamp(1.6rem, 2.8vw, 2.15rem); color: var(--tone-ink); }
+.dev-model-what { margin: 0.75rem 0 0; font-size: 1.15rem; line-height: 1.7; color: var(--ink-700); }
+.dev-model-fit { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--tone-line); line-height: 1.6; color: var(--ink-700); }
+.dev-model-fit strong { color: var(--tone-ink); }
+.dev-model-label { margin: 1.5rem 0 0; font-weight: 700; color: var(--navy-900); }
+.dev-model-points { list-style: none; margin: 0.75rem 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
+.dev-model-points li { display: flex; align-items: center; gap: 0.7rem; font-size: 1.1rem; color: var(--navy-900); }
+.dev-model-points li::before { content: ""; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--tone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center / 0.95rem; }
+.dev-model-foot { margin: auto 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--tone-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--tone-ink); }
+/* The calculator right under the two ways, close to them */
+.dev-calc { padding-block-start: 0; }
+/* The one break in the light page: a solid tile in the site's blue (the blue of its buttons and the
+   calculator), "שותפות אמיתית. אחריות מלאה..." set large in white and centred, one sentence a line,
+   and what we take care of, the four stages from finding a property to running it, as white cards
+   across it (two by two on a phone), in order, with no numbers, each with a thin line icon in the
+   site's blue on a pale round */
+.dev-path { border-radius: var(--radius-tile); background: var(--accent-700); color: #fff; padding: clamp(1.75rem, 4.5vw, 4rem) clamp(1rem, 3.5vw, 3rem); text-align: center; }
+.dev-path-claim { margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); font-family: var(--font-display), sans-serif; font-size: clamp(1.9rem, 4vw, 3.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.dev-path-claim span { display: block; }
+.dev-path-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(0.6rem, 1.2vw, 1rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 62rem) { .dev-path-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dev-path-steps li { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: clamp(1rem, 2vw, 1.5rem) clamp(0.75rem, 1.5vw, 1.25rem); border-radius: 1.4rem; background: #fff; }
+.line-icon { display: grid; place-items: center; width: clamp(3.25rem, 4.5vw, 4rem); aspect-ratio: 1; border-radius: 50%; background: var(--tile-bg); border: 1px solid var(--tile-line); color: var(--accent-700); }
+.line-icon svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dev-path-steps h3 { margin: 0; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 700; line-height: 1.3; color: var(--navy-900); text-wrap: balance; }
+/* Why the choice of partner matters: centred, the four questions as light tiles (two by two on a
+   phone), the closing sentence standing out under them */
+.dev-decision .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
+.dev-decision .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
+.dev-questions { list-style: none; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; padding: 0; display: grid; gap: clamp(0.75rem, 1.5vw, 1.25rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 62rem) { .dev-questions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dev-questions li { display: grid; place-items: center; text-align: center; min-height: 8rem; padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.35; color: var(--navy-900); text-wrap: balance; }
+.dev-decision-close { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
+.dev-decision-close p { margin-block: 0.5rem 0; }
+
+/* The development and company pages on a phone: the title and opening centred (down to the button
+   on the development page); on the company page the founders' cards and the two tiles too */
+@media (max-width: 47.99rem) {
+  .inner--dev :is(.page-hero h1, .claim-grid) { text-align: center; }
+  .inner--about :is(.page-hero h1, .claim-grid, .founder-card, .about-pair-tile) { text-align: center; }
+  .inner--about .about-pair-tile .line-icon { margin-inline: auto; }
+  .inner--about .about-pair-tile .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
 }
+/* The maintenance, development and company pages: the contact section centred on a phone, the phone and email
+   lines as one centred block, their icons one above the other; "עוד בנושא במרכז הידע" centred */
+@media (max-width: 47.99rem) {
+  :is(.inner--maint, .inner--dev, .inner--about) .service-contact .form-band-side .prose { text-align: center; }
+  :is(.inner--maint, .inner--dev, .inner--about) .service-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
+}
+#related-articles.heading-accent--center { display: block; text-align: center; }
+#related-articles.heading-accent--center ~ .card-list { grid-template-columns: repeat(auto-fit, minmax(17rem, 24rem)); justify-content: center; }
 /* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
    about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
 .card-carousel .feature-track, .card-carousel-unit { list-style: none; margin: 0; padding: 0; }
@@ -871,6 +1001,22 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .gallery { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .gallery-item { margin: 0; }
 .gallery-caption { margin-block-start: 0.85rem; font-family: var(--font-display), sans-serif; font-weight: 700; color: var(--navy-900); font-size: 1.05rem; line-height: 1.4; }
+/* One project large, the others in a row that scrolls sideways (Gallery `lead`, GalleryRow) */
+.gallery--lead { grid-template-columns: minmax(0, 1fr); gap: clamp(1.75rem, 3.5vw, 2.75rem); }
+@media (min-width: 62rem) { .gallery-item--lead .ba { aspect-ratio: 3 / 1; } }
+.gallery-item--lead .ba { border-radius: var(--radius-tile); }
+.gallery-item--lead .gallery-caption { font-size: clamp(1.15rem, 1.8vw, 1.4rem); }
+.gallery-row { min-width: 0; }
+.gallery-row-track { list-style: none; margin: 0; padding: 0.5rem 0 0.75rem; display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 21rem); gap: clamp(1rem, 2vw, 1.25rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gallery-row-track::-webkit-scrollbar { display: none; }
+.gallery-row-track > li { scroll-snap-align: start; }
+.gallery-row-nav { display: flex; justify-content: flex-end; gap: 0.75rem; margin-block-start: 0.5rem; }
+/* On a touch screen a swipe across a card scrolls the row; the card's comparison stays at its middle */
+@media (pointer: coarse) {
+  .gallery-row .ba { touch-action: pan-x pan-y; }
+  .gallery-row .ba input { pointer-events: none; }
+  .gallery-row-nav { display: none; }
+}
 
 .form-band { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; grid-template-columns: 1fr; background: var(--navy-900); border-radius: 28px; padding: clamp(1.5rem, 4vw, 3rem); position: relative; isolation: isolate; overflow: hidden; }
 @media (min-width: 56rem) { .form-band { grid-template-columns: 1fr 1.1fr; } }
@@ -882,18 +1028,34 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .form-band-side:empty { display: none; }
 .form-band:has(.form-band-side:empty) { grid-template-columns: minmax(0, 36rem); justify-content: center; }
 
-.job-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-.job-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 1.75rem 1.5rem; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 0.6rem; }
-.prose .job-title { font-size: 1.4rem; padding: 0; margin: 0; }
-.prose .job-title::after { display: none; }
+/* ---------- Careers page ----------
+   The opening sentence alone and large, centred: the challenge in navy, the answer in the site's
+   blue. Then the jobs as light tiles, each under its line icon, its tags as small pills and the
+   button at the foot, level across the row; the whole tile is the link. */
+.jobs-open { padding-block-end: 0; }
+.jobs-claim { margin: 0 auto; max-width: 58rem; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.8rem); line-height: 1.2; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+.jobs-claim span { display: block; }
+.jobs-claim span + span { margin-block-start: 0.6em; color: var(--accent-700); }
+.job-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
+@media (min-width: 48rem) { .job-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.job-card { border-radius: var(--radius-tile); background: var(--tile-bg); }
+.job-link { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; height: 100%; padding: clamp(1.75rem, 3vw, 2.25rem); color: inherit; text-decoration: none; }
+.job-link .line-icon { margin-block-end: 0.5rem; background: #fff; }
+.job-title { margin: 0; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(1.3rem, 2vw, 1.55rem); line-height: 1.2; color: var(--navy-900); }
+.job-about { margin: 0; color: var(--ink-700); line-height: 1.6; }
+.job-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 1rem; padding: 0; list-style: none; }
+.job-tags li { padding: 0.3rem 0.8rem; border-radius: 999px; background: #fff; border: 1px solid var(--tile-line); font-size: 0.88rem; font-weight: 600; color: var(--accent-700); }
+.job-link .btn { margin-block-start: auto; }
+@media (max-width: 47.99rem) {
+  .inner--jobs .page-hero h1 { text-align: center; }
+  .jobs-claim br { display: none; } /* on a narrow screen the lines balance by themselves, with no word left alone */
+  .job-link { align-items: center; text-align: center; }
+  .job-tags { justify-content: center; }
+}
 .notfound { text-align: center; padding-block: clamp(4rem, 10vw, 8rem); }
 .notfound-code { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(5rem, 18vw, 11rem); line-height: 1; color: #fff; letter-spacing: -0.04em; background-image: linear-gradient(var(--navy-900) 2px, transparent 2px), linear-gradient(90deg, var(--navy-900) 2px, transparent 2px); background-size: 0.5em 0.5em; -webkit-background-clip: text; }
 .notfound p { color: #d7e3f1; max-width: 34rem; margin: 1rem auto 2rem; }
 .notfound-links { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-.job-card p { margin: 0; }
-.job-num { font-size: 0.88rem; font-weight: 700; color: var(--accent-700) !important; letter-spacing: 0.04em; }
-.job-tags { font-size: 0.95rem; color: var(--navy-800) !important; font-weight: 600; border-block-start: 1px solid var(--line); padding-block-start: 0.75rem; margin-block-start: auto !important; }
-.job-card .btn { align-self: flex-start; margin-block-start: 0.75rem; }
 
 .calc { border: 1px solid var(--line); border-radius: var(--radius-card); padding: clamp(1.25rem, 3vw, 2.25rem); background: #fff; box-shadow: var(--shadow-card); max-width: 46rem; position: relative; overflow: hidden; }
 .calc::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; height: 4px; background: var(--accent-500); }
@@ -917,29 +1079,48 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 @media (hover: hover) { .card:hover .card-media img { transform: scale(1.05); } }
 .question-list { display: grid; gap: 0.75rem; margin-block-start: 1.75rem; max-width: 52rem; list-style: none; padding: 0; }
 /* The questions on the knowledge centre page, as an accordion (QuestionAccordion.tsx): a press on a
-   question opens its answer under it and closes the one that was open. */
-.question-list > li { background: #fff; border: 1px solid var(--line); border-radius: 14px; transition: border-color 0.3s, box-shadow 0.3s; }
-.question-list > li[data-open] { border-color: var(--steel-300); box-shadow: var(--shadow-card); }
+   question opens its answer under it and closes the one that was open. Closed, each is a pill, as
+   round as the glossary's chips; open, its corners are half a closed question's height, so the
+   answer under it is never cut by the curve. */
+.question-list > li { background: #fff; border: 1px solid var(--line); border-radius: 999px; transition: border-color 0.3s, box-shadow 0.3s; }
+.question-list > li[data-open] { border-color: var(--steel-300); box-shadow: var(--shadow-card); border-radius: 1.8rem; }
 .question-list h3 { margin: 0; }
-.question-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; color: var(--navy-900); font-weight: 700; font-size: 1.05rem; line-height: 1.4; text-align: start; border-radius: 14px; }
+.question-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.75rem; cursor: pointer; color: var(--navy-900); font-weight: 700; font-size: 1.05rem; line-height: 1.4; text-align: start; border-radius: inherit; }
 .question-list button:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
 .question-list .acc-chevron { flex: none; color: var(--accent-700); }
 @media (hover: hover) { .question-list > li:not([data-open]):hover { border-color: var(--navy-700); } }
 .qa-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease-brand); }
 li[data-open] .qa-panel { grid-template-rows: 1fr; }
-.qa-panel > div { overflow: hidden; padding-inline: 1.25rem; opacity: 0; transition: opacity 0.3s; }
+.qa-panel > div { overflow: hidden; padding-inline: 1.75rem; opacity: 0; transition: opacity 0.3s; }
 li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .qa-panel p { margin: 0; color: var(--ink-700); line-height: 1.7; }
 .qa-panel p + p { margin-block-start: 0.6rem; }
 .qa-panel p:last-child { padding-block-end: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .qa-panel, .qa-panel > div { transition: none; } }
 .section-intro { color: var(--ink-700); max-width: 46rem; }
-/* The knowledge centre's front page (/knowledge/) is centred throughout: the hero, each heading,
-   the intro line, the list of questions and the chips of terms; the articles drift across the
-   grid's width (CardCarousel). The articles, questions and glossary pages keep their own layout. */
-.knowledge-hub .page-hero .container-x { text-align: center; }
-.knowledge-hub .page-hero .h1, .knowledge-hub .page-hero-lead { margin-inline: auto; }
+/* The knowledge centre's front page (/knowledge/) is centred throughout: each heading, the intro
+   line, the list of questions and the chips of terms; the articles drift across the grid's width
+   (CardCarousel). Its hero, a photo, keeps its text at the start, as on every photo hero, clear of
+   the technician. The articles, questions and glossary pages keep their own layout. */
+.knowledge-hub .page-hero:not(.page-hero--photo) .container-x { text-align: center; }
+.knowledge-hub .page-hero:not(.page-hero--photo) :is(.h1, .page-hero-lead) { margin-inline: auto; }
 .knowledge-hub .page-section > .container-x > .h2 { display: table; margin-inline: auto; text-align: center; }
+/* An inner hero that ends on a gentle arc instead of a straight line (PageHero `arc`), and the white
+   card that rises over its lowest point (.hero-lift, the section right after it): on the knowledge
+   centre the counts of its three parts, on the company page the four figures, on the service and
+   careers pages the opening text (.hero-card). The hero keeps --lift of room under its text so the
+   card never covers the title or the lead. */
+main:has(> .page-hero--arc) { --lift: clamp(2.25rem, 4.5vw, 3.5rem); --arc: clamp(1.25rem, 3.5vw, 3rem); }
+.page-hero.page-hero--arc { border-bottom-left-radius: 50% var(--arc); border-bottom-right-radius: 50% var(--arc); }
+.page-hero.page-hero--arc.page-hero--banner { padding-block-end: calc(max(1.75rem, 5vw) + var(--lift)); }
+main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-block-start: calc(-1 * var(--lift)); padding-block: 0 var(--section-y); }
+.hero-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--line); border-radius: var(--radius-tile); box-shadow: var(--shadow-lift); padding: clamp(1.5rem, 4vw, 3.25rem); }
+/* The knowledge centre's card: three counts, each a jump to its section */
+.hub-jump ul { list-style: none; margin: 0 auto; padding: 0.5rem; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 52rem; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--line); border-radius: var(--radius-tile); box-shadow: var(--shadow-lift); }
+.hub-jump li + li { border-inline-start: 1px solid var(--line); }
+.hub-jump a { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; height: 100%; padding: clamp(0.9rem, 2vw, 1.4rem) 0.5rem; border-radius: calc(var(--radius-tile) - 0.5rem); text-align: center; text-decoration: none; color: var(--ink-700); font-weight: 600; font-size: clamp(0.85rem, 1.4vw, 1rem); line-height: 1.3; transition: background-color 0.3s; }
+.hub-jump strong { font-family: var(--font-display), sans-serif; font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 700; line-height: 1; color: var(--navy-900); }
+@media (hover: hover) { .hub-jump a:hover { background: var(--ice-100); } }
 .knowledge-hub .section-intro { margin-inline: auto; text-align: center; }
 .knowledge-hub .question-list { margin-inline: auto; }
 .knowledge-hub .term-chips { justify-content: center; max-width: 60rem; margin-inline: auto; }
@@ -963,9 +1144,7 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .article-body .lead { font-size: 1.25rem; color: var(--ink-950); }
 .article-body section { margin-block-start: 2.25rem; }
 .article-body h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
-.takeaway { background: var(--navy-900); border-radius: var(--radius-card); padding: 1.5rem 1.75rem; }
-.takeaway h2, .takeaway p { color: #fff !important; }
-.takeaway a { color: #fff !important; }
+.takeaway { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); padding: 1.5rem 1.75rem; }
 .article-side { display: grid; gap: 1.25rem; }
 .article-side .card { padding: 1.5rem; }
 .article-side ul { display: grid; gap: 0.6rem; margin-block-start: 0.85rem; }
@@ -989,10 +1168,10 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 @media (min-width: 62rem) { .page-hero--split > .container-x { grid-template-columns: 1.05fr 0.95fr; } }
 .page-hero-statement { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.2rem, 2.2vw, 1.6rem); line-height: 1.4; color: #fff; text-wrap: balance; max-width: 34ch; margin-block-start: 1.25rem; padding-inline-start: 1rem; border-inline-start: 3px solid var(--accent-500); }
 .page-hero-statement strong { font-weight: inherit; }
-/* The short banner hero (about, knowledge centre, service pages), sized like the client's reference
-   (gscapital.co.il/about): the header plus a little space over the title, about a twentieth of the
-   width under the last line, and no minimum height or drawn ground below. */
-.page-hero.page-hero--banner { --ground: 0px; min-height: 0; padding-block: max(calc(var(--header-h) + 0.75rem), 9vw) max(1.75rem, 5vw); }
+/* The banner hero (about, knowledge centre, service pages): the header plus a little space over the
+   title, about a twentieth of the width under the last line, and no drawn ground below. Its height
+   is every inner hero's (--hero-h). */
+.page-hero.page-hero--banner { --ground: 0px; padding-block: max(calc(var(--header-h) + 0.75rem), 9vw) max(1.75rem, 5vw); }
 .page-hero--banner .h1 { margin-block-start: 0; }
 .page-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 1.75rem; }
 .page-hero-aside .ba { box-shadow: var(--shadow-lift); border-color: rgba(255, 255, 255, 0.28); }
@@ -1018,47 +1197,43 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
   .calc--roof .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid var(--line); }
 }
 
-.calc-band .calc { max-width: none; background: var(--navy-950); border-color: var(--navy-700); border-radius: 24px; box-shadow: var(--shadow-lift); isolation: isolate; padding: clamp(1.5rem, 4vw, 3rem); }
+.calc-band .calc { max-width: none; background: var(--tile-bg); border-color: var(--tile-line); border-radius: var(--radius-tile); box-shadow: none; isolation: isolate; padding: clamp(1.5rem, 4vw, 3rem); }
 .calc-band .calc::before { content: none; }
-.calc-band .calc h2 { color: #fff; }
-.calc-band .calc p { color: #d7e3f1; }
-.calc-band .calc-row input { accent-color: var(--accent-400); }
-.calc-band .calc-row output { background: rgba(255, 255, 255, 0.06); border-color: rgba(169, 192, 216, 0.3); color: #fff; }
-.calc-band .calc-scale { color: var(--steel-300); margin-block-end: 0; }
-.calc-band .calc-result { color: var(--accent-400) !important; font-variant-numeric: tabular-nums; }
-.calc-band .calc-note { border-color: rgba(169, 192, 216, 0.22); color: var(--steel-300); }
+.calc-band .calc-row output { background: #fff; border-color: var(--tile-line); }
+.calc-band .calc-scale { margin-block-end: 0; }
+.calc-band .calc-result { font-variant-numeric: tabular-nums; }
+.calc-band .calc-note { border-color: var(--tile-line); }
 .calc-band .calc-output { margin-block-start: clamp(1.5rem, 4vw, 2rem); }
 @media (min-width: 56rem) {
   .calc-band .calc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
   .calc-band .calc h2#wash-calc-title { font-size: clamp(1.35rem, 2vw, 1.75rem); }
-  .calc-band .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid rgba(169, 192, 216, 0.22); }
-  .calc-band .calc-result { font-size: clamp(3rem, 5.5vw, 4.5rem); }
+  .calc-band .calc-output { margin: 0; padding-inline-start: clamp(2.5rem, 6vw, 5.5rem); border-inline-start: 1px solid var(--tile-line); }
+  .calc-band .calc-result { font-size: clamp(3.5rem, 6.5vw, 5.75rem); letter-spacing: -0.02em; }
 }
 
-/* The text that follows it: the first sentence as the lead, large in the display face, the rest as
-   body text beside it on a wide screen, under it on a phone. */
-.service-intro .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+/* The opening text, right under the hero: the first sentence as the lead, large in the display face,
+   the rest as body text under it, and a field photo beside them; on a phone the photo follows. */
+.service-intro-grid { display: grid; gap: clamp(1.75rem, 4vw, 4.5rem); align-items: center; }
+@media (min-width: 62rem) { .service-intro-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); } }
 .service-intro .prose p { margin: 0; font-size: 1.15rem; line-height: 1.85; color: var(--ink-700); }
 .service-intro .prose p + p { margin-block-start: 1rem; }
-.service-intro .prose .service-lead { margin-block-end: clamp(1.25rem, 3vw, 1.75rem); font-family: var(--font-display), sans-serif; font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; color: var(--navy-950); text-wrap: balance; }
-@media (min-width: 62rem) {
-  .service-intro .prose { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-  .service-intro .prose .service-lead { grid-row: 1 / span 2; margin: 0; }
-  .service-intro .prose .service-lead + p { margin-block-start: 0; }
-}
+.service-intro .prose .service-lead { margin-block-end: clamp(1.25rem, 3vw, 1.75rem); font-family: var(--font-display), sans-serif; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: var(--navy-950); text-wrap: balance; }
+.service-intro-photo { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-tile); overflow: hidden; background: var(--tile-bg); }
+@media (min-width: 62rem) { .service-intro-photo { aspect-ratio: 4 / 5; max-height: 34rem; } }
+.service-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
 
-.inner:not(.inner--plain) > .page-section.statement { background: var(--navy-900); }
+.inner:not(.inner--plain) > .page-section.statement { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); margin-inline: max(var(--gutter), (100% - 1600px) / 2); }
 .statement .prose { display: grid; column-gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }
 /* The paragraphs run the full width of their column, in as few lines as they can (no line ends with
    fewer than five words: keepLastWords in PageSections); a little smaller on a phone. */
 .statement .prose > p + p { margin-block-start: 1rem; }
 @media (max-width: 47.99rem) { .statement .prose > p { font-size: 1rem; line-height: 1.8; } }
-.statement .prose h3 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; color: #fff; margin: 0 0 clamp(1.5rem, 4vw, 2rem); text-wrap: balance; padding-block-end: 1.1rem; position: relative; }
+.statement .prose h3 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--navy-900); margin: 0 0 clamp(1.5rem, 4vw, 2rem); text-wrap: balance; padding-block-end: 1.1rem; position: relative; }
 .statement .prose h3::after { content: ""; position: absolute; inset-inline-start: 0; inset-block-end: 0; width: 3.25rem; height: 3px; border-radius: 2px; background: var(--accent-500); }
 .statement .prose h3 strong { font-weight: inherit; }
-.statement .prose p { color: #d7e3f1; font-size: 1.1rem; line-height: 1.9; margin: 0; }
-.statement .prose p strong { color: #fff; }
-.statement .prose a:not(.btn) { color: #fff; }
+.statement .prose p { color: var(--ink-700); font-size: 1.1rem; line-height: 1.9; margin: 0; }
+.statement .prose p strong { color: var(--navy-900); }
+.statement .prose a:not(.btn) { color: var(--navy-900); }
 /* The heading on one side, its paragraphs one under the other on the other side */
 @media (min-width: 62rem) {
   .statement .prose { grid-template-columns: 0.75fr 1.25fr; } /* a wide column for the text, so it takes fewer lines */
@@ -1072,24 +1247,36 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 @media (hover: hover) { .inner--service .prose > a:only-child:hover { background: var(--navy-900); color: #fff; transform: translateY(-2px); } }
 
 /* ============================================================
-   The company page (PageSections, .inner--about), laid out as an editorial page; its text is the
-   converted text, untouched. The first section holds the page's lead and the sentence after it, centred.
+   The company page (PageSections, .inner--about), laid out as an editorial page. It opens as the
+   maintenance and development pages do (.claim-grid): the first sentence large, the second beside it.
    A section with photos sets them beside its text (.about-split), the sides swapping from one such
    section to the next; a section of text alone sets its heading beside its paragraphs.
    ============================================================ */
-.inner--about > .page-section:first-of-type .prose { max-width: 52rem; margin-inline: auto; text-align: center; }
-.inner--about > .page-section:first-of-type .prose p { max-width: 44rem; margin-inline: auto; font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.75; color: var(--ink-700); text-wrap: pretty; }
-/* The statement: the lead's first sentence, large and bold; a short accent rule; then the rest as body text. */
-.inner--about > .page-section:first-of-type .prose p:first-child { max-width: 46rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.45; font-weight: 700; color: var(--navy-950); text-wrap: balance; }
-.inner--about > .page-section:first-of-type .prose p:nth-child(2)::before { content: ""; display: block; width: 3rem; height: 3px; border-radius: 3px; background: var(--accent-500); margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem); }
-.inner--about > .page-section:first-of-type .prose p:nth-child(2) { margin-block-start: clamp(1.5rem, 3vw, 2.25rem); }
-.inner--about > .page-section:first-of-type .prose p + p:not(:nth-child(2)) { margin-block-start: 0.85rem; }
 
-/* The opening and the four figures read as one block: the figures follow the sentence closely,
-   with no full section's space between them. */
-.inner--about > .page-section:first-of-type { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
-.inner--about > .page-section.stats-band { padding-block-start: 0; }
+/* The four figures on the white card that rises over the hero's arc (.hero-lift, .hero-card): the
+   same row as on the home page, the card narrower and its numbers a size smaller. */
+.stats-band .hero-card { max-width: 64rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 1.75rem) clamp(0.5rem, 1.5vw, 1rem); }
+.stats-band.hero-lift .stats { padding-block: 0; row-gap: clamp(1.25rem, 4vw, 2rem); }
+.stats-band.hero-lift .stat-value { font-size: clamp(1.9rem, 22cqi, 3.5rem); }
+.stats-band.hero-lift .stat-label { font-size: clamp(0.88rem, 1.2vw, 1rem); }
 
+.about-open-claim p { margin: 0; }
+.about-open-claim a { color: var(--accent-700); text-decoration: none; }
+@media (hover: hover) { .about-open-claim a:hover { text-decoration: underline; text-underline-offset: 0.15em; } }
+/* Its hierarchy: the statement leads in three lines, a step smaller than the other
+   pages' claims; the second sentence answers it at its foot, larger than body text, behind a short
+   blue rule, so the two read as one block rather than two loose columns. */
+.about-open .claim-grid { align-items: end; }
+.about-open .about-open-claim { font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.18; }
+.about-open .prose p { margin: 0; font-size: clamp(1.12rem, 1.45vw, 1.3rem); line-height: 1.7; color: var(--navy-800); text-wrap: pretty; }
+@media (min-width: 62rem) {
+  .about-open .claim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2.5rem, 5vw, 4.5rem); }
+  .about-open .prose { padding-inline-start: clamp(1.25rem, 2vw, 1.75rem); border-inline-start: 3px solid var(--accent-500); padding-block: 0.25rem; margin-block-end: 0.35rem; }
+}
+@media (max-width: 61.99rem) {
+  .about-open .prose::before { content: ""; display: block; width: 3rem; height: 3px; border-radius: 3px; background: var(--accent-500); margin: 0.75rem 0 1.25rem; }
+}
+@media (max-width: 47.99rem) { .about-open .prose::before { margin-inline: auto; } }
 /* The page's claim: "למה אנחנו כאן" centred, its first sentence large in the display face (.about-claim,
    split off in PageSections); the rest under it as body text. */
 .about-why .prose { max-width: 50rem; margin-inline: auto; text-align: center; }
@@ -1098,16 +1285,19 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .about-why .prose .about-claim { margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem); max-width: 40rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; color: var(--navy-950); text-wrap: balance; }
 .about-why .prose p:not(.about-claim) { max-width: 44rem; margin-inline: auto; color: var(--ink-700); text-wrap: pretty; }
 
-/* "החזון שלנו" and "מה מייחד אותנו" side by side on the page's light background, the same heading
-   and rule over each; one under the other on a phone. */
+/* "החזון שלנו" and "מה מייחד אותנו" side by side as two light tiles, each under its line icon, the same
+   heading and rule in each; one under the other on a phone. */
 .about-pair-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 3rem); }
-@media (min-width: 48rem) { .about-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(3rem, 7vw, 6.5rem); } }
+@media (min-width: 48rem) { .about-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 1.5rem); } }
+.about-pair-tile { border-radius: var(--radius-tile); background: var(--tile-bg); padding: clamp(1.75rem, 3.5vw, 2.75rem); }
+.about-pair-tile .line-icon { margin-block-end: clamp(1rem, 2vw, 1.5rem); background: #fff; }
+.about-pair-tile .prose h2 { margin-block-start: 0; }
 .about-pair-grid .prose p { color: var(--ink-700); }
 .about-pair-grid .prose > :last-child { margin-block-end: 0; }
-.about-pair-grid > .prose:nth-child(2).rv-in { transition-delay: 0.1s; }
+.about-pair-grid > .about-pair-tile:nth-child(2).rv-in { transition-delay: 0.1s; }
 
 /* The founders (Founders.tsx), side by side, each a framed card: the photo on its own light wall,
-   then the name, the role and a few words on the site's navy. A card comes up lying back and
+   then the name, the role and a few words on a light tile, as across the site. A card comes up lying back and
    stands up flat as it enters the screen (--p, 0 to 1); a thin frame sits behind it in depth.
    Under a mouse it leans toward the pointer (--rx, --ry) with a soft light there (--mx, --my).
    Without the script, or with reduced motion, the cards simply stand flat. */
@@ -1121,15 +1311,15 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .founder, .founder-body { height: 100%; }
 .founder-body { display: flex; flex-direction: column; }
 .founder-card { flex: 1; }
-.founder-body { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--navy-900); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 30px 60px -30px rgba(14, 31, 56, 0.55), 0 60px 120px -60px rgba(14, 31, 56, 0.45); }
+.founder-body { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--tile-bg); border: 1px solid var(--tile-line); box-shadow: 0 30px 60px -36px rgba(14, 31, 56, 0.3); }
 .founder-photo { aspect-ratio: 4 / 3.4; overflow: hidden; background: #cec3b5; }
 .founder-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; transform: translate3d(0, calc((var(--p) - 1) * -3%), 0) scale(1.06); }
 .founder-card { padding: clamp(1.25rem, 2.4vw, 1.75rem); }
-.founder-name { margin: 0; color: #fff; font-family: var(--font-display), sans-serif; font-size: clamp(1.45rem, 2.2vw, 1.8rem); font-weight: 700; line-height: 1.2; }
-/* The role under the name: smaller, in the light blue of the accent */
-.founder-role { margin: 0.3rem 0 0; color: var(--accent-400); font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 600; line-height: 1.3; }
-.founder-bio { margin: 0.75rem 0 0; color: #d7e3f1; font-size: 1.05rem; line-height: 1.7; text-wrap: pretty; }
-.founder-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 45%); mix-blend-mode: soft-light; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+.founder-name { margin: 0; color: var(--navy-900); font-family: var(--font-display), sans-serif; font-size: clamp(1.45rem, 2.2vw, 1.8rem); font-weight: 700; line-height: 1.2; }
+/* The role under the name: smaller, in the site's blue */
+.founder-role { margin: 0.3rem 0 0; color: var(--accent-700); font-size: clamp(0.95rem, 1.2vw, 1.05rem); font-weight: 600; line-height: 1.3; }
+.founder-bio { margin: 0.75rem 0 0; color: var(--ink-700); font-size: 1.05rem; line-height: 1.7; text-wrap: pretty; }
+.founder-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.5), transparent 45%); mix-blend-mode: normal; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .founder:hover .founder-glare { opacity: 1; } }
 /* The button under the cards clears their frames and shadows */
 .founders-foot { margin-block-start: clamp(2.75rem, 5vw, 3.75rem); }
@@ -1159,16 +1349,7 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
   .inner--about .page-section.about-why > .container-x > .prose:has(> h2) { display: block; }
 }
 
-/* The company page's closing contact section: no box, on the page's own light background. The
-   heading in two lines, the offer in the site's blue over the request in navy; under it the office
-   phone and email. The white form card runs down onto the footer (.footer-overlap). */
-.about-contact .form-band { position: static; isolation: auto; overflow: visible; background: none; border-radius: 0; padding: 0; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-.about-contact .form-band-side { padding-block-start: clamp(0.5rem, 3vw, 2.5rem); }
-.about-contact .form-band-side .prose h3 { color: var(--navy-900); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.18; margin: 0; text-wrap: balance; }
-.about-contact .form-band-side .prose h3::first-line { color: var(--accent-500); }
-.about-contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: 2.25rem 0; }
-/* The form card that runs down past its section onto the footer (the home page and the company
-   page, .footer-overlap): the section sits above the footer so the card is drawn over it, and the
+/* The form card that runs down past its section onto the footer (the home page, .footer-overlap): the section sits above the footer so the card is drawn over it, and the
    footer's content moves down by the same amount so nothing hides under the card. */
 .footer-overlap { --overlap: clamp(5rem, 12vw, 9rem); z-index: 2; padding-block-end: 0; }
 /* (the selector outweighs the rule that clears the last element's bottom margin in a section) */
@@ -1181,6 +1362,10 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .service-contact .form-band .form-band-side p { color: var(--ink-700); font-size: clamp(1.05rem, 1.4vw, 1.2rem); margin: 0; }
 .service-contact .form-band .form-band-side .prose > :is(p, h2, h3):first-child { margin-block-start: 0; font-family: var(--font-display), sans-serif; font-weight: 700; margin-block-end: clamp(0.85rem, 2vw, 1.25rem); color: var(--navy-950); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
 .service-contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; }
+/* The company page's heading over its form is one H3 in two lines ("צור קשר", then the invitation):
+   "צור קשר" stands large as the heading, the invitation under it a step down, as its line. */
+.inner--about .service-contact .form-band .form-band-side .prose > h3:first-child { font-size: clamp(1.2rem, 1.8vw, 1.45rem); font-weight: 500; line-height: 1.5; letter-spacing: 0; color: var(--ink-700); }
+.inner--about .service-contact .form-band .form-band-side .prose > h3:first-child::first-line { font-size: clamp(2.4rem, 4.4vw, 3.5rem); font-weight: 800; line-height: 1.3; color: var(--navy-950); }
 .form-stage { position: relative; isolation: isolate; }
 .form-stage-photo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .service-contact .form-card { position: relative; border: 0; border-radius: 28px; padding: clamp(1.5rem, 3.5vw, 2.75rem); color: #fff; background: linear-gradient(170deg, color-mix(in srgb, var(--accent-700) 86%, transparent) 35%, color-mix(in srgb, var(--accent-500) 55%, transparent) 95%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(6, 16, 31, 0.55); }
@@ -1273,19 +1458,15 @@ body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(
 
 
 /* ============================================================
-   Home: "why choose us" (WhySteps.tsx). Four numbered steps on one green line (.why-line; its span
-   is the green fill). Lit is the plain state; the script dims what the line has not reached yet:
-   - wide screens, data-mode="time": the steps are centred under their dots and the line runs from
-     the first dot to the last, not beyond. "wait" empties it; "go" fills it in three beats, one per
-     gap between dots, and step i lights as the fill reaches its dot, at beat i.
-   - phones, data-mode="scroll": the line runs down the side between the first and last dot (placed
-     by the script), filled to --p, and a step glows once it has data-on.
+   Home: "why choose us" (WhySteps.tsx). Four steps, each under its own dot, with no line between
+   them. Lit is the plain state; the script dims the steps whose turn has not come yet:
+   - wide screens, data-mode="time": the steps are centred under their dots. "wait" dims them all;
+     on "go" step i lights at beat i, so the dots light one after the other.
+   - phones, data-mode="scroll": a step glows once it has data-on.
    ============================================================ */
 .why-track { --dot: 1.1rem; --beat: 0.6s; position: relative; }
 .why-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; position: relative; }
 .why-step { position: relative; padding-inline-start: 2.75rem; }
-.why-line { position: absolute; inset-inline-start: calc(var(--dot) / 2 - 1px); top: calc(0.4rem + var(--dot) / 2); bottom: 4rem; width: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.why-line span { position: absolute; inset: 0; background: var(--accent-500); transform-origin: 50% 0; }
 .why-dot { position: absolute; z-index: 1; inset-inline-start: 0; top: 0.4rem; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-500) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--accent-400) 70%, transparent); }
 .why-step .h3 { margin-block-end: 0.4rem; }
 .why-step p { margin: 0; color: var(--ink-700); max-width: 22rem; }
@@ -1297,30 +1478,22 @@ body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(
   .why-step { padding-inline-start: 0; padding-block-start: calc(var(--dot) + 1.75rem); text-align: center; }
   .why-step p { margin-inline: auto; }
   .why-dot { top: 0; left: 50%; right: auto; translate: -50% 0; }
-  /* from the middle of the first column to the middle of the last: half a column in from each side */
-  .why-line { inset-inline: calc((100% - 3 * var(--col-gap)) / 8); top: calc(var(--dot) / 2 - 1px); bottom: auto; width: auto; height: 2px; }
-  /* the line fills from right to left */
-  .why-line span { transform-origin: 100% 50%; }
 }
 
 /* not reached yet: dot grey, number pale, text dimmed */
 :is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) .why-dot { background: var(--line); box-shadow: 0 0 0 6px transparent, 0 0 0 0 transparent; }
 :is(.why-track[data-state="wait"] .why-step, .why-track[data-mode="scroll"] .why-step:not([data-on])) :is(.h3, p) { opacity: 0.35; }
-.why-track[data-state="wait"] .why-line span { transform: scaleX(0); }
-/* wide screens: fill in three beats, each step lit as the fill reaches its dot */
-.why-track[data-state="go"] .why-line span { transition: transform calc(var(--beat) * 3) linear; }
+/* wide screens: one beat apart, each step lit in its turn */
 .why-track[data-state="go"] :is(.why-dot, .h3, p) { transition: background 0.4s, box-shadow 0.7s var(--ease-brand), color 0.5s, opacity 0.6s; transition-delay: calc(var(--i) * var(--beat)); }
-/* phones: the fill follows the scroll; a step lights (and dims back) as the reading line passes it */
-.why-track[data-mode="scroll"] .why-line span { transform: scaleY(var(--p, 0)); }
+/* phones: a step lights (and dims back) as the reading line passes it */
 .why-track[data-mode="scroll"] :is(.why-dot, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
 
 /* ============================================================
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly
    and drifts behind the text on scroll; the title sits low, on a shade that deepens toward it.
    ============================================================ */
-.page-hero--photo { min-height: clamp(27rem, 72svh, 43rem); display: flex; align-items: flex-end; padding-block-end: clamp(2rem, 4vw, 3.5rem); background: var(--navy-950); }
-.page-hero--photo > .container-x { width: 100%; }
-@media (max-width: 47.99rem) { .page-hero--photo { min-height: clamp(24rem, 60svh, 34rem); } }
+.page-hero--photo { padding-block-end: clamp(2rem, 4vw, 3.5rem); background: var(--navy-950); }
+.page-hero > .container-x { width: 100%; }
 .page-hero-media { position: absolute; inset: 0; z-index: -1; will-change: translate; }
 .page-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroSettle 14s var(--ease-brand) both; }
 @keyframes heroSettle { from { scale: 1.16; } }
@@ -1398,6 +1571,23 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .contact-card .prose h2 { text-align: center; margin-inline: auto; }
 .contact-card .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
 .contact-card .lead-form { gap: 0.9rem; }
+/* The contact page itself opens tighter: a little space over the title, less around the ways to
+   reach us and inside the card, so the form's send button shows on a laptop's first screen. On a
+   phone the round signs are a size smaller and the fields stand two to a row, as on a wide screen,
+   so the button comes up as far as the page allows. */
+.contact-page .contact-intro { padding-block-start: calc(var(--header-h) + clamp(0.75rem, 2vw, 1.5rem)); }
+.contact-page .contact-talk { padding-block: clamp(1rem, 2.5vw, 1.5rem) clamp(1rem, 2.5vw, 1.5rem); }
+.contact-page .contact-card { padding: clamp(1.25rem, 3.5vw, 2.5rem); }
+.contact-page .contact-card > .prose:first-child { margin-block-end: 1.25rem; }
+@media (max-width: 35.99rem) {
+  .contact-page .contact-talk ul { gap: 0.5rem; }
+  .contact-page .contact-talk a:not(.btn)::before { width: 2.25rem; height: 2.25rem; background-size: 1.1rem; }
+  .contact-page .contact-card .lead-form { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .contact-page .contact-card .lead-form > :is(.accept, button, [role="status"], .lead-full-name) { grid-column: 1 / -1; }
+  /* one "full name" field in place of the first and last name (LeadForm.tsx enables only the shown ones) */
+  .contact-page .lead-form > .lead-full-name { display: grid; }
+  .contact-page .lead-form > .lead-name-part { display: none; }
+}
 /* Each field shows its placeholder only; the label text stays for screen readers. */
 /* (font-size-adjust is off on the label itself: with it on, Chrome still draws text sized 0.) */
 .contact-card .lead-form label:not(.accept) { font-size: 0; font-size-adjust: none; gap: 0; }
@@ -1409,9 +1599,9 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 }
 
 /* ============================================================
-   Automatic washing page (AutoWash.tsx): opening with the sprinkler at work, how it works beside a
-   drawn panel being washed at night, the kit as tiles, the system in the field, the benefits on a
-   dark band, then the form. The same parts stack in one column on phones.
+   Automatic washing page (AutoWash.tsx), laid out as a product page: the film of the sprinklers at
+   work, what the system is beside a rooftop photo, the benefits and field photos as tiles of
+   different sizes, the kit on one tile, the tagline, then the form. One column on phones.
    ============================================================ */
 /* Opening: the film of the sprinklers at work, filling the short banner like the other service
    pages; each cut is already framed on the spraying (AutoWash.tsx). The shade deepens from the title
@@ -1427,47 +1617,61 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-film img { animation: none; }
 @media (prefers-reduced-motion: reduce) { .wash-film video { display: none; } }
 
-/* How it works: one centred statement, its opening sentence large */
-.wash-how-text { margin: 0 auto; max-width: 52rem; text-align: center; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.8; color: var(--ink-700); }
-.wash-how-text strong { display: block; margin-block-end: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.3; color: var(--navy-900); text-wrap: balance; }
+/* What it is: the explanation, its opening sentence large, beside the rooftop photo; on a phone the
+   photo follows the text */
+.wash-intro .hero-card { display: grid; gap: clamp(1.75rem, 4vw, 4.5rem); align-items: center; }
+@media (min-width: 62rem) { .wash-intro .hero-card { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
+.wash-how-text { margin: 0; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.85; color: var(--ink-700); }
+.wash-how-text strong { display: block; margin-block-end: 1.25rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--navy-900); text-wrap: balance; }
 /* the old page broke these lines by hand for its own column width; every break sits beside a space */
 .wash-how-text br { display: none; }
+.wash-intro-photo { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-tile); overflow: hidden; background: var(--tile-bg); }
+@media (min-width: 62rem) { .wash-intro-photo { aspect-ratio: 1; } }
+.wash-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
 
-/* The kit */
-.wash-kit-title { margin: 0; text-align: center; }
-.wash-kit-title strong { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.6vw, 2.5rem); color: var(--navy-900); }
-.wash-kit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); }
-@media (min-width: 48rem) { .wash-kit { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 62rem) { .wash-kit { grid-template-columns: repeat(7, 1fr); } }
-.wash-kit li { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 1.5rem 0.75rem; text-align: center; background: #fff; border-radius: 20px; font-weight: 700; color: var(--navy-900); line-height: 1.35; transition: transform 0.4s var(--ease-brand), box-shadow 0.4s var(--ease-brand); }
-.wash-kit li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@media (min-width: 48rem) { .wash-kit li:last-child:nth-child(odd) { grid-column: auto; } }
-.wash-kit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: color-mix(in srgb, var(--accent-500) 14%, #fff); fill: none; stroke: var(--accent-700); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .wash-kit li:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); } }
-
-/* The system in the field: the tagline as a heading, then the five photos, one large */
-.wash-tagline { margin: 0 auto; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.2; color: var(--navy-900); text-wrap: balance; }
-.wash-tagline strong { color: var(--accent-700); }
-.wash-tagline span { display: block; margin-block-start: 0.5rem; font-size: 0.55em; font-weight: 700; color: var(--ink-700); }
-/* Four photos side by side, every other one set lower, so the row steps like a wave */
-.wash-field { --step: clamp(1.5rem, 4vw, 3.5rem); display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); padding-block-end: var(--step); }
-@media (min-width: 62rem) { .wash-field { grid-template-columns: repeat(4, 1fr); } }
-.wash-field figure { margin: 0; aspect-ratio: 3 / 4; border-radius: clamp(16px, 1.8vw, 24px); overflow: hidden; background: var(--navy-950); box-shadow: var(--shadow-card); }
-.wash-field figure:nth-child(even) { translate: 0 var(--step); }
-.wash-field img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
-@media (hover: hover) { .wash-field figure:hover img { scale: 1.05; } }
-
-/* The benefits on a dark band */
-.wash-benefit-grid { display: grid; gap: clamp(0.9rem, 1.8vw, 1.5rem); grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .wash-benefit-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 62rem) { .wash-benefit-grid { grid-template-columns: repeat(3, 1fr); } }
-.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(169, 192, 216, 0.22); transition: background 0.4s, border-color 0.4s, transform 0.4s var(--ease-brand); }
-@media (hover: hover) { .wash-benefit:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--accent-400); transform: translateY(-4px); } }
-.wash-benefit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: var(--navy-950); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* Why: the benefits and the field photos as tiles of different sizes on one grid. The first benefit
+   takes the large tile; a photo fills whatever height its row takes. One column on a phone, in the
+   order of the page; two on a tablet; three on a wide screen. */
+.wash-bento { display: grid; gap: clamp(0.9rem, 1.6vw, 1.25rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+  .wash-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "b0 b0" "p1 b1" "b2 p2" "b3 b4" "b5 p3"; }
+  .wash-bento > * { grid-area: var(--area); }
+}
+@media (min-width: 62rem) {
+  .wash-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "b0 b0 p1" "b1 b2 p1" "p2 b3 b4" "p2 b5 p3"; }
+}
+.wash-tile { margin: 0; border-radius: var(--radius-tile); }
+.wash-tile--photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--tile-bg); }
+@media (min-width: 48rem) { .wash-tile--photo { aspect-ratio: auto; min-height: 15rem; } }
+.wash-tile--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.9s var(--ease-brand); }
+@media (hover: hover) { .wash-tile--photo:hover img { scale: 1.04; } }
+.wash-benefit { padding: clamp(1.5rem, 2.5vw, 2rem); background: var(--tile-bg); border: 1px solid var(--tile-line); }
+.wash-benefit svg { width: 3rem; height: 3rem; padding: 0.7rem; border-radius: 50%; background: var(--accent-500); fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .wash-benefit .h3 { margin-block: 1.1rem 0.5rem; }
-.wash-benefit p { margin: 0; color: #c9d7e8; }
-.wash-benefit strong { color: #fff; }
-.wash-benefit a { color: #fff; font-weight: 700; text-decoration: none; }
+.wash-benefit p { margin: 0; color: var(--ink-700); }
+.wash-benefit strong { color: var(--navy-900); }
+.wash-benefit a { color: var(--navy-900); font-weight: 700; text-decoration: none; border-block-end: 1.5px solid var(--accent-500); }
+/* The large tile: the money the system saves, its sum ("clean panel = more output = more income") set large */
+.wash-benefit--lead { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.75rem, 3.5vw, 3rem); }
+.wash-benefit--lead .h3 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
+.wash-benefit--lead p { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.8; max-width: 40rem; }
+.wash-benefit--lead strong { display: block; margin-block-start: 1rem; font-family: var(--font-display), sans-serif; font-size: clamp(1.35rem, 2.3vw, 1.9rem); line-height: 1.3; color: var(--accent-700); text-wrap: balance; }
+
+/* What comes in the kit: one light tile, the title on one side and the parts as a list on the other */
+.wash-kit-tile { display: grid; gap: clamp(1.25rem, 3vw, 2rem) clamp(2rem, 6vw, 5rem); align-items: start; padding: clamp(1.5rem, 4vw, 3.5rem); background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); }
+@media (min-width: 62rem) { .wash-kit-tile { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); } }
+.wash-kit-title { margin: 0; }
+.wash-kit-title strong { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.2; color: var(--navy-900); }
+.wash-kit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 3rem); }
+@media (min-width: 36rem) { .wash-kit { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wash-kit li { display: flex; align-items: center; gap: 0.9rem; padding-block: 0.85rem; border-block-end: 1px solid var(--tile-line); font-weight: 600; font-size: 1.05rem; color: var(--navy-900); line-height: 1.35; }
+.wash-kit li:last-child { border-block-end: 0; }
+.wash-kit svg { flex: none; width: 2.6rem; height: 2.6rem; padding: 0.6rem; border-radius: 50%; background: #fff; border: 1px solid var(--tile-line); fill: none; stroke: var(--accent-700); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The tagline, large and alone, just before the form */
+.wash-tagline { margin: 0 auto; text-align: center; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.15; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+.wash-tagline strong { color: var(--accent-700); }
+.wash-tagline span { display: block; margin-block-start: 0.75rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 600; letter-spacing: 0; color: var(--ink-700); }
 
 /* The form, as on the contact page; here the band sits mid-page, so it needs no room for the header */
 .wash-contact .contact-intro { padding-block-start: clamp(3.5rem, 8vw, 6rem); }
@@ -1475,4 +1679,22 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-contact-sub { margin: 0; color: #d7e3f1; font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
 /* The browser's own arrow sits against the rounded edge; a drawn chevron keeps the same inset as the text. */
 .contact-card .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
+/* The forms on a photo band (the contact page and the washing page) in the colours of the other
+   contact sections (.service-contact): the photo shows through a lighter shade, and the card is
+   frosted blue glass with white-edged pills, a white button and white text. Below the photo the
+   glass runs on in the site's deep blue. */
+.contact-stage .contact-photo::after { background: linear-gradient(to bottom, rgba(14, 31, 56, 0.72), rgba(14, 31, 56, 0.5) 55%, rgba(14, 31, 56, 0.3)); }
+.contact-stage .contact-card { border: 0; color: #fff; background: linear-gradient(170deg, color-mix(in srgb, var(--accent-700) 92%, transparent) 35%, color-mix(in srgb, var(--accent-500) 80%, transparent) 95%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(6, 16, 31, 0.55); }
+.contact-stage .contact-card .prose :is(h2, h3, p, strong, a) { color: #fff; }
+.contact-stage .contact-card .prose h2::after { background: rgba(255, 255, 255, 0.85); }
+.contact-stage .lead-form :is(input:not([type="checkbox"]), select, textarea) { background-color: transparent; border: 1px solid rgba(255, 255, 255, 0.85); color: #fff; }
+.contact-stage .lead-form :is(input, textarea)::placeholder { color: rgba(255, 255, 255, 0.82); }
+.contact-stage .lead-form :is(input, select, textarea):focus { background-color: rgba(255, 255, 255, 0.1); border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18); }
+.contact-stage .lead-form select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+.contact-stage .lead-form option { color: var(--ink-950); background: #fff; } /* the open list stays dark on white */
+.contact-stage .lead-form :is(.accept, .accept a, [role="status"]) { color: #fff; }
+.contact-stage .lead-form .accept input { accent-color: var(--accent-400); }
+.contact-stage .lead-form .btn { background: #fff; border-color: #fff; color: var(--navy-950); box-shadow: none; }
+@media (hover: hover) { .contact-stage .lead-form .btn:hover { background: var(--accent-400); border-color: var(--accent-400); } }
+
 

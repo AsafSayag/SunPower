@@ -16,21 +16,24 @@ type Props = {
   actions?: React.ReactNode;
   aside?: React.ReactNode;
   image?: HeroImage;
-  /** Open on the home page's safety film (the team at work on a roof, from the air) instead of a photo */
+  /** Open on the film of the team at work on a roof, from the air (SafetyFilm `aerial`), instead of a photo */
   film?: boolean;
   /** A short banner hero (about, knowledge centre and service pages): about a fifth of the screen's
       width tall over the title, instead of most of the screen */
   banner?: boolean;
+  /** End on a gentle arc instead of a straight line, with room under the text for a card that rises
+      over the arc (the section after the hero, given the class `hero-lift`) */
+  arc?: boolean;
 };
 
 /** Opening band of every inner page: the page's single H1 and an optional lead.
     With `image` the band opens on a photo from the field; without it, on the drawn field of panels. */
-export default function PageHero({ title, titleHtml, lead, meta, statementHtml, actions, aside, image, film, banner }: Props) {
-  const cls = ["page-hero", aside && "page-hero--split", (image || film) && "page-hero--photo", image?.shade === "black" && "page-hero--black", banner && "page-hero--banner"].filter(Boolean).join(" ");
+export default function PageHero({ title, titleHtml, lead, meta, statementHtml, actions, aside, image, film, banner, arc }: Props) {
+  const cls = ["page-hero", aside && "page-hero--split", (image || film) && "page-hero--photo", image?.shade === "black" && "page-hero--black", banner && "page-hero--banner", arc && "page-hero--arc"].filter(Boolean).join(" ");
   return (
     <header className={cls}>
       {film ? (
-        <SafetyFilm eager />
+        <SafetyFilm cut="aerial" eager />
       ) : image ? (
         <div className="page-hero-media" data-parallax="hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
