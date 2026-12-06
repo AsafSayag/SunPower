@@ -8,8 +8,9 @@ const HOVER_DESKTOP = "(min-width: 62rem) and (hover: hover) and (pointer: fine)
 /** A silent film over a service column's photo, played while that column is open (under the
     pointer or keyboard focus) and stopped back at its start when it closes. Only on desktop with a
     mouse, and never for visitors who asked for less motion or data: anywhere else the film is not
-    even downloaded, and the photo stays alone. On desktop it downloads as the column nears the screen. */
-export default function PanelFilm({ src }: { src: string }) {
+    even downloaded, and the photo stays alone. On desktop it downloads as the column nears the screen.
+    The film always fills the whole column; `focus` picks the part of it the tall column keeps. */
+export default function PanelFilm({ src, focus }: { src: string; focus?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [on, setOn] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -72,6 +73,7 @@ export default function PanelFilm({ src }: { src: string }) {
     <video
       ref={video}
       className="sp-panel-film"
+      style={focus ? { objectPosition: focus } : undefined}
       src={on ? src : undefined}
       data-playing={playing || undefined}
       onPlaying={() => setPlaying(true)}

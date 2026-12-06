@@ -4,12 +4,17 @@ import PanelFilm from "./PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
     (a smaller and a larger file each). Keyed by the service page's slug. */
-const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string }> = {
+const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string; filmFocus?: string }> = {
   // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
   "שטיפת-מערכות-סולאריות": {
     src: "/media/crew-spraying-1122.jpg",
     srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
     focus: "28% 55%",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
+    // original file as it came, 640×368, shown upright: it fills the tall column (as far out as it
+    // goes without bands above and below), keeping the worker holding the hose and the spray)
+    film: "/video/wash-hover-640.mp4",
+    filmFocus: "20% 50%",
   },
   // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
@@ -76,7 +81,7 @@ export default function ServicePanels() {
                     decoding="async"
                     style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
                   />
-                  {s.photo.film && <PanelFilm src={s.photo.film} />}
+                  {s.photo.film && <PanelFilm src={s.photo.film} focus={s.photo.filmFocus} />}
                 </span>
               )}
               <span className="sp-panel-text">
