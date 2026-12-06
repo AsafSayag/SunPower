@@ -8,7 +8,7 @@ const HOVER_DESKTOP = "(min-width: 62rem) and (hover: hover) and (pointer: fine)
 /** A silent film over a service column's photo, played while that column is open (under the
     pointer or keyboard focus) and stopped back at its start when it closes. Only on desktop with a
     mouse, and never for visitors who asked for less motion or data: anywhere else the film is not
-    even downloaded, and the photo stays alone. */
+    even downloaded, and the photo stays alone. On desktop it downloads as the column nears the screen. */
 export default function PanelFilm({ src }: { src: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [on, setOn] = useState(false);
@@ -23,8 +23,20 @@ export default function PanelFilm({ src }: { src: string }) {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const allowed = () => desktop.matches && !reduced.matches && !saveData;
 
-    const sync = () => setOn(allowed());
-    sync();
+    // Downloaded only once the column comes near the screen, so the home page's first load stays light.
+    let near = false;
+    const sync = () => setOn(near && allowed());
+    const approach = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          near = true;
+          sync();
+          approach.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    approach.observe(panel);
     desktop.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
 
@@ -46,6 +58,7 @@ export default function PanelFilm({ src }: { src: string }) {
     panel.addEventListener("focusin", open);
     panel.addEventListener("focusout", blur);
     return () => {
+      approach.disconnect();
       desktop.removeEventListener("change", sync);
       reduced.removeEventListener("change", sync);
       panel.removeEventListener("pointerenter", open);

@@ -16,6 +16,9 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
     src: "/media/auto-sprinkler-1122.jpg",
     srcSet: "/media/auto-sprinkler-640.jpg 640w, /media/auto-sprinkler-1122.jpg 1122w",
     focus: "55% 55%",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
+    // original file as it came, 1080×1350)
+    film: "/video/autowash-hover-1080.mp4",
   },
   // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
@@ -29,6 +32,9 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
   "יזמות-משותפת1": {
     src: "/media/reservoir-sunny-1672.webp",
     srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026: a floating
+    // system on a reservoir; 1920×1080, re-encoded from 20 MB to 6 MB at the same size)
+    film: "/video/development-hover-1080.mp4",
   },
 };
 
