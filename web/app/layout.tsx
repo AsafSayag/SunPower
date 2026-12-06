@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { INDEXABLE } from "@/lib/indexing";
 import localFont from "next/font/local";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
 import AnalyticsEvents from "@/components/AnalyticsEvents";
@@ -100,13 +98,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Analytics loads only after the visitor agrees in the cookie notice. */}
         <CookieNotice gaId={process.env.NEXT_PUBLIC_GA_ID} />
       </body>
-      {/* Accessibility widget the old site loads (Enable). The license is tied to the live domain. */}
-      {INDEXABLE && (
-        <Script
-          src="https://cdn.enable.co.il/licenses/enable-L10876f6qx0ap7z8-0222-27146/init.js"
-          strategy="lazyOnload"
-        />
-      )}
     </html>
   );
 }
