@@ -1,30 +1,45 @@
 import Link from "next/link";
 import { footerGroups, getPage } from "@/lib/site";
+import PanelFilm from "./PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
     (a smaller and a larger file each). Keyed by the service page's slug. */
-const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = {
+const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string; filmFocus?: string }> = {
   // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
   "שטיפת-מערכות-סולאריות": {
     src: "/media/crew-spraying-1122.jpg",
     srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
     focus: "28% 55%",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
+    // original file as it came, 640×368, shown upright: it fills the tall column (as far out as it
+    // goes without bands above and below), keeping the worker holding the hose and the spray)
+    film: "/video/wash-hover-640.mp4",
+    filmFocus: "20% 50%",
   },
   // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
     src: "/media/auto-sprinkler-1122.jpg",
     srcSet: "/media/auto-sprinkler-640.jpg 640w, /media/auto-sprinkler-1122.jpg 1122w",
     focus: "55% 55%",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
+    // original file as it came, 1080×1350)
+    film: "/video/autowash-hover-1080.mp4",
   },
   // Two of the team checking a rooftop system on a tablet (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": {
     src: "/media/roof-inspection-1254.jpg",
     srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w",
     focus: "55% 45%",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
+    // original file as it came, 640×368)
+    film: "/video/maintenance-hover-640.mp4",
   },
   "יזמות-משותפת1": {
     src: "/media/reservoir-sunny-1672.webp",
     srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026: a floating
+    // system on a reservoir; 1920×1080, re-encoded from 20 MB to 6 MB at the same size)
+    film: "/video/development-hover-1080.mp4",
   },
 };
 
@@ -66,6 +81,7 @@ export default function ServicePanels() {
                     decoding="async"
                     style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
                   />
+                  {s.photo.film && <PanelFilm src={s.photo.film} focus={s.photo.filmFocus} />}
                 </span>
               )}
               <span className="sp-panel-text">

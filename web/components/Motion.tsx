@@ -20,7 +20,10 @@ const AUTO = [
   ".feature:not(.feature-carousel .feature)", // cards in a drifting row rise in with the row
   ".job-card",
   ".media-row > *",
-  ".form-band",
+  // A contact section's photo is placed against the section, so its band stays put (a moving band
+  // would carry the photo off and drop it back when the rise ends); its text and card rise instead.
+  ".form-band:not(.service-contact .form-band)",
+  ".service-contact .form-card",
   ".calc",
   ".card-list > li",
   ".question-list > *",

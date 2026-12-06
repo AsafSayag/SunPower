@@ -4,7 +4,7 @@ import AutoWash from "@/components/AutoWash";
 import FormJump from "@/components/FormJump";
 import ServiceBento, { type ServiceItem } from "@/components/ServiceBento";
 import Founders, { type Founder } from "@/components/Founders";
-import Gallery, { type GalleryItem } from "@/components/Gallery";
+import Gallery, { type GalleryItem, type GalleryLead } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
 import PageHero, { type HeroImage } from "@/components/PageHero";
 import StatsBand, { type Stat } from "@/components/StatsBand";
@@ -14,7 +14,7 @@ import WashCalculator from "@/components/WashCalculator";
 import { articles } from "@/content/knowledge";
 import type { FormField } from "@/lib/forms";
 import { articlePath, KNOWLEDGE } from "@/lib/knowledge";
-import { footerGroups, headerContact, home, type Page } from "@/lib/site";
+import { footerGroups, headerContact, home, type Img, type Page } from "@/lib/site";
 
 const MARKER = /(<div data-(?:calc|form|gallery)="[^"]*"><\/div>)/;
 const FORM = /<div data-form="(\d+)"><\/div>/;
@@ -96,8 +96,20 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 // the opening text beside a field photo, then the calculator, key statements as a light tile, one
 // project's before-and-after large with the rest in a row, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
-// The project shown large, ahead of the row of the others (matched in its caption)
-const FEATURED_PROJECT = "מאגר יסודות";
+// The project shown large, ahead of the row of the others (matched in its caption), with its own
+// wide 3:1 photos (2172 px), sharp in the wide frame where the old site's 1536 px pair was cropped
+const yesodot = (k: "before" | "after", alt: string): Img => ({
+  src: `/media/yesodot-${k}-2172.webp`,
+  srcset: `/media/yesodot-${k}-1086.webp 1086w, /media/yesodot-${k}-2172.webp 2172w`,
+  alt,
+  width: 2172,
+  height: 724,
+});
+const FEATURED_PROJECT: GalleryLead = {
+  match: "מאגר יסודות",
+  before: yesodot("before", "המערכת הסולארית הצפה במאגר יסודות לפני השטיפה, הפאנלים מאובקים"),
+  after: yesodot("after", "המערכת הסולארית הצפה במאגר יסודות אחרי השטיפה, הפאנלים נקיים"),
+};
 // The photo beside the opening text: two of the crew washing a rooftop system
 const INTRO_PHOTO = {
   src: "/media/crew-spraying-1122.jpg",
@@ -108,7 +120,9 @@ const INTRO_PHOTO = {
 const ABOUT = "אודות-החברה-1";
 // The company, careers and service pages open on a short banner hero (PageHero `banner`); the
 // automatic washing page, a service page too, sets it on its own hero (AutoWash.tsx).
-const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1", "דרושים1"]);
+// The three job pages (the careers page's "הגישו מועמדות"), laid out by jobBands.
+const JOB_PAGES = new Set(["צוות-שטיפת-מערכות-סולאריות1", "מנטר-מערכות-סולאריות", "מנהלת-משרד1"]);
+const BANNER = new Set([ABOUT, ...SERVICE, "תחזוקה-כוללת1", "יזמות-משותפת1", "דרושים1", ...JOB_PAGES]);
 // These heroes also end on a gentle arc, and the page's first section rises over it as a white card
 // (PageHero `arc`, .hero-lift and .hero-card in globals.css).
 const ARC = BANNER;
@@ -176,6 +190,10 @@ const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number
   // A floating solar system on a reservoir at sunset, from the air (chosen by the client, 03.12.2026)
   "אודות-החברה-1": { src: "/media/reservoir-float-960.jpg", srcSet: "/media/reservoir-float-960.jpg 960w", width: 960, height: 541, focus: "70% 50%" },
   "תחזוקה-כוללת1": { src: "/media/roof-inspection-1254.jpg", srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w", width: 1254, height: 1254, focus: "50% 40%" },
+  // The job pages close on the application form the same way, each on a photo of that work
+  "צוות-שטיפת-מערכות-סולאריות1": { src: "/media/crew-spraying-1122.jpg", srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w", width: 1122, height: 1402, focus: "50% 45%" },
+  "מנטר-מערכות-סולאריות": { src: "/media/knowledge-monitor-1671.jpg", srcSet: "/media/knowledge-monitor-960.jpg 960w, /media/knowledge-monitor-1671.jpg 1671w", width: 1671, height: 941, focus: "30% 40%" },
+  "מנהלת-משרד1": { src: "/media/office-team-1920.webp", srcSet: "/media/office-team-960.webp 960w, /media/office-team-1920.webp 1920w", width: 1920, height: 1081, focus: "50% 35%" },
 };
 // The office phone and the email, as beside the home page form.
 const office = headerContact.find((l) => l.href.startsWith("tel:"));
@@ -574,6 +592,39 @@ const JOB_ICONS: Record<string, string[]> = {
   "מנהלת משרד": ["M5 7h14a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 5 7Z", "M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7", "M3.5 12.5h17", "M12 11.5v2"],
 };
 
+/** A job page's details: each part of the job ("תנאי העבודה", "יתרונות העבודה"...), a heading and
+    the list under it, as a light tile; the job's advantages on a white one with check marks. Nothing
+    of the text is dropped: anything else before the form fails the build. */
+function jobBands(html: string, slug: string): Band[] {
+  const parts: { name: string; lines: string[] }[] = [];
+  const PART = /^\s*<h2>([^<]*)<\/h2>\s*<ul>([\s\S]*?)<\/ul>/;
+  let rest = html;
+  for (let m = rest.match(PART); m; m = rest.match(PART)) {
+    parts.push({ name: m[1].trim(), lines: [...m[2].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((l) => l[1].trim()) });
+    rest = rest.slice(m[0].length);
+  }
+  if (!parts.length || rest.trim()) throw new Error(`Job page ${slug}: text the layout would lose: ${text(rest).slice(0, 60)}`);
+  return [
+    {
+      className: "job-details",
+      node: (
+        <div className="job-parts">
+          {parts.map((p) => (
+            <div key={p.name} className={p.name.startsWith("יתרונות") ? "job-part job-part--pro reveal" : "job-part reveal"}>
+              <h2 className="job-part-name">{p.name}</h2>
+              <ul>
+                {p.lines.map((l) => (
+                  <li key={l} dangerouslySetInnerHTML={{ __html: l }} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+  ];
+}
+
 /** The careers page's two sections: the claim, from the paragraph that opens the page, its first
     sentences in navy and its answer in the site's blue; then the job tiles. */
 function jobsBands(block: string, lead: string): Band[] {
@@ -670,14 +721,16 @@ export default function PageSections({ page }: { page: Page }) {
   // There its first sentence stands as the statement and the second becomes its own paragraph; every
   // paragraph before the first H2 keeps its last two words together, so no line ends on a lone word.
   // On the careers page it stands as the page's claim instead (jobsBands).
-  const leadInHero = page.slug !== ABOUT && page.slug !== JOBS;
+  // On a job page it is the old site's "מס' משרה N", not shown, as on the careers page.
+  const leadInHero = page.slug !== ABOUT && page.slug !== JOBS && !JOB_PAGES.has(page.slug);
   if (lead && page.slug === ABOUT) {
     const cut = rest.search(/<h2>/);
     const opening = (lead.replace(/<br>\s*/, "</p><p>") + rest.slice(0, cut)).replace(/ ([^\s<>]+[^\s]*)<\/p>/g, "&nbsp;$1</p>");
     rest = opening + rest.slice(cut);
   }
 
-  const blocks = rest.split(/(?=<h2>)/).filter((b) => b.trim());
+  // A job page's parts stay together as one band of tiles, apart from the form after them
+  const blocks = rest.split(JOB_PAGES.has(page.slug) ? /(?=<h3>)/ : /(?=<h2>)/).filter((b) => b.trim());
   const plain = blocks.length > 6; // long documents (privacy policy) read better as one column
   const forms = page.forms as FormField[][];
 
@@ -691,6 +744,7 @@ export default function PageSections({ page }: { page: Page }) {
   const sections: Band[] = [];
   const add = (key: string, html: string, className?: string) => {
     if (service) sections.push(...serviceBands(html, page));
+    else if (JOB_PAGES.has(page.slug)) sections.push(...jobBands(html, page.slug));
     else sections.push({ className, node: <Blocks key={key} html={html} page={page} /> });
   };
   blocks.forEach((block, i) => {
@@ -846,7 +900,7 @@ export default function PageSections({ page }: { page: Page }) {
   }
 
   return (
-    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : page.slug === DEV ? "inner inner--dev" : page.slug === JOBS ? "inner inner--jobs" : "inner"}>
+    <main id="main" className={plain ? "inner inner--plain" : service ? "inner inner--service" : page.slug === ABOUT ? "inner inner--about" : page.slug === MAINT ? "inner inner--maint" : page.slug === DEV ? "inner inner--dev" : page.slug === JOBS ? "inner inner--jobs" : JOB_PAGES.has(page.slug) ? "inner inner--job" : "inner"}>
       <PageHero
         titleHtml={h1?.[1] ?? page.crumb}
         lead={lead && leadInHero ? <div dangerouslySetInnerHTML={{ __html: lead }} /> : undefined}
@@ -859,7 +913,7 @@ export default function PageSections({ page }: { page: Page }) {
         arc={ARC.has(page.slug)}
       />
       {sections.map((s, i) => {
-        const lift = i === 0 && ARC.has(page.slug);
+        const lift = i === 0 && ARC.has(page.slug) && !JOB_PAGES.has(page.slug);
         const cls = ["page-section", s.className, lift && "hero-lift"].filter(Boolean).join(" ");
         return (
           <section key={i} className={cls}>

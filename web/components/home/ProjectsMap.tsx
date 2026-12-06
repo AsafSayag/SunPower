@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { mapProjects } from "@/content/projectsMap";
-import { OUTLINE, smooth } from "@/lib/israelMap";
+import { KINNERET, OUTLINE, sampled, smooth } from "@/lib/israelMap";
+import type { MapGl } from "@/components/home/israelMapGl";
 
 const COVERAGE_TITLE = "פריסה ארצית: מהגליל ועד אילת";
 const COVERAGE_TEXT =
@@ -14,7 +15,11 @@ const x = (lon: number) => 14 + (lon - 34.2) * 0.853 * S;
 const y = (lat: number) => 14 + (33.38 - lat) * S;
 const W = Math.ceil(x(35.95)) + 14;
 const H = Math.ceil(y(29.45)) + 14;
-const LAND = smooth(OUTLINE, x, y);
+// (the Sea of Galilee cut out of it)
+const LAND = smooth(OUTLINE, x, y) + smooth(KINNERET, x, y);
+// Back from the drawing to the globe, for the 3D map's relief (israelMapGl.ts)
+const lonLat = (px: number, py: number): [number, number] => [34.2 + (px - 14) / (0.853 * S), 33.38 - (py - 14) / S];
+const PINS = mapProjects.map((pr): [number, number] => [x(pr.lon), y(pr.lat)]);
 // The country as a raised relief: the face lifted off the page by DEPTH map units, its side walls
 // built from copies of the shape stepped down and to the east (the light comes from the north-west).
 const DEPTH = 10;
@@ -48,6 +53,52 @@ export default function ProjectsMap() {
   const [place, setPlace] = useState<{ left: number; top: number; mode: "side" | "above" | "below" } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
+  const country = useRef<HTMLDivElement>(null);
+
+  /* The country in 3D (israelMapGl.ts), once the page is up and the map is near the screen: the
+     points then stand where the model shows each place. If WebGL fails, the drawing below stays. */
+  useEffect(() => {
+    const host = country.current;
+    if (!host) return;
+    let gl: MapGl | null = null;
+    let gone = false;
+    const place = () => {
+      if (!gl) return;
+      const at = gl.project(PINS);
+      host.querySelectorAll<HTMLElement>(".pmap-pins > li").forEach((li, i) => {
+        li.style.left = `${at[i].x}px`;
+        li.style.top = `${at[i].y}px`;
+      });
+    };
+    const upgrade = async () => {
+      try {
+        const { createMapGl } = await import("@/components/home/israelMapGl");
+        const made = await createMapGl(host, { W, H, outline: sampled(OUTLINE, x, y), hole: sampled(KINNERET, x, y, 6), smoothUpTo: 27, lonLat, onFrame: place });
+        if (gone) return made.dispose();
+        gl = made;
+        place();
+        host.classList.add("is-gl");
+      } catch {
+        gl = null;
+      }
+    };
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        if (document.readyState === "complete") void upgrade();
+        else window.addEventListener("load", () => void upgrade(), { once: true });
+      },
+      { rootMargin: "800px 0px" },
+    );
+    near.observe(host);
+    return () => {
+      gone = true;
+      near.disconnect();
+      gl?.dispose();
+      host.classList.remove("is-gl");
+    };
+  }, []);
   const id = useId();
   const uid = `pm${id.replace(/[^a-zA-Z0-9]/g, "")}`; // for the SVG's own gradients and filters
 
@@ -125,7 +176,7 @@ export default function ProjectsMap() {
       </div>
 
       <div className="pmap-stage reveal" ref={stage}>
-        <div className="pmap-country" style={{ aspectRatio: `${W} / ${H}` }}>
+        <div className="pmap-country" ref={country} style={{ aspectRatio: `${W} / ${H}` }}>
           <svg className="pmap-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
             <defs>
               {/* the face: turquoise on the coastal plain in the south-west, deeper blue to the north-east */}
@@ -151,12 +202,12 @@ export default function ProjectsMap() {
               </filter>
             </defs>
             {/* its soft shadow on the page, then the side walls, then the face with a light rim */}
-            <path d={LAND} className="pmap-shadow" transform={`translate(${DEPTH * 0.9} ${DEPTH * 1.8})`} filter={`url(#${uid}-shadow)`} />
+            <path fillRule="evenodd" d={LAND} className="pmap-shadow" transform={`translate(${DEPTH * 0.9} ${DEPTH * 1.8})`} filter={`url(#${uid}-shadow)`} />
             {WALL.map((k) => (
-              <path key={k} d={LAND} fill={`url(#${uid}-wall)`} transform={`translate(${(k * 0.4).toFixed(1)} ${k})`} />
+              <path fillRule="evenodd" key={k} d={LAND} fill={`url(#${uid}-wall)`} transform={`translate(${(k * 0.4).toFixed(1)} ${k})`} />
             ))}
-            <path d={LAND} fill={`url(#${uid}-face)`} filter={`url(#${uid}-relief)`} />
-            <path d={LAND} className="pmap-land" />
+            <path fillRule="evenodd" d={LAND} fill={`url(#${uid}-face)`} filter={`url(#${uid}-relief)`} />
+            <path fillRule="evenodd" d={LAND} className="pmap-land" />
           </svg>
 
           <ul className="pmap-pins">

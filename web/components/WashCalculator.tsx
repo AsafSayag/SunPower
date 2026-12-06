@@ -29,7 +29,7 @@ export default function WashCalculator() {
           <input
             id="washRange"
             type="range"
-            dir="ltr" // 1 on the left, 1,000 on the right, as the scale under it reads
+            dir="ltr" // the smallest value on the left, as a number line reads
             min={MIN}
             max={MAX}
             step={STEP}
@@ -37,10 +37,6 @@ export default function WashCalculator() {
             aria-labelledby="wash-calc-title"
             onChange={(e) => setKw(Number(e.target.value))}
           />
-        </div>
-        <div className="calc-scale" aria-hidden="true">
-          <span>{fmt.format(MIN)}</span>
-          <span>{fmt.format(MAX)}</span>
         </div>
       </div>
       <div className="calc-output">

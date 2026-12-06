@@ -8,13 +8,17 @@ import { useEffect, useRef, type ReactNode } from "react";
     - Wide screens ("time"): each time the steps come into view the dots light from right to left, one
       beat apart; when they leave the screen they reset, so the next visit plays it again.
     - Phones ("scroll"): each dot glows once a reading line two thirds down the screen reaches it.
-    Without script, and for visitors who asked for less motion, the steps are simply lit. */
-export default function StepTrack({ className, children }: { className?: string; children: ReactNode }) {
+    Without script, and for visitors who asked for less motion, the steps are simply lit.
+    With `line` (the home page's "why choose us") one line joins the dots: across from the first dot
+    to the last on wide screens, filling as the dots light; down the side on phones, filled to the
+    reading line as it scrolls. */
+export default function StepTrack({ className, line, children }: { className?: string; line?: boolean; children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = track.current!;
+    const bar = el.querySelector<HTMLElement>(":scope > .why-line");
     const steps = [...el.querySelectorAll<HTMLElement>(".why-step")];
     const dots = steps.map((s) => s.querySelector<HTMLElement>(".why-dot")!);
     const wide = window.matchMedia("(min-width: 62rem)");
@@ -37,6 +41,13 @@ export default function StepTrack({ className, children }: { className?: string;
       const update = () => {
         frame = 0;
         const read = window.innerHeight * 0.66;
+        if (bar) {
+          const first = mid(dots[0]);
+          const last = mid(dots[dots.length - 1]);
+          bar.style.top = `${first - el.getBoundingClientRect().top}px`;
+          bar.style.height = `${last - first}px`;
+          el.style.setProperty("--p", Math.min(1, Math.max(0, (read - first) / (last - first))).toFixed(3));
+        }
         dots.forEach((d, i) => steps[i].toggleAttribute("data-on", mid(d) <= read));
       };
       const queue = () => {
@@ -49,6 +60,8 @@ export default function StepTrack({ className, children }: { className?: string;
         cancelAnimationFrame(frame);
         window.removeEventListener("scroll", queue);
         window.removeEventListener("resize", queue);
+        if (bar) bar.style.top = bar.style.height = "";
+        el.style.removeProperty("--p");
         steps.forEach((s) => s.removeAttribute("data-on"));
       };
     };
@@ -70,6 +83,11 @@ export default function StepTrack({ className, children }: { className?: string;
 
   return (
     <div className={className ? `why-track ${className}` : "why-track"} ref={track}>
+      {line && (
+        <div className="why-line" aria-hidden="true">
+          <span />
+        </div>
+      )}
       {children}
     </div>
   );

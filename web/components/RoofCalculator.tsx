@@ -32,7 +32,7 @@ export default function RoofCalculator() {
           <input
             id="roofRange"
             type="range"
-            dir="ltr" // 100 on the left, 10,000 on the right, as the scale under it reads
+            dir="ltr" // the smallest value on the left, as a number line reads
             min={MIN}
             max={MAX}
             step={STEP}
@@ -40,10 +40,6 @@ export default function RoofCalculator() {
             aria-labelledby="roof-calc-title"
             onChange={(e) => setSqm(Number(e.target.value))}
           />
-        </div>
-        <div className="calc-scale" aria-hidden="true">
-          <span>{fmt.format(MIN)}</span>
-          <span>{fmt.format(MAX)}</span>
         </div>
       </div>
       <div className="calc-output">

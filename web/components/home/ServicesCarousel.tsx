@@ -11,12 +11,12 @@ import type { Img } from "@/lib/site";
    films (public/embeds/sp3d.html, one page with a scene per ?v=) run only in the middle; at the sides
    they are still frames, so the page never draws more than one film at a time. */
 
-type Film = { key: string; title: string; scene: "i1" | "r1"; poster: string; alt: string };
+type Film = { key: string; title: string; scene: "t2" | "r1"; poster: string; alt: string };
 type Slide = { key: "anot"; title: string } | Film;
 
 const SLIDES: Slide[] = [
   { key: "anot", title: "שטיפת מאגר ענות" },
-  { key: "drone", title: "סריקה תרמית ברחפן", scene: "i1", poster: "/embeds/poster-drone.jpg", alt: "רחפן עם מצלמה תרמית סורק שולחן פאנלים סולאריים" },
+  { key: "drone", title: "סריקה תרמית ברחפן", scene: "t2", poster: "/embeds/poster-drone.jpg", alt: "רחפן עם מצלמה תרמית סורק שולחן פאנלים סולאריים" },
   { key: "panel", title: "החלפת פאנל שבור", scene: "r1", poster: "/embeds/poster-panel.jpg", alt: "פאנל סולארי שבור מוחלף בפאנל זהה בשדה סולארי" },
 ];
 const N = SLIDES.length;
