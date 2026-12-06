@@ -54,29 +54,6 @@ export default function KnowledgeHub() {
         }
       />
 
-      {/* A white card that rises over the hero's arc: the way into the three parts of the page */}
-      <nav className="hub-jump hero-lift" aria-label="בעמוד הזה">
-        <div className="container-x">
-          <ul>
-            <li>
-              <a href="#hub-articles">
-                <strong>{articles.length}</strong> מאמרים
-              </a>
-            </li>
-            <li>
-              <a href="#hub-questions">
-                <strong>{questions.length}</strong> שאלות ותשובות
-              </a>
-            </li>
-            <li>
-              <a href="#hub-glossary">
-                <strong>{terms.length}</strong> מונחים במילון
-              </a>
-            </li>
-          </ul>
-        </div>
-      </nav>
-
       <section className="page-section" aria-labelledby="hub-articles">
         <div className="container-x">
           <h2 id="hub-articles" className="h2 heading-accent heading-accent--center">
