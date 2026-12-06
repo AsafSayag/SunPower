@@ -1042,6 +1042,21 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    blue. Then the jobs as light tiles, each under its line icon, its tags as small pills and the
    button at the foot, level across the row; the whole tile is the link. */
 .jobs-open { padding-block-end: 0; }
+/* A job page (the careers page's "הגישו מועמדות"): under the hero, the parts of the job as light
+   tiles side by side, its advantages on a white one marked with checks, then the application form
+   as the service pages' glass card on a photo. */
+.job-parts { display: grid; gap: clamp(1rem, 2vw, 1.5rem); max-width: 72rem; margin-inline: auto; }
+@media (min-width: 40rem) { .job-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* every part of the job on one row, three or four alike */
+@media (min-width: 72rem) { .job-parts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+.job-part { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); padding: clamp(1.35rem, 2.6vw, 1.9rem); }
+.job-part--pro { background: #fff; border-color: color-mix(in srgb, var(--accent-500) 45%, var(--tile-line)); }
+.job-part-name { margin: 0 0 0.9rem; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.1rem, 1.6vw, 1.25rem); line-height: 1.3; color: var(--navy-900); }
+.job-part ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.job-part li { position: relative; padding-inline-start: 1.5rem; color: var(--ink-700); line-height: 1.55; }
+.job-part li::before { content: ""; position: absolute; inset-inline-start: 0.1rem; top: 0.62em; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--accent-500); }
+.job-part--pro li::before { top: 0.45em; width: 0.65rem; height: 0.36rem; border-radius: 0; background: none; border-left: 2px solid var(--accent-700); border-bottom: 2px solid var(--accent-700); rotate: -45deg; }
+.job-part a { color: var(--accent-700); }
 /* The careers claim on a card over the hero's arc: narrower than the column and its words a step
    smaller, so the card sits in proportion to the hero instead of spanning the whole page */
 .jobs-open .hero-card { max-width: 60rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.5rem); }
@@ -1384,9 +1399,19 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .service-contact .lead-form .accept input { accent-color: var(--accent-400); }
 .service-contact .lead-form .btn { background: #fff; border-color: #fff; color: var(--navy-950); box-shadow: none; }
 @media (hover: hover) { .service-contact .lead-form .btn:hover { background: var(--accent-400); border-color: var(--accent-400); } }
+/* The job pages' application form also has a choice, a notes box and a CV upload: the same white
+   outline on the glass, across the card; the upload keeps its name in view, its button a white pill. */
+.service-contact .lead-form :is(select, textarea) { font-size: 1rem; font-size-adjust: var(--type-adjust); background-color: transparent; border: 1px solid rgba(255, 255, 255, 0.85); color: #fff; }
+.service-contact .lead-form select { appearance: none; padding-inline-end: 2.6rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.1rem center; }
+.service-contact .lead-form select option { color: var(--navy-950); }
+.service-contact .lead-form textarea::placeholder { color: rgba(255, 255, 255, 0.82); }
+.service-contact .lead-form :is(select, textarea):focus { background-color: rgba(255, 255, 255, 0.1); border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18); }
+.service-contact .lead-form label:has(> input[type="file"]) { font-size: 0.95rem; font-weight: 600; gap: 0.45rem; color: #fff; }
+.service-contact .lead-form input[type="file"] { padding: 0.45rem; border-style: dashed; font-size: 0.9rem; color: rgba(255, 255, 255, 0.85); }
+.service-contact .lead-form input[type="file"]::file-selector-button { margin-inline-end: 0.75rem; padding: 0.45rem 1.1rem; border: 0; border-radius: 999px; background: #fff; color: var(--navy-950); font: inherit; font-weight: 700; cursor: pointer; }
 @media (min-width: 36rem) {
   .service-contact .lead-form { grid-template-columns: 1fr 1fr; }
-  .service-contact .lead-form > :is(.accept, button, [role="status"], label:has(> input[type="email"])) { grid-column: 1 / -1; }
+  .service-contact .lead-form > :is(.accept, button, [role="status"], label:has(> :is(input[type="email"], input[type="file"], select, textarea))) { grid-column: 1 / -1; }
 }
 @media (min-width: 56rem) {
   /* the photo is placed by the section: from the slant to the edge of the screen, the band's full height */
