@@ -937,6 +937,9 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .dev-model--rental { --tone: var(--accent-500); --tone-ink: var(--accent-700); }
 /* Its button under the opening text */
 .claim-grid .prose .dev-open-cta { margin-block-start: 1.5rem; }
+/* Its claim, longer than the maintenance page's, in the size of the washing pages' opening line
+   (.service-intro .service-lead) */
+.dev-open .claim-large { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
 /* The two ways, side by side (stacked on a phone), each a light tile whose heading, ticks and closing
    line take its blue: whom it suits, its three points with a tick, its closing line at the foot */
 .dev-models-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); grid-template-columns: minmax(0, 1fr); }
