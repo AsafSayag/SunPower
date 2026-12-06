@@ -401,6 +401,10 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
    enough for the heading to sit on one line and the intro on two. */
 .safety-film { position: relative; isolation: isolate; overflow: clip; background: var(--navy-950); color: #fff; display: flex; align-items: center; padding-block: clamp(2.5rem, 4vw, 3.5rem); }
 .safety-film > .container-x { width: 100%; }
+/* Wide screens: the band is never wider than about 2.3:1, so the film (16:9, under the 8% parallax
+   overscan) keeps its middle 78% of height at any width. The film's top (the "2 מטר" caption) and its
+   bottom (the team) stay in view on wide desktops instead of being cropped off. */
+@media (min-width: 48rem) { .safety-film { min-height: 44vw; } }
 .safety-media { position: absolute; inset: 0; z-index: -1; overflow: clip; }
 .safety-media-inner { position: absolute; inset: -8% 0; will-change: translate; }
 .safety-media img, .safety-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 40%; display: block; }
