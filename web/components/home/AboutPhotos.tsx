@@ -41,7 +41,8 @@ export default function AboutPhotos() {
     <div ref={ref} className="about-photo reveal" data-second={second || undefined}>
       {PHOTOS.map((p, i) => (
         <picture key={p.name}>
-          <source type="image/avif" srcSet={`/media/${p.name}.avif`} />
+          {/* An 800px copy for phones (about a fifth of the full one), the full photo for wide screens */}
+          <source type="image/avif" srcSet={`/media/${p.name}-800.avif 800w, /media/${p.name}.avif ${p.width}w`} sizes="(min-width: 62rem) 45vw, 92vw" />
           {/* Screen readers hear only the photo on show */}
           <img aria-hidden={(i === 1) !== second || undefined} src={`/media/${p.name}.jpg`} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" style={{ objectPosition: p.focus }} />
         </picture>

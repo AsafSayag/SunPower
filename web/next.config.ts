@@ -3,8 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The old WordPress site serves every page with a trailing slash; keep it identical.
   trailingSlash: true,
-  // Put the (small) stylesheet inside the HTML so first paint does not wait for a second request.
-  experimental: { inlineCss: true },
+  // The stylesheet stays a file of its own (inlineCss off). Inlined, the site's whole CSS went into
+  // every page three times (the <style> and twice in the React data): 107KB of compressed HTML on the
+  // home page against 26KB now, plus a 26KB stylesheet the browser keeps for every later page.
+  // Measured on 06.12.2026: phone LCP 4.14s -> 3.98s on the home page, 3.45s -> 3.15s on contact.
+  experimental: { inlineCss: false },
   images: {
     formats: ["image/avif", "image/webp"],
     // Uploaded media never changes under the same name, so optimized copies can be kept for a year.

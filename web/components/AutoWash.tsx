@@ -1,6 +1,7 @@
 import LeadForm from "@/components/LeadForm";
 import type { FormField } from "@/lib/forms";
 import type { Page } from "@/lib/site";
+import MediaImg from "@/components/MediaImg";
 
 /* The automatic washing page, laid out as a product page: an opening film of the sprinklers at work,
    what the system is (the text beside the rooftop photo), why (the benefits and the field photos
@@ -76,7 +77,10 @@ function WashFilm() {
   return (
     <div className="page-hero-media wash-film" data-parallax="hero">
       <picture>
+        {/* AVIF first: about a quarter of the JPEG's weight; the JPEGs stay for browsers without it */}
+        <source media="(max-width: 47.99rem)" type="image/avif" srcSet="/video/autowash-poster-mobile.avif" />
         <source media="(max-width: 47.99rem)" srcSet="/video/autowash-poster-mobile.jpg" />
+        <source type="image/avif" srcSet="/video/autowash-poster-1800.avif" />
         <img src="/video/autowash-poster-1800.jpg" alt="ממטרות מערכת השטיפה האוטומטית מתיזות מים על פאנלים סולאריים" width={1800} height={440} fetchPriority="high" decoding="async" />
       </picture>
       <video muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1}>
@@ -95,8 +99,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
   const [p1, p2, p3] = [t.photos[1], t.photos[3], t.photos[2]];
   const photo = (p: { src: string; srcSet?: string; alt: string }, area: string) => (
     <figure key={p.src} className="wash-tile wash-tile--photo reveal" style={{ "--area": area } as React.CSSProperties}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={p.src} srcSet={p.srcSet || undefined} sizes="(max-width: 47.99rem) 100vw, (max-width: 61.99rem) 50vw, 33vw" alt={p.alt} width={600} height={800} loading="lazy" decoding="async" />
+      <MediaImg src={p.src} srcSet={p.srcSet || undefined} sizes="(max-width: 47.99rem) 100vw, (max-width: 61.99rem) 50vw, 33vw" alt={p.alt} width={600} height={800} loading="lazy" decoding="async" />
     </figure>
   );
   const benefit = (i: number) => {
@@ -131,8 +134,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
           <div className="hero-card">
             <p className="wash-how-text reveal" dangerouslySetInnerHTML={{ __html: t.how }} />
             <figure className="wash-intro-photo reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ROOFTOP.src} srcSet={ROOFTOP.srcSet} sizes="(max-width: 61.99rem) 100vw, 50vw" alt={ROOFTOP.alt} width={1122} height={1402} loading="lazy" decoding="async" />
+              <MediaImg src={ROOFTOP.src} srcSet={ROOFTOP.srcSet} sizes="(max-width: 61.99rem) 100vw, 50vw" alt={ROOFTOP.alt} width={1122} height={1402} loading="lazy" decoding="async" />
             </figure>
           </div>
         </div>
@@ -186,8 +188,7 @@ export default function AutoWash({ page, forms, related, formId }: { page: Page;
           form card starting on the photo and running below it. */}
       <section className="contact-stage wash-contact">
         <div className="contact-photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/roof-wide-1920.webp" srcSet="/media/roof-wide-960.webp 960w, /media/roof-wide-1920.webp 1920w" sizes="100vw" alt="" style={{ objectPosition: "12% 45%" }} width={1920} height={1080} loading="lazy" decoding="async" />
+          <MediaImg src="/media/roof-wide-1920.webp" srcSet="/media/roof-wide-960.webp 960w, /media/roof-wide-1920.webp 1920w" sizes="100vw" alt="" style={{ objectPosition: "12% 45%" }} width={1920} height={1080} loading="lazy" decoding="async" />
         </div>
         <div className="contact-intro">
           <p className="wash-contact-title reveal" dangerouslySetInnerHTML={{ __html: t.formIntro[0] }} />

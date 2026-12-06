@@ -60,7 +60,7 @@ export default function HeroVideo() {
       {/* Over the film: the logo and the slogan rising in one after the other (globals.css, .hero-film-*). */}
       <div className="hero-film-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light.png" alt="SunPower" width={766} height={246} fetchPriority="high" />
+        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light-520.webp" alt="SunPower" width={766} height={246} fetchPriority="high" />
         <p className="hero-film-slogan" lang="en" dir="ltr">
           <span>We keep the sun working</span> <span>for you.</span>
         </p>

@@ -47,6 +47,15 @@ const RAYS = Array.from({ length: 260 }, (_, i) => {
 export function ScrubFrame({ before, after, clean, onScrub, className = "" }: { before: Img; after: Img; clean: number; onScrub: (v: number) => void; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const scrub = useRef(onScrub);
+  /* The two photos (about 160KB each) sit far down the home page. They load lazily as plain images,
+     and the drawing takes the same files only once both are in, so they do not compete with the
+     opening on a phone. Until then the plain images show the same picture. */
+  const [loaded, setLoaded] = useState({ after: false, before: false });
+  const markLoaded = (key: "after" | "before") => setLoaded((was) => (was[key] ? was : { ...was, [key]: true }));
+  const seen = (key: "after" | "before") => (el: HTMLImageElement | null) => {
+    if (el?.complete && el.naturalWidth) markLoaded(key); // loaded before the page came to life
+  };
+  const ready = loaded.after && loaded.before;
   useEffect(() => {
     scrub.current = onScrub;
   });
@@ -91,9 +100,9 @@ export function ScrubFrame({ before, after, clean, onScrub, className = "" }: { 
           <image>s, so each file loads once; "before" on top, as the scrub starts from it.
           They carry the alt text, and the drawing is hidden from screen readers. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={after.src} alt={after.alt} width={W} height={H} decoding="async" />
+      <img ref={seen("after")} src={after.src} alt={after.alt} width={W} height={H} loading="lazy" decoding="async" onLoad={() => markLoaded("after")} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={before.src} alt={before.alt} width={W} height={H} decoding="async" />
+      <img ref={seen("before")} src={before.src} alt={before.alt} width={W} height={H} loading="lazy" decoding="async" onLoad={() => markLoaded("before")} />
       <svg className="ba-scrub" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           {/* The clean part: everything above the bristles, with a soft edge. */}
@@ -132,8 +141,8 @@ export function ScrubFrame({ before, after, clean, onScrub, className = "" }: { 
           </mask>
         </defs>
 
-        <image href={before.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
-        <image href={after.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" mask="url(#scrub-mask)" />
+        {ready && <image href={before.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" />}
+        {ready && <image href={after.src} width={W} height={H} preserveAspectRatio="xMidYMid slice" mask="url(#scrub-mask)" />}
 
         {working && (
           <g transform={`translate(0 ${bar.toFixed(1)})`} aria-hidden="true">

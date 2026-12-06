@@ -3,12 +3,14 @@ import { footerGroups, getPage } from "@/lib/site";
 import PanelFilm from "./PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
-    (a smaller and a larger file each). Keyed by the service page's slug. */
-const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string; filmFocus?: string }> = {
+    (a smaller and a larger file each, and AVIF copies at about a third of the weight, so the
+    photos further down do not slow the opening on a phone). Keyed by the service page's slug. */
+const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus?: string; film?: string; filmFocus?: string }> = {
   // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
   "שטיפת-מערכות-סולאריות": {
     src: "/media/crew-spraying-1122.jpg",
     srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
+    avif: "/media/crew-spraying-640.avif 640w, /media/crew-spraying-900.avif 900w, /media/crew-spraying-1122.avif 1122w",
     focus: "28% 55%",
     // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
     // original file as it came, 640×368, shown upright: it fills the tall column (as far out as it
@@ -20,6 +22,7 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
   "מערכת-שטיפה-אוטומטית": {
     src: "/media/auto-sprinkler-1122.jpg",
     srcSet: "/media/auto-sprinkler-640.jpg 640w, /media/auto-sprinkler-1122.jpg 1122w",
+    avif: "/media/auto-sprinkler-640.avif 640w, /media/auto-sprinkler-900.avif 900w, /media/auto-sprinkler-1122.avif 1122w",
     focus: "55% 55%",
     // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
     // original file as it came, 1080×1350)
@@ -29,6 +32,7 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
   "תחזוקה-כוללת1": {
     src: "/media/roof-inspection-1254.jpg",
     srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w",
+    avif: "/media/roof-inspection-640.avif 640w, /media/roof-inspection-900.avif 900w, /media/roof-inspection-1254.avif 1254w",
     focus: "55% 45%",
     // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
     // original file as it came, 640×368)
@@ -37,6 +41,7 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film
   "יזמות-משותפת1": {
     src: "/media/reservoir-sunny-1672.webp",
     srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
+    avif: "/media/reservoir-sunny-640.avif 640w, /media/reservoir-sunny-960.avif 960w, /media/reservoir-sunny-1672.avif 1672w",
     // Played while the column is open, on desktop (supplied by the client, 06.12.2026: a floating
     // system on a reservoir; 1920×1080, re-encoded from 20 MB to 6 MB at the same size)
     film: "/video/development-hover-1080.mp4",
@@ -69,18 +74,20 @@ export default function ServicePanels() {
             <Link href={s.href}>
               {s.photo && (
                 <span className="sp-panel-media" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={s.photo.src}
-                    srcSet={s.photo.srcSet}
-                    sizes="(min-width: 62rem) 50vw, 100vw"
-                    alt=""
-                    width={1920}
-                    height={1080}
-                    loading="lazy"
-                    decoding="async"
-                    style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
-                  />
+                  <picture>
+                    {s.photo.avif && <source type="image/avif" srcSet={s.photo.avif} sizes="(min-width: 62rem) 50vw, 100vw" />}
+                    <img
+                      src={s.photo.src}
+                      srcSet={s.photo.srcSet}
+                      sizes="(min-width: 62rem) 50vw, 100vw"
+                      alt=""
+                      width={1920}
+                      height={1080}
+                      loading="lazy"
+                      decoding="async"
+                      style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
+                    />
+                  </picture>
                   {s.photo.film && <PanelFilm src={s.photo.film} focus={s.photo.filmFocus} />}
                 </span>
               )}

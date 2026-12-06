@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { stillMotion } from "@/lib/a11y";
+import MediaImg from "@/components/MediaImg";
 
 export type Founder = { name: string; role: string; bio: string[]; photo: string; alt: string };
 
@@ -78,8 +79,7 @@ export default function Founders({ people }: { people: Founder[] }) {
             <span className="founder-frame" aria-hidden="true" />
             <div className="founder-body">
               <div className="founder-photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <MediaImg
                   src={`/media/${f.photo}-1120.webp`}
                   srcSet={`/media/${f.photo}-560.webp 560w, /media/${f.photo}-1120.webp 1120w`}
                   sizes="(min-width: 48rem) 28rem, 90vw"

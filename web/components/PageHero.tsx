@@ -6,6 +6,41 @@ import SafetyFilm from "@/components/home/SafetyFilm";
     `shade: "black"` lays a black gradient over it instead of the navy one, for bright photos. */
 export type HeroImage = { name: string; alt: string; focus?: string; shade?: "black"; jpg?: number };
 
+/** The files of a hero photo: the JPEG/WebP pair as before, and AVIF copies of both sizes
+    (<name>-960.avif, <name>-<large>.avif), a third to a half lighter, which every current browser
+    takes first. The photo is each page's main image, so its weight decides how fast a phone shows it. */
+export function heroFiles(image: HeroImage) {
+  const large = image.jpg ?? 1920;
+  return {
+    src: image.jpg ? `/media/${image.name}-${image.jpg}.jpg` : `/media/${image.name}-1920.webp`,
+    srcSet: image.jpg ? `/media/${image.name}-960.jpg 960w, /media/${image.name}-${image.jpg}.jpg ${image.jpg}w` : `/media/${image.name}-960.webp 960w, /media/${image.name}-1920.webp 1920w`,
+    avif: `/media/${image.name}-960.avif 960w, /media/${image.name}-${large}.avif ${large}w`,
+    width: large,
+    height: image.jpg ? Math.round((image.jpg * 9) / 16) : 1080,
+  };
+}
+
+/** A hero photo: AVIF first, the JPEG/WebP for browsers without it. High fetch priority. */
+export function HeroPicture({ image }: { image: HeroImage }) {
+  const f = heroFiles(image);
+  return (
+    <picture>
+      <source type="image/avif" srcSet={f.avif} sizes="100vw" />
+      <img
+        src={f.src}
+        srcSet={f.srcSet}
+        sizes="100vw"
+        alt={image.alt}
+        width={f.width}
+        height={f.height}
+        fetchPriority="high"
+        decoding="async"
+        style={image.focus ? { objectPosition: image.focus } : undefined}
+      />
+    </picture>
+  );
+}
+
 type Props = {
   title?: string;
   titleHtml?: string;
@@ -36,18 +71,7 @@ export default function PageHero({ title, titleHtml, lead, meta, statementHtml, 
         <SafetyFilm cut="aerial" eager />
       ) : image ? (
         <div className="page-hero-media" data-parallax="hero">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={image.jpg ? `/media/${image.name}-${image.jpg}.jpg` : `/media/${image.name}-1920.webp`}
-            srcSet={image.jpg ? `/media/${image.name}-960.jpg 960w, /media/${image.name}-${image.jpg}.jpg ${image.jpg}w` : `/media/${image.name}-960.webp 960w, /media/${image.name}-1920.webp 1920w`}
-            sizes="100vw"
-            alt={image.alt}
-            width={image.jpg ?? 1920}
-            height={image.jpg ? Math.round((image.jpg * 9) / 16) : 1080}
-            fetchPriority="high"
-            decoding="async"
-            style={image.focus ? { objectPosition: image.focus } : undefined}
-          />
+          <HeroPicture image={image} />
         </div>
       ) : (
         <HeroField />

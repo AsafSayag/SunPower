@@ -1,3 +1,5 @@
+import MediaImg from "@/components/MediaImg";
+
 export type ServiceItem = { title: string; text: string; photo: { src: string; srcSet: string } };
 
 /** A page's service cards as light tiles, each with its photo, name and text always in view (no
@@ -9,8 +11,7 @@ export default function ServiceBento({ items }: { items: ServiceItem[] }) {
     <ul className="svc-bento">
       {items.map((it) => (
         <li key={it.title} className="svc-bento-tile reveal">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={it.photo.src} srcSet={it.photo.srcSet} sizes="(min-width: 62rem) 50vw, (min-width: 48rem) 50vw, 100vw" alt="" loading="lazy" decoding="async" />
+          <MediaImg src={it.photo.src} srcSet={it.photo.srcSet} sizes="(min-width: 62rem) 50vw, (min-width: 48rem) 50vw, 100vw" alt="" loading="lazy" decoding="async" />
           <div className="svc-bento-text">
             <h3 className="h3">{it.title}</h3>
             <p>{it.text}</p>
