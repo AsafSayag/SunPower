@@ -296,15 +296,18 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .hero-film > picture img, .hero-film > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
-/* Brand over the film: the logo and the slogan rise in one after the other. A soft shade in the middle keeps them legible over any frame. */
+/* Brand over the film: the logo and the slogan's first line rise together, then its last words
+   ("for you.", in the logo's green) on a line of their own, a beat later; each a slow, short fade
+   up. A soft shade in the middle keeps them legible over any frame. */
 .hero-film::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(14, 31, 56, 0.55), rgba(14, 31, 56, 0.25) 70%, rgba(14, 31, 56, 0.15)); }
 .hero-film-brand { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 2.4vw, 1.75rem); padding-inline: var(--gutter); text-align: center; color: #fff; }
-.hero-film-logo { width: clamp(7.5rem, 12vw, 11rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1s var(--ease-brand) 0.2s both; }
+.hero-film-logo { width: clamp(7.5rem, 12vw, 11rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1.4s var(--ease-soft) 0.25s both; }
 .hero-film-slogan { margin: 0; font-family: var(--font-slogan), "Arial Narrow", sans-serif; font-size-adjust: none; font-weight: 400; font-size: clamp(2.1rem, 4.4vw, 5rem); line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35); }
-.hero-film-slogan span { display: inline-block; animation: brandRise 1s var(--ease-brand) 0.45s both; }
-.hero-film-slogan span + span { animation-delay: 0.65s; color: var(--leaf-500); }
-@media (max-width: 36rem) { .hero-film-slogan span { display: block; } }
-@keyframes brandRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.hero-film-slogan span { display: inline-block; animation: brandRise 1.4s var(--ease-soft) 0.25s both; }
+.hero-film-slogan span + span { display: block; margin-block-start: 0.12em; animation-delay: 0.85s; color: var(--leaf-500); }
+/* A slow, quiet rise: a short way up as it fades in, easing out over most of its time */
+.hero-film-brand { --ease-soft: cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes brandRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .hero-film-logo, .hero-film-slogan span { animation: none; }
 }
