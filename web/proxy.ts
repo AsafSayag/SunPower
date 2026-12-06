@@ -44,7 +44,7 @@ function pagePath(slug: string) {
 
 export function proxy(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("p") ?? request.nextUrl.searchParams.get("page_id");
-  if (id && request.nextUrl.pathname === "/" && id in PAGE_IDS) {
+  if (id && request.nextUrl.pathname === "/" && Object.hasOwn(PAGE_IDS, id)) {
     return NextResponse.redirect(new URL(pagePath(PAGE_IDS[id]), request.url), 301);
   }
   let path = request.nextUrl.pathname;
@@ -53,8 +53,10 @@ export function proxy(request: NextRequest) {
   } catch {
     return NextResponse.next();
   }
-  const target = OLD_SLUGS[path.replace(/^\/|\/$/g, "")];
-  if (!target) return NextResponse.next();
+  // Own keys only: words like "constructor" or "__proto__" are not old addresses.
+  const key = path.replace(/^\/|\/$/g, "");
+  if (!Object.hasOwn(OLD_SLUGS, key)) return NextResponse.next();
+  const target = OLD_SLUGS[key];
   return NextResponse.redirect(new URL(pagePath(target), request.url), 301);
 }
 

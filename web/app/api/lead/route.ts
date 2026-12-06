@@ -19,11 +19,37 @@ function tooMany(ip: string) {
 const PAGE_NAMES = new Set(pages.map((p) => p.slug || "דף הבית"));
 const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
 
+// Browsers send Origin with every form post. A post from another site, or a script that leaves it
+// out, is refused. Compared with the host the request came to, so preview addresses work as well.
+function sameSite(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+// Every site form asks for a phone or an email; at least one of them must be usable.
+const PHONE = /^\+?[\d\s\-().]{9,20}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function hasContact(fields: [string, string][]) {
+  return fields.some(([k, v]) =>
+    k.includes("טלפון") ? PHONE.test(v) && v.replace(/\D/g, "").length >= 9 : k.includes("מייל") ? EMAIL.test(v) : false,
+  );
+}
+
+// An outside service that does not answer must not hold the visitor's form.
+const WEBHOOK_TIMEOUT_MS = 10_000;
+
 /* Receives every site form. Delivery, in order of preference:
    1. email through the business mailbox (SMTP_USER / SMTP_PASSWORD)
    2. a webhook (LEAD_WEBHOOK_URL), kept for a future CRM
    With neither configured the request is refused, never dropped silently. */
 export async function POST(request: Request) {
+  if (!sameSite(request)) return Response.json({ error: "forbidden" }, { status: 403 });
   let data: FormData;
   try {
     data = await request.formData();
@@ -48,6 +74,7 @@ export async function POST(request: Request) {
     if (fields.length >= 20) break;
   }
   if (!fields.length) return Response.json({ error: "empty" }, { status: 400 });
+  if (!hasContact(fields)) return Response.json({ error: "contact_required" }, { status: 400 });
 
   const upload = data.get("file");
   let file: { name: string; data: Buffer } | undefined;
@@ -70,7 +97,7 @@ export async function POST(request: Request) {
       out.set("page", page);
       out.set("submittedAt", new Date().toISOString());
       for (const [k, v] of fields) out.set(k, v);
-      const res = await fetch(hook, { method: "POST", body: out });
+      const res = await fetch(hook, { method: "POST", body: out, signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS) });
       if (!res.ok && !mailConfigured()) throw new Error(`webhook ${res.status}`);
     }
   } catch (err) {

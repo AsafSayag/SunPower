@@ -125,8 +125,12 @@ boundary = "----launchcheck"
 def form(fields):
     return ("".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields) + f"--{boundary}--\r\n").encode()
 ct = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
-st, _, body = fetch(BASE + "/api/lead/", "POST", form([("page", "launch-check"), ("field:name", "check")]), ct)
+# Sent as a browser on the site would send it (with its Origin), so the consent check is reached.
+origin = {**ct, "Origin": urllib.parse.urlsplit(BASE).scheme + "://" + urllib.parse.urlsplit(BASE).netloc}
+st, _, body = fetch(BASE + "/api/lead/", "POST", form([("page", "launch-check"), ("field:name", "check")]), origin)
 check("form endpoint refuses a submission without consent", st == 400 and b"consent_required" in body, f"{st} {body[:80]!r}")
+st, _, body = fetch(BASE + "/api/lead/", "POST", form([("page", "launch-check"), ("accepted", "yes")]), ct)
+check("form endpoint refuses a post without the site's Origin", st == 403, f"{st} {body[:80]!r}")
 print("       (a real submission is not sent by this script: send one by hand and confirm it arrives)")
 
 section("Security headers")

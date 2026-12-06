@@ -31,6 +31,20 @@ function subscribe(onChange: () => void) {
 
 let sessionChoice: Choice | null = null;
 
+/* Google Analytics cookies (_ga, _ga_<id>, _gid, _gat...) left from an earlier consent. GA writes them
+   on the widest domain it can (.sun-power.co.il), so each one is expired on this host and every parent. */
+function clearAnalyticsCookies() {
+  const names = document.cookie
+    .split(";")
+    .map((c) => c.split("=")[0].trim())
+    .filter((n) => /^(_ga|_gid|_gat)/.test(n));
+  const parts = window.location.hostname.split(".");
+  const domains = [""];
+  for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join(".")}`);
+  for (const name of names)
+    for (const domain of domains) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+}
+
 function choose(choice: "accepted" | "declined") {
   // Analytics already running on this page cannot be unloaded: a refusal after consent reloads the page.
   const withdrawn = choice === "declined" && (sessionChoice ?? read()) === "accepted";
@@ -41,6 +55,7 @@ function choose(choice: "accepted" | "declined") {
     // Kept for this visit only.
   }
   window.dispatchEvent(new Event(CHANGED));
+  if (choice === "declined") clearAnalyticsCookies();
   if (withdrawn) window.location.reload();
 }
 
