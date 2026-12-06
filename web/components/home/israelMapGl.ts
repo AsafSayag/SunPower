@@ -5,6 +5,7 @@
    rough; a thin white rim runs round the top edge and a soft shadow falls on the page. Loaded only
    in the browser, after the page is up; ProjectsMap keeps its drawn relief as the fallback, and
    places its points where `project` says the model shows them. */
+import { stillMotion } from "@/lib/a11y";
 
 export type MapGl = { project: (points: [number, number][]) => { x: number; y: number }[]; dispose: () => void };
 
@@ -317,7 +318,7 @@ export async function createMapGl(host: HTMLElement, input: MapInput): Promise<M
     camera.setViewOffset(cw, chh, (((box.x0 + box.x1) / 2) * cw) / 2, (-((box.y0 + box.y1) / 2) * chh) / 2, cw, chh);
   };
 
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = stillMotion();
   let start = still ? -Infinity : 0;
   let frame = 0;
   const draw = (now: number) => {

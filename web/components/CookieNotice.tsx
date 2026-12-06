@@ -1,11 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { PRIVACY_PATH } from "@/lib/forms";
 
 const KEY = "cookie-choice";
 const CHANGED = "cookie-choice-changed";
+const REOPEN = "cookie-settings-open";
 
 type Choice = "accepted" | "declined" | "unset" | "unknown";
 
@@ -30,7 +31,23 @@ function subscribe(onChange: () => void) {
 
 let sessionChoice: Choice | null = null;
 
+/* Google Analytics cookies (_ga, _ga_<id>, _gid, _gat...) left from an earlier consent. GA writes them
+   on the widest domain it can (.sun-power.co.il), so each one is expired on this host and every parent. */
+function clearAnalyticsCookies() {
+  const names = document.cookie
+    .split(";")
+    .map((c) => c.split("=")[0].trim())
+    .filter((n) => /^(_ga|_gid|_gat)/.test(n));
+  const parts = window.location.hostname.split(".");
+  const domains = [""];
+  for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join(".")}`);
+  for (const name of names)
+    for (const domain of domains) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+}
+
 function choose(choice: "accepted" | "declined") {
+  // Analytics already running on this page cannot be unloaded: a refusal after consent reloads the page.
+  const withdrawn = choice === "declined" && (sessionChoice ?? read()) === "accepted";
   sessionChoice = choice;
   try {
     window.localStorage.setItem(KEY, choice);
@@ -38,6 +55,17 @@ function choose(choice: "accepted" | "declined") {
     // Kept for this visit only.
   }
   window.dispatchEvent(new Event(CHANGED));
+  if (choice === "declined") clearAnalyticsCookies();
+  if (withdrawn) window.location.reload();
+}
+
+/** The footer's "cookie settings" link: shows the notice again so the choice can be changed. */
+export function CookieSettingsButton() {
+  return (
+    <button type="button" className="footer-link-button" onClick={() => window.dispatchEvent(new Event(REOPEN))}>
+      הגדרות עוגיות
+    </button>
+  );
 }
 
 /* Cookie notice. Google Analytics is loaded only after the visitor agrees,
@@ -49,11 +77,29 @@ export default function CookieNotice({ gaId }: { gaId?: string }) {
     () => "unknown",
   );
 
+  // Shown again from the footer's "cookie settings" link, until a choice is made.
+  const [reopened, setReopened] = useState(false);
+  const notice = useRef<HTMLElement>(null);
+  // Opened from the footer by keyboard: take the focus there, so the choice is the next stop.
+  useEffect(() => {
+    if (reopened) notice.current?.focus();
+  }, [reopened]);
+  useEffect(() => {
+    const open = () => setReopened(true);
+    const close = () => setReopened(false);
+    window.addEventListener(REOPEN, open);
+    window.addEventListener(CHANGED, close);
+    return () => {
+      window.removeEventListener(REOPEN, open);
+      window.removeEventListener(CHANGED, close);
+    };
+  }, []);
+
   return (
     <>
       {gaId && choice === "accepted" && <GoogleAnalytics gaId={gaId} />}
-      {choice === "unset" && (
-        <section className="cookie-notice" aria-label="הודעה על עוגיות">
+      {(choice === "unset" || (reopened && choice !== "unknown")) && (
+        <section ref={notice} tabIndex={-1} className="cookie-notice" aria-label="הודעה על עוגיות">
           <p>
             האתר משתמש בעוגיות של Google Analytics כדי להבין איך גולשים משתמשים בו ולשפר אותו. פרטים נוספים ב
             <a href={PRIVACY_PATH}>מדיניות הפרטיות</a>.

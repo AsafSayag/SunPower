@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 /* Full-screen opening film. The poster is plain HTML and paints at once; the video is added
    only after the page is interactive, and never for visitors who asked for less motion or data. */
@@ -10,7 +11,7 @@ export default function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = stillMotion();
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (reduced || saveData) return;
     /* Phones get a 4:5 crop of the film at full source height (864x1080), matching the 4:5 hero
@@ -59,7 +60,7 @@ export default function HeroVideo() {
       {/* Over the film: the logo and the slogan rising in one after the other (globals.css, .hero-film-*). */}
       <div className="hero-film-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light.png" alt="SunPower" width={766} height={246} fetchPriority="high" />
+        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light-520.webp" alt="SunPower" width={766} height={246} fetchPriority="high" />
         <p className="hero-film-slogan" lang="en" dir="ltr">
           <span>We keep the sun working</span> <span>for you.</span>
         </p>

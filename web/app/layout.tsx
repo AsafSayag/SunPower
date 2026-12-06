@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { INDEXABLE } from "@/lib/indexing";
 import localFont from "next/font/local";
+import AccessibilityWidget from "@/components/AccessibilityWidget";
 import AnalyticsEvents from "@/components/AnalyticsEvents";
 import CookieNotice from "@/components/CookieNotice";
 import HeaderState from "@/components/HeaderState";
@@ -9,6 +8,7 @@ import Motion from "@/components/Motion";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { A11Y_BOOT } from "@/lib/a11y";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -70,7 +70,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he-IL" dir="rtl" className={`${googleSans.variable} ${bebasNeue.variable}`}>
+    // The accessibility menu's boot script changes <html> before React loads, so React must not object.
+    <html lang="he-IL" dir="rtl" className={`${googleSans.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the visitor's accessibility choices before the page draws (lib/a11y.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT }} />
+      </head>
       <body>
         {/* The backdrop of every light section: a very pale sky with slow drifting light. */}
         <div className="page-aura" aria-hidden="true">
@@ -87,18 +92,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SiteFooter />
         <WhatsAppButton />
+        <AccessibilityWidget />
         <AnalyticsEvents />
         {/* Set NEXT_PUBLIC_GA_ID only on the live site, so test visits do not reach the business's data.
             Analytics loads only after the visitor agrees in the cookie notice. */}
         <CookieNotice gaId={process.env.NEXT_PUBLIC_GA_ID} />
       </body>
-      {/* Accessibility widget the old site loads (Enable). The license is tied to the live domain. */}
-      {INDEXABLE && (
-        <Script
-          src="https://cdn.enable.co.il/licenses/enable-L10876f6qx0ap7z8-0222-27146/init.js"
-          strategy="lazyOnload"
-        />
-      )}
     </html>
   );
 }

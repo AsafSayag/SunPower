@@ -35,7 +35,9 @@ export default function SafetyFilm({ cut = "crew", eager = false }: { cut?: keyo
   return (
     <div ref={host} className="safety-media">
       <div className="safety-media-inner" data-parallax="36">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* The still: AVIF copies first (a third to a half lighter), the original for browsers without it */}
+        <picture>
+        <source type="image/avif" srcSet={`/media/${f.still}-960.avif 960w, /media/${f.still}-1920.avif 1920w`} sizes="100vw" />
         <img
           src={`/media/${f.still}-1920.${f.stillExt}`}
           srcSet={`/media/${f.still}-960.${f.stillExt} 960w, /media/${f.still}-1920.${f.stillExt} 1920w`}
@@ -46,6 +48,7 @@ export default function SafetyFilm({ cut = "crew", eager = false }: { cut?: keyo
           decoding="async"
           {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
         />
+        </picture>
         {load && (
           <video
             ref={video}

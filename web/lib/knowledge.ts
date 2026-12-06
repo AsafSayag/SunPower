@@ -42,7 +42,7 @@ export const robots = INDEXABLE ? "index, follow, max-image-preview:large" : "no
 
 export const stripLinks = (text: string) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
-const ORG = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "SunPower", url: `${SITE_URL}/` };
+const ORG = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "SunPower", alternateName: ["סאן פאוור"], url: `${SITE_URL}/` };
 
 export function breadcrumbLd(trail: { name: string; path: string }[]) {
   return {

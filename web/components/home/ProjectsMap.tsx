@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { mapProjects } from "@/content/projectsMap";
 import { KINNERET, OUTLINE, sampled, smooth } from "@/lib/israelMap";
 import type { MapGl } from "@/components/home/israelMapGl";
+import MediaImg from "@/components/MediaImg";
 
 const COVERAGE_TITLE = "פריסה ארצית: מהגליל ועד אילת";
 const COVERAGE_TEXT =
@@ -166,8 +167,7 @@ export default function ProjectsMap() {
           {KINDS.map((k) => (
             <li key={k.caption}>
               <figure>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={k.src} alt={k.alt} width={960} height={540} loading="lazy" decoding="async" style={k.focus ? { objectPosition: k.focus } : undefined} />
+                <MediaImg src={k.src} alt={k.alt} width={960} height={540} loading="lazy" decoding="async" style={k.focus ? { objectPosition: k.focus } : undefined} />
                 <figcaption>{k.caption}</figcaption>
               </figure>
             </li>
@@ -248,8 +248,7 @@ export default function ProjectsMap() {
         >
           {p && (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/media/sites/${p.photo}.jpg`} alt="" width={640} height={480} decoding="async" style={p.focus ? { objectPosition: p.focus } : undefined} />
+              <MediaImg src={`/media/sites/${p.photo}.jpg`} alt="" width={640} height={480} decoding="async" style={p.focus ? { objectPosition: p.focus } : undefined} />
               <div className="pmap-card-body">
                 <p className="pmap-card-name">{p.place}</p>
                 <p className="pmap-card-place">גודל המערכת: {size(p.kw)}</p>

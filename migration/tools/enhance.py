@@ -110,6 +110,7 @@ def fix_jsonld(p):
             # through overrides.json once the business confirms which one is correct.
             biz = OV.get("business", {})
             node["email"] = biz.get("email"); node["telephone"] = biz.get("telephone")
+            if biz.get("alternateName"): node["alternateName"] = biz["alternateName"]
             node["contactPoint"] = [{"@type": "ContactPoint", "telephone": biz.get("telephone"), "email": biz.get("email"),
                                      "contactType": "customer service", "areaServed": "IL", "availableLanguage": ["he"]}]
             node["areaServed"] = {"@type": "Country", "name": "ישראל"}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { PanelGl } from "@/components/home/solarPanelGl";
+import { stillMotion } from "@/lib/a11y";
 
 type Stat = { label: string; value: string; suffix?: string; unit?: string };
 
@@ -56,7 +57,7 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
     if (!el || !box) return;
     const s = state.current;
     const faces = Array.from(box.querySelectorAll<HTMLElement>(".sp-face"));
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = stillMotion();
     const wrap = (k: number) => ((k % count) + count) % count;
 
     /** Which figure each face carries at this angle. A face changes its figure only while it is turned away. */

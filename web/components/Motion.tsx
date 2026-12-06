@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 /* Motion for the whole site, added on top of pages that are complete without it:
    - blocks rise into place as they scroll into view (anything already on screen is left alone,
@@ -47,7 +48,7 @@ export default function Motion() {
       return;
     }
     const main = document.getElementById("main");
-    if (!main || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!main || stillMotion()) return;
     main.classList.add("page-enter");
     const done = () => main.classList.remove("page-enter");
     main.addEventListener("animationend", done, { once: true });
@@ -58,7 +59,7 @@ export default function Motion() {
   }, [pathname]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if (stillMotion() || !("IntersectionObserver" in window)) return;
     const vh = () => window.innerHeight;
     const timers: number[] = [];
 

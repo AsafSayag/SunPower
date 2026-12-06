@@ -6,7 +6,7 @@ import ServiceBento, { type ServiceItem } from "@/components/ServiceBento";
 import Founders, { type Founder } from "@/components/Founders";
 import Gallery, { type GalleryItem, type GalleryLead } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
-import PageHero, { type HeroImage } from "@/components/PageHero";
+import PageHero, { HeroPicture, type HeroImage } from "@/components/PageHero";
 import StatsBand, { type Stat } from "@/components/StatsBand";
 import StepTrack from "@/components/StepTrack";
 import RoofCalculator from "@/components/RoofCalculator";
@@ -15,6 +15,7 @@ import { articles } from "@/content/knowledge";
 import type { FormField } from "@/lib/forms";
 import { articlePath, KNOWLEDGE } from "@/lib/knowledge";
 import { footerGroups, headerContact, home, type Img, type Page } from "@/lib/site";
+import MediaImg from "@/components/MediaImg";
 
 const MARKER = /(<div data-(?:calc|form|gallery)="[^"]*"><\/div>)/;
 const FORM = /<div data-form="(\d+)"><\/div>/;
@@ -211,21 +212,7 @@ function ContactStage({ page, titleHtml, blocks, forms }: { page: Page; titleHtm
     <main id="main" className="inner contact-page">
       <section className="contact-stage">
         <div className="contact-photo">
-          {photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              // A photo supplied as JPEG is kept at its own width (HeroImage `jpg`), as in PageHero
-              src={photo.jpg ? `/media/${photo.name}-${photo.jpg}.jpg` : `/media/${photo.name}-1920.webp`}
-              srcSet={photo.jpg ? `/media/${photo.name}-960.jpg 960w, /media/${photo.name}-${photo.jpg}.jpg ${photo.jpg}w` : `/media/${photo.name}-960.webp 960w, /media/${photo.name}-1920.webp 1920w`}
-              sizes="100vw"
-              alt={photo.alt}
-              width={photo.jpg ?? 1920}
-              height={photo.jpg ? Math.round((photo.jpg * 9) / 16) : 1080}
-              fetchPriority="high"
-              decoding="async"
-              style={photo.focus ? { objectPosition: photo.focus } : undefined}
-            />
-          )}
+          {photo && <HeroPicture image={photo} />}
         </div>
         <div className="contact-intro">
           <h1 className="h1 reveal-immediate" dangerouslySetInnerHTML={{ __html: titleHtml }} />
@@ -307,8 +294,7 @@ function serviceBands(html: string, page: Page): Band[] {
           <div className="service-intro-grid">
             <div className="prose reveal" dangerouslySetInnerHTML={{ __html: intro }} />
             <figure className="service-intro-photo reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={INTRO_PHOTO.src} srcSet={INTRO_PHOTO.srcSet} sizes="(max-width: 61.99rem) 100vw, 40vw" alt={INTRO_PHOTO.alt} width={1122} height={1402} loading="lazy" decoding="async" />
+              <MediaImg src={INTRO_PHOTO.src} srcSet={INTRO_PHOTO.srcSet} sizes="(max-width: 61.99rem) 100vw, 40vw" alt={INTRO_PHOTO.alt} width={1122} height={1402} loading="lazy" decoding="async" />
             </figure>
           </div>
         ),
@@ -880,8 +866,7 @@ export default function PageSections({ page }: { page: Page }) {
         )}
         {stage ? (
           <div className="form-stage">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="form-stage-photo" src={stage.src} srcSet={stage.srcSet} sizes="(min-width: 56rem) 50vw, 100vw" alt="" width={stage.width} height={stage.height} loading="lazy" decoding="async" style={stage.focus ? { objectPosition: stage.focus } : undefined} />
+            <MediaImg className="form-stage-photo" src={stage.src} srcSet={stage.srcSet} sizes="(min-width: 56rem) 50vw, 100vw" alt="" width={stage.width} height={stage.height} loading="lazy" decoding="async" style={stage.focus ? { objectPosition: stage.focus } : undefined} />
             <div className="form-card">
               <LeadForm fields={forms[Number(form[1])]} page={page.slug} />
             </div>

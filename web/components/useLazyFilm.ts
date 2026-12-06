@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 /** A silent background film that costs nothing until it is needed: `load` turns true once `host`
     comes near the screen (render the <video> only then), the film plays only while `host` is on
@@ -18,7 +19,7 @@ export function useLazyFilm<T extends HTMLElement = HTMLDivElement>() {
   useEffect(() => {
     const el = host.current;
     if (!el || !("IntersectionObserver" in window)) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = stillMotion();
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (reduced || saveData) return;
     const near = new IntersectionObserver(

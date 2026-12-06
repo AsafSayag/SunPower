@@ -3,8 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The old WordPress site serves every page with a trailing slash; keep it identical.
   trailingSlash: true,
-  // Put the (small) stylesheet inside the HTML so first paint does not wait for a second request.
-  experimental: { inlineCss: true },
+  // The stylesheet stays a file of its own (inlineCss off). Inlined, the site's whole CSS went into
+  // every page three times (the <style> and twice in the React data): 107KB of compressed HTML on the
+  // home page against 26KB now, plus a 26KB stylesheet the browser keeps for every later page.
+  // Measured on 06.12.2026: phone LCP 4.14s -> 3.98s on the home page, 3.45s -> 3.15s on contact.
+  experimental: { inlineCss: false },
   images: {
     formats: ["image/avif", "image/webp"],
     // Uploaded media never changes under the same name, so optimized copies can be kept for a year.
@@ -25,8 +28,20 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-      // Limits framing, plugins, base tags and form targets without restricting the scripts the site loads.
-      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+      // Scripts only from the site itself and from Google Analytics (loaded after cookie consent).
+      // Inline scripts stay allowed: Next.js writes its page data inline, and nonces would make every
+      // page dynamic (see node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md).
+      // The dev server also needs eval. Framing, plugins, base tags and form targets are limited too.
+      {
+        key: "Content-Security-Policy",
+        value: [
+          `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://*.googletagmanager.com https://*.google-analytics.com`,
+          "frame-ancestors 'self'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'self'",
+        ].join("; "),
+      },
     ];
     // Test environments must never reach Google. See lib/indexing.ts.
     const noindex = process.env.SITE_INDEXABLE === "true" ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];

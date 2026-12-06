@@ -48,7 +48,7 @@ export default async function Page({ params }: Props) {
         ),
       )}
       {page.jsonld && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: page.jsonld }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: page.jsonld.replace(/</g, "\\u003c") }} />
       )}
       {!page.slug && home ? (
         <Home fields={(page.forms as FormField[][])[home.contact.form]} />

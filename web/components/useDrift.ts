@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 /** Endless drifting rows (the clients' logos, the maintenance services).
     Inside `root`, every element marked data-drift="1" or "-1" is a row that drifts that way. It holds
@@ -13,7 +14,7 @@ import { useEffect, type RefObject } from "react";
 export function useDrift(root: RefObject<HTMLElement | null>, { speed }: { speed: number }) {
   useEffect(() => {
     const box = root.current!;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = stillMotion();
     const rows = [...box.querySelectorAll<HTMLElement>("[data-drift]")].map((el) => ({
       el,
       track: el.querySelector<HTMLElement>("[data-drift-track]")!,
