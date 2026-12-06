@@ -499,6 +499,8 @@
   },
   "business": {
     "_note": "Used for the Organization structured data. Fill 'address' (streetAddress, addressLocality, postalCode) and optional 'geo' (latitude, longitude) once the business confirms the address; the node then also becomes a LocalBusiness.",
+    "alternateName": ["סאן פאוור"],
+    "_alternateName_note": "The Hebrew name, so search and answer engines tie the brand to this business and not to the US SunPower. Approved by Asaf on 2026-12-06.",
     "telephone": "+972-54-562-2992",
     "email": "office@sun-power.co.il",
     "sameAs": [

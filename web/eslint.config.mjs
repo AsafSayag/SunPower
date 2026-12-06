@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party library copied as is (three.js r147, used by public/embeds/sp3d.html).
+    "public/embeds/three-*.min.js",
   ]),
 ]);
 
