@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { footerGroups, getPage } from "@/lib/site";
+import PanelFilm from "./PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
     (a smaller and a larger file each). Keyed by the service page's slug. */
-const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = {
+const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string; film?: string }> = {
   // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
   "שטיפת-מערכות-סולאריות": {
     src: "/media/crew-spraying-1122.jpg",
@@ -21,6 +22,9 @@ const PHOTOS: Record<string, { src: string; srcSet: string; focus?: string }> = 
     src: "/media/roof-inspection-1254.jpg",
     srcSet: "/media/roof-inspection-640.jpg 640w, /media/roof-inspection-1254.jpg 1254w",
     focus: "55% 45%",
+    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
+    // original file as it came, 640×368)
+    film: "/video/maintenance-hover-640.mp4",
   },
   "יזמות-משותפת1": {
     src: "/media/reservoir-sunny-1672.webp",
@@ -66,6 +70,7 @@ export default function ServicePanels() {
                     decoding="async"
                     style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
                   />
+                  {s.photo.film && <PanelFilm src={s.photo.film} />}
                 </span>
               )}
               <span className="sp-panel-text">

@@ -368,6 +368,9 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .sp-panel > a::before, .sp-panel > a::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity 0.44s ease-out; }
 .sp-panel > a::before { background: linear-gradient(to top, rgba(14, 31, 56, 0.82) 0%, rgba(14, 31, 56, 0.28) 55%, rgba(14, 31, 56, 0.12) 100%); }
 .sp-panel > a::after { background: rgba(14, 31, 56, 0.72); opacity: 0; }
+/* A column's film, over its photo once it plays (desktop only, see PanelFilm) */
+.sp-panel-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.44s ease-out; }
+.sp-panel-film[data-playing] { opacity: 1; }
 .sp-panel-text { position: absolute; inset-inline: clamp(1.25rem, 2.2vw, 2rem); inset-block-end: clamp(1.25rem, 2.4vw, 2.25rem); display: block; }
 .sp-panel-name { display: block; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; font-size: clamp(1.6rem, 2.6vw, 2.6rem); text-wrap: balance; }
 .sp-panel-summary { display: none; }
@@ -390,7 +393,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
   .sp-panel:is(:hover, :has(:focus-visible)) .sp-panel-arrow { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp-panel, .sp-panel-media img, .sp-panel-summary, .sp-panel > a::before, .sp-panel > a::after { transition: none; }
+  .sp-panel, .sp-panel-media img, .sp-panel-film, .sp-panel-summary, .sp-panel > a::before, .sp-panel > a::after { transition: none; }
 }
 
 /* ---------- Safety: the team at work, filmed from the air (SafetyFilm) ---------- */
