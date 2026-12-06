@@ -21,11 +21,11 @@ export type MapInput = {
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const UNIT = 150; // drawing units to a scene unit: the country is about four scene units long
-const DEPTH = 0.14; // the slab's thickness
-const BEVEL = 0.008;
+const DEPTH = 0.24; // the slab's thickness
+const BEVEL = 0.01;
 const TOP = DEPTH + BEVEL;
-const ELEVATION = 55; // how high the camera looks down from
-const AZIMUTH = -7; // and how far east of south it stands: the eastern walls show, and north leans to the right
+const ELEVATION = 49; // how high the camera looks down from
+const AZIMUTH = -11; // and how far east of south it stands: the eastern walls show, and north leans to the right
 const FOV = 26;
 const INTRO = 1.9; // seconds: the model settles into place as it comes into view
 
@@ -125,7 +125,7 @@ async function paintFace(input: MapInput, scale: number) {
   const cImg = color.getContext("2d")!.createImageData(w, h);
   const nImg = normal.getContext("2d")!.createImageData(w, h);
   const kmPerPx = 111 / (UNIT * scale); // one pixel of the face, in kilometres (north to south)
-  const steep = 34; // how strongly the relief shows
+  const steep = 46; // how strongly the relief shows
   // Turquoise on the coastal plain in the south-west, deeper sky blue toward the north-east
   const from = [64, 228, 250];
   const to = [22, 160, 234];
@@ -216,7 +216,7 @@ export async function createMapGl(host: HTMLElement, input: MapInput): Promise<M
   for (let k = 0; k < pos.count; k++) {
     const t = Math.max(0, Math.min(1, (pos.getZ(k) + BEVEL) / (DEPTH + 2 * BEVEL)));
     const side = k >= sideStart ? 1 : 0;
-    const v = side ? 0.72 + 0.28 * t : 1;
+    const v = side ? 0.6 + 0.4 * t : 1;
     tint.set([v, v, v], k * 3);
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(tint, 3));
@@ -251,7 +251,7 @@ export async function createMapGl(host: HTMLElement, input: MapInput): Promise<M
   sh.width = input.W + pad * 2;
   sh.height = input.H + pad * 2;
   const sctx = sh.getContext("2d")!;
-  sctx.filter = "blur(9px)";
+  sctx.filter = "blur(12px)";
   sctx.fillStyle = "#000";
   sctx.beginPath();
   ring.forEach(([u, v], k) => sctx[k ? "lineTo" : "moveTo"](u * UNIT + input.W / 2 + pad, input.H / 2 - v * UNIT + pad));
@@ -259,10 +259,10 @@ export async function createMapGl(host: HTMLElement, input: MapInput): Promise<M
   const shadowTex = keep(new THREE.CanvasTexture(sh));
   const shadow = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(sh.width / UNIT, sh.height / UNIT)),
-    keep(new THREE.MeshBasicMaterial({ map: shadowTex, color: 0x1d5f99, transparent: true, opacity: 0.3, depthWrite: false })),
+    keep(new THREE.MeshBasicMaterial({ map: shadowTex, color: 0x1d5f99, transparent: true, opacity: 0.36, depthWrite: false })),
   );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(0.07, -BEVEL - 0.002, 0.09); // just under the slab's foot
+  shadow.position.set(0.12, -BEVEL - 0.002, 0.15); // just under the slab's foot
   model.add(shadow);
   scene.add(model);
 
