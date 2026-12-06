@@ -4,7 +4,7 @@ import AutoWash from "@/components/AutoWash";
 import FormJump from "@/components/FormJump";
 import ServiceBento, { type ServiceItem } from "@/components/ServiceBento";
 import Founders, { type Founder } from "@/components/Founders";
-import Gallery, { type GalleryItem } from "@/components/Gallery";
+import Gallery, { type GalleryItem, type GalleryLead } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
 import PageHero, { type HeroImage } from "@/components/PageHero";
 import StatsBand, { type Stat } from "@/components/StatsBand";
@@ -14,7 +14,7 @@ import WashCalculator from "@/components/WashCalculator";
 import { articles } from "@/content/knowledge";
 import type { FormField } from "@/lib/forms";
 import { articlePath, KNOWLEDGE } from "@/lib/knowledge";
-import { footerGroups, headerContact, home, type Page } from "@/lib/site";
+import { footerGroups, headerContact, home, type Img, type Page } from "@/lib/site";
 
 const MARKER = /(<div data-(?:calc|form|gallery)="[^"]*"><\/div>)/;
 const FORM = /<div data-form="(\d+)"><\/div>/;
@@ -96,8 +96,20 @@ function Blocks({ html, page }: { html: string; page: Page }) {
 // the opening text beside a field photo, then the calculator, key statements as a light tile, one
 // project's before-and-after large with the rest in a row, and a button that follows to the form.
 const SERVICE = new Set(["שטיפת-מערכות-סולאריות"]);
-// The project shown large, ahead of the row of the others (matched in its caption)
-const FEATURED_PROJECT = "מאגר יסודות";
+// The project shown large, ahead of the row of the others (matched in its caption), with its own
+// wide 3:1 photos (2172 px), sharp in the wide frame where the old site's 1536 px pair was cropped
+const yesodot = (k: "before" | "after", alt: string): Img => ({
+  src: `/media/yesodot-${k}-2172.webp`,
+  srcset: `/media/yesodot-${k}-1086.webp 1086w, /media/yesodot-${k}-2172.webp 2172w`,
+  alt,
+  width: 2172,
+  height: 724,
+});
+const FEATURED_PROJECT: GalleryLead = {
+  match: "מאגר יסודות",
+  before: yesodot("before", "המערכת הסולארית הצפה במאגר יסודות לפני השטיפה, הפאנלים מאובקים"),
+  after: yesodot("after", "המערכת הסולארית הצפה במאגר יסודות אחרי השטיפה, הפאנלים נקיים"),
+};
 // The photo beside the opening text: two of the crew washing a rooftop system
 const INTRO_PHOTO = {
   src: "/media/crew-spraying-1122.jpg",
