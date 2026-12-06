@@ -1,6 +1,8 @@
 import Link from "next/link";
 import HeroField from "@/components/HeroField";
 import Picture from "@/components/Picture";
+import { CookieSettingsButton } from "@/components/CookieNotice";
+import { TERMS_PATH } from "@/content/terms";
 import { footerGroups, footerLegal, home, logo } from "@/lib/site";
 
 const isInternal = (href: string) => href.startsWith("/");
@@ -37,11 +39,16 @@ export default function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>© SunPower</span>
+          <Link href={TERMS_PATH}>תקנון</Link>
           {footerLegal.map((l) => (
             <Link key={l.href} href={l.href}>
               {l.text}
             </Link>
           ))}
+          <CookieSettingsButton />
+          <span className="footer-credit" lang="en" dir="ltr">
+            Built by ASdigital
+          </span>
         </div>
       </div>
     </footer>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrubFrame } from "@/components/home/BeforeAfter";
 import type { Img } from "@/lib/site";
+import { stillMotion } from "@/lib/a11y";
 
 /* The home page's "שירותים נוספים": three services in a carousel, the one in the middle large and the
    other two smaller at its sides. The washing of the Anot reservoir opens in the middle, scrubbed
@@ -42,7 +43,7 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
   /* The scrub follows the scroll while the page holds the stage in place (data-pin="true"). */
   useEffect(() => {
     const el = pin.current!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (stillMotion()) {
       still.current = true;
       const half = () => setClean(50);
       half();

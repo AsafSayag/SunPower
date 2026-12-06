@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { A11Y_CHANGED, stillMotion } from "@/lib/a11y";
 
 /** The desktop columns' view: where a mouse can hover them (and they sit side by side). */
 const HOVER_DESKTOP = "(min-width: 62rem) and (hover: hover) and (pointer: fine)";
@@ -21,8 +22,9 @@ export default function PanelFilm({ src, focus }: { src: string; focus?: string 
     if (!v || !panel) return;
     const desktop = window.matchMedia(HOVER_DESKTOP);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // The system setting or the accessibility menu's "stop animations" (stillMotion covers both).
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const allowed = () => desktop.matches && !reduced.matches && !saveData;
+    const allowed = () => desktop.matches && !stillMotion() && !saveData;
 
     // Downloaded only once the column comes near the screen, so the home page's first load stays light.
     let near = false;
@@ -40,6 +42,7 @@ export default function PanelFilm({ src, focus }: { src: string; focus?: string 
     approach.observe(panel);
     desktop.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
+    window.addEventListener(A11Y_CHANGED, sync);
 
     const open = () => {
       if (!allowed()) return;
@@ -62,6 +65,7 @@ export default function PanelFilm({ src, focus }: { src: string; focus?: string 
       approach.disconnect();
       desktop.removeEventListener("change", sync);
       reduced.removeEventListener("change", sync);
+      window.removeEventListener(A11Y_CHANGED, sync);
       panel.removeEventListener("pointerenter", open);
       panel.removeEventListener("pointerleave", close);
       panel.removeEventListener("focusin", open);

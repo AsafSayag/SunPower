@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 /** Steps under dots that light one after the other: the home page's "why choose us" and the
     maintenance page's models. The children are an `ol.why-steps` of `li.why-step`, each with a
@@ -16,7 +17,7 @@ export default function StepTrack({ className, line, children }: { className?: s
   const track = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (stillMotion()) return;
     const el = track.current!;
     const bar = el.querySelector<HTMLElement>(":scope > .why-line");
     const steps = [...el.querySelectorAll<HTMLElement>(".why-step")];

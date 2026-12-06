@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 /* Full-screen opening film. The poster is plain HTML and paints at once; the video is added
    only after the page is interactive, and never for visitors who asked for less motion or data. */
@@ -10,7 +11,7 @@ export default function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = stillMotion();
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (reduced || saveData) return;
     /* Phones get a 4:5 crop of the film at full source height (864x1080), matching the 4:5 hero

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { stillMotion } from "@/lib/a11y";
 
 export type Founder = { name: string; role: string; bio: string[]; photo: string; alt: string };
 
@@ -14,7 +15,7 @@ export default function Founders({ people }: { people: Founder[] }) {
 
   useEffect(() => {
     const cards = [...(list.current?.querySelectorAll<HTMLElement>(".founder") ?? [])];
-    if (!cards.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!cards.length || stillMotion()) return;
 
     let frame = 0;
     const update = () => {
