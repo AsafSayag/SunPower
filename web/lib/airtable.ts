@@ -21,6 +21,17 @@ const JOBS: Record<string, string | undefined> = {
   "מנטר-מערכות-סולאריות": undefined,
 };
 
+/* Columns Orian sent by field id (7.12.2026), so a later rename in Airtable does not break them.
+   "סוג פנייה" follows the page the form was sent from; any other page counts as "כללי מהאתר". */
+const BUSINESS_NAME = "fldd4j61CjXDvJdSc"; // שם העסק, filled only when a form asks for it
+const REQUEST_TYPE = "fldpKvw3etnkf5bXx"; // סוג פנייה
+const REQUEST_TYPES: Record<string, string> = {
+  "תחזוקה-כוללת1": "תחזוקה כוללת",
+  "שטיפת-מערכות-סולאריות": "שטיפות",
+  "מערכת-שטיפה-אוטומטית": "מערכת שטיפה אוטומטית",
+  "יזמות-משותפת1": "יזמות",
+};
+
 // The partnership page is about one thing, so its leads are marked with it (option text as in Airtable).
 const INTEREST: Record<string, string> = { "יזמות-משותפת1": "שותפות " };
 const TEAMMATE_Q = "העבודה מתבצעת בזוגות, האם יש לך חבר נוסף?";
@@ -42,9 +53,10 @@ function read(fields: [string, string][]) {
   const emailRaw = get((k) => k.includes("מייל"));
   const email = emailRaw && EMAIL.test(emailRaw) ? emailRaw : undefined;
   const city = get((k) => k === "יישוב" || k === "עיר" || k === "אזור מגורים");
+  const business = get((k) => k === "שם העסק" || k === "שם החברה");
   const ageRaw = get((k) => k === "גיל");
   const age = ageRaw && /^\d{1,3}$/.test(ageRaw.replace(/\D/g, "")) ? Number(ageRaw.replace(/\D/g, "")) : undefined;
-  const used = new Set(["שם מלא", "שם פרטי", "שם משפחה", "יישוב", "עיר", "אזור מגורים", "גיל"]);
+  const used = new Set(["שם מלא", "שם פרטי", "שם משפחה", "יישוב", "עיר", "אזור מגורים", "גיל", "שם העסק", "שם החברה"]);
   const rest = fields
     .filter(([k, v]) => {
       const l = label(k);
@@ -53,7 +65,7 @@ function read(fields: [string, string][]) {
       return true;
     })
     .map(([k, v]) => `${label(k)}: ${v}`);
-  return { name, phone, email, city, age, rest };
+  return { name, phone, email, city, age, business, rest };
 }
 
 /* Each record comes in three layers, tried in turn when Airtable refuses one (422):
@@ -90,6 +102,8 @@ function record(lead: Lead) {
     "מקור הליד": "אתר",
     שלב: "1. ליד חדש",
     סטטוס: "לפני שיחה",
+    [REQUEST_TYPE]: REQUEST_TYPES[lead.page] ?? "כללי מהאתר",
+    [BUSINESS_NAME]: f.business,
   };
   const interest = INTEREST[lead.page];
   const extras: Values = { "במה מעוניין ?": interest ? [interest] : undefined };

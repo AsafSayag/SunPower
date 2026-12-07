@@ -483,7 +483,8 @@ function developmentBands(block: string, blocks: string[]): Band[] | null {
     return m;
   };
   if (block.includes('data-calc="roof"')) {
-    const [, claim, textHtml, tagline, href, button] = must(block.match(DEV_OPEN), "the opening");
+    // The old site's button led to the contact page; it now leads to this page's own form (asked for 07.12.2026).
+    const [, claim, textHtml, tagline, , button] = must(block.match(DEV_OPEN), "the opening");
     const partner = must(blocks.find((b) => b.includes(DEV_PARTNER)) ?? null, "the partnership model");
     const rental = must(blocks.find((b) => b.includes(DEV_RENTAL)) ?? null, "the rental model");
     const { stages } = devDecision(must(blocks.find((b) => b.includes("feature-grid")) ?? null, "the strategic decision"));
@@ -497,7 +498,7 @@ function developmentBands(block: string, blocks: string[]): Band[] | null {
             <div className="prose">
               <p dangerouslySetInnerHTML={{ __html: textHtml }} />
               <p className="dev-open-cta">
-                <a href={href} className="btn btn--primary">
+                <a href={`#${FORM_ID}`} className="btn btn--primary">
                   {button.trim()}
                 </a>
               </p>
