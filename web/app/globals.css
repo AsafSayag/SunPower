@@ -356,6 +356,17 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--navy-900); border-bottom: 2px solid var(--navy-900); transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
+/* The home page's opening animation (lib/loader.ts): a pale-sky screen over everything, with the
+   chosen animation in its middle once it has arrived. The page cannot scroll under it, and the
+   film's logo and slogan wait to rise until it starts to fade. */
+html.sp-loading { overflow: hidden; }
+html.sp-loading::after, html.sp-leaving::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000;
+  background: var(--sp-loader, none) 50% 50% / min(86vw, 62svh, 36rem) auto no-repeat,radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
+}
+html.sp-leaving::after { opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-brand); }
+html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-state: paused; }
+
 /* ---------- Hero ---------- */
 .hero { padding-block: var(--section-y); background: transparent; position: relative; isolation: isolate; overflow: clip; }
 .hero-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; grid-template-columns: 1fr; }

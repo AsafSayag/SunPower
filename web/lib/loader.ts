@@ -1,0 +1,64 @@
+/* The home page's opening animation: one of four short loops of the SunPower worker (asked for on
+   7.12.2026), shown full-screen for 2.6 seconds while the rest of the page loads behind it.
+   The files in public/media/loader are the supplied ones trimmed to the worker, without the three
+   loading dots under him, playing once and holding the last frame.
+
+   It is drawn by CSS on <html> (html.sp-loading::after in globals.css), so it is on screen from the
+   first paint and React never sees it. OPENING_BOOT, in the layout's <head>, decides whether to show
+   it, picks the animation (never the same one twice in a row), and asks for it before anything the
+   page still needs. Heavier media (the opening film, the 3D panel, the map) wait for it through
+   afterOpening(), so they do not compete with it for the connection.
+
+   It is skipped on any page but the home page, when the address has a #section to jump to, when the
+   visitor asked for less motion (system setting or the site's accessibility menu) or less data, and
+   in a tab that opens in the background. If the animation has not arrived within 3 seconds, the page
+   is shown without it. */
+
+const ANIMATIONS = ["brush", "drone", "meter", "panel"];
+const SHOW_MS = 2600;
+const WAIT_MS = 3000;
+const FADE_MS = 500;
+const LAST_KEY = "sunpower-opening";
+/** Fired on window when the animation is on screen, or when it was given up. */
+export const OPENING_EVENT = "sp-opening";
+
+export const OPENING_BOOT = `(function(){try{
+var r=document.documentElement,l=location,c=navigator.connection;
+if(l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData))return;
+var a=${JSON.stringify(ANIMATIONS)},n=a.length,last=-1,i;
+try{var s=localStorage.getItem("${LAST_KEY}");if(s!==null)last=+s}catch(e){}
+if(last>=0&&last<n){i=Math.floor(Math.random()*(n-1));if(i>=last)i++}else i=Math.floor(Math.random()*n);
+try{localStorage.setItem("${LAST_KEY}",i)}catch(e){}
+var src="/media/loader/"+a[i]+".webp",img=new Image(),done=0,t;
+r.classList.add("sp-loading");r.setAttribute("data-opening","wait");
+function ready(){r.setAttribute("data-opening","on");window.dispatchEvent(new Event("${OPENING_EVENT}"))}
+function leave(){if(done)return;done=1;clearTimeout(t);ready();r.classList.remove("sp-loading");r.classList.add("sp-leaving");
+setTimeout(function(){r.classList.remove("sp-leaving");r.style.removeProperty("--sp-loader")},${FADE_MS + 100})}
+function show(){if(done)return;clearTimeout(t);r.style.setProperty("--sp-loader",'url("'+src+'")');ready();t=setTimeout(leave,${SHOW_MS})}
+img.onload=function(){img.decode?img.decode().then(show,show):show()};
+img.onerror=leave;t=setTimeout(leave,${WAIT_MS});
+img.fetchPriority="high";img.src=src;
+}catch(e){}})();`;
+
+/** Runs `run` once the page has loaded and the opening animation, if there is one, is on screen.
+    Returns a function that cancels it. */
+export function afterOpening(run: () => void): () => void {
+  let off = false;
+  const stop = () => {
+    window.removeEventListener("load", go);
+    window.removeEventListener(OPENING_EVENT, go);
+  };
+  function go() {
+    if (off || document.readyState !== "complete" || document.documentElement.dataset.opening === "wait") return;
+    off = true;
+    stop();
+    run();
+  }
+  window.addEventListener("load", go);
+  window.addEventListener(OPENING_EVENT, go);
+  go();
+  return () => {
+    off = true;
+    stop();
+  };
+}

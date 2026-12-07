@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { A11Y_BOOT } from "@/lib/a11y";
+import { OPENING_BOOT } from "@/lib/loader";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -75,6 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Applies the visitor's accessibility choices before the page draws (lib/a11y.ts). */}
         <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT }} />
+        {/* The home page's opening animation, after the accessibility choices it reads (lib/loader.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: OPENING_BOOT }} />
       </head>
       <body>
         {/* The backdrop of every light section: a very pale sky with slow drifting light. */}
