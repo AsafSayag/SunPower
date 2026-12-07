@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { stillMotion } from "@/lib/a11y";
+import { afterOpening } from "@/lib/loader";
 
 /* Full-screen opening film. The poster is plain HTML and paints at once; the video is added
-   only after the page is interactive, and never for visitors who asked for less motion or data. */
+   only after the page has loaded and the opening animation is on screen (lib/loader.ts), and never
+   for visitors who asked for less motion or data. */
 export default function HeroVideo() {
   const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -17,9 +19,7 @@ export default function HeroVideo() {
     /* Phones get a 4:5 crop of the film at full source height (864x1080), matching the 4:5 hero
        set in globals.css, so the frame is not zoomed in as a 16:9 film would be on a tall screen. */
     const pick = () => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-mobile.mp4" : "/video/hero-1080.mp4");
-    if (document.readyState === "complete") pick();
-    else window.addEventListener("load", pick, { once: true });
-    return () => window.removeEventListener("load", pick);
+    return afterOpening(pick);
   }, []);
 
   return (

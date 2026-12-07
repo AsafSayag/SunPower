@@ -356,6 +356,17 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .hero-film-hint span { width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--navy-900); border-bottom: 2px solid var(--navy-900); transform: rotate(45deg) translate(-2px, -2px); animation: hintBounce 1.6s var(--ease-brand) infinite; }
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
+/* The home page's opening animation (lib/loader.ts): a pale-sky screen over everything, with the
+   chosen animation in its middle once it has arrived. The page cannot scroll under it, and the
+   film's logo and slogan wait to rise until it starts to fade. */
+html.sp-loading { overflow: hidden; }
+html.sp-loading::after, html.sp-leaving::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000;
+  background: var(--sp-loader, none) 50% 50% / min(86vw, 62svh, 36rem) auto no-repeat,radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
+}
+html.sp-leaving::after { opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-brand); }
+html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-state: paused; }
+
 /* ---------- Hero ---------- */
 .hero { padding-block: var(--section-y); background: transparent; position: relative; isolation: isolate; overflow: clip; }
 .hero-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; grid-template-columns: 1fr; }
@@ -794,9 +805,11 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow-card); }
 .lead-form { display: grid; gap: 0.9rem; }
 .lead-form label { display: grid; gap: 0.3rem; font-weight: 700; font-size: var(--text-small); color: var(--navy-900); }
+/* Every field of every form is set in one size, 1rem with the site's ex-height correction, whatever
+   the size of its label (the home form's label is smaller). */
 /* Every field is a full pill, as on the contact card; the message box, several lines tall, takes
    the roundest corners its text can sit inside. */
-.lead-form input:not([type="checkbox"]), .lead-form select, .lead-form textarea { border: 1px solid var(--steel-300); border-radius: 999px; padding: 0.8rem 1.15rem; font: inherit; font-weight: 400; background: var(--ice-050); color: var(--ink-950); transition: border-color 0.25s, background 0.25s, box-shadow 0.25s; }
+.lead-form input:not([type="checkbox"]), .lead-form select, .lead-form textarea { border: 1px solid var(--steel-300); border-radius: 999px; padding: 0.8rem 1.15rem; font: inherit; font-size: 1rem; font-size-adjust: var(--type-adjust); font-weight: 400; background: var(--ice-050); color: var(--ink-950); transition: border-color 0.25s, background 0.25s, box-shadow 0.25s; }
 .lead-form textarea { border-radius: 1.5rem; padding-block: 0.9rem; }
 /* The phone field keeps its digits left to right (browsers set it so), but sits on the right like
    the other fields, its placeholder included. */
@@ -1559,11 +1572,13 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .service-contact .lead-form textarea::placeholder { color: rgba(255, 255, 255, 0.82); }
 .service-contact .lead-form :is(select, textarea):focus { background-color: rgba(255, 255, 255, 0.1); border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18); }
 .service-contact .lead-form label:has(> input[type="file"]) { font-size: var(--text-small); font-weight: 600; gap: 0.45rem; color: #fff; }
-.service-contact .lead-form input[type="file"] { padding: 0.45rem; border-style: dashed; font-size: var(--text-xs); color: rgba(255, 255, 255, 0.85); }
+.service-contact .lead-form input[type="file"] { padding: 0.45rem; border-style: dashed; font-size: 1rem; color: rgba(255, 255, 255, 0.85); }
 .service-contact .lead-form input[type="file"]::file-selector-button { margin-inline-end: 0.75rem; padding: 0.45rem 1.1rem; border: 0; border-radius: 999px; background: #fff; color: var(--navy-950); font: inherit; font-weight: 700; cursor: pointer; }
 @media (min-width: 36rem) {
   .service-contact .lead-form { grid-template-columns: 1fr 1fr; }
   .service-contact .lead-form > :is(.accept, button, [role="status"], label:has(> :is(input[type="email"], input[type="file"], select, textarea))) { grid-column: 1 / -1; }
+  /* With the business name beside the full name, phone and email make the second pair. */
+  .service-contact .lead-form:has(input[name="field:שם העסק"]) > label:has(> input[type="email"]) { grid-column: auto; }
 }
 @media (min-width: 56rem) {
   /* the photo is placed by the section: from the slant to the edge of the screen, the band's full height */
@@ -1799,7 +1814,12 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 @media (min-width: 36rem) {
   .contact-card .lead-form { grid-template-columns: 1fr 1fr; }
   .contact-card .lead-form > :is(.accept, button, [role="status"]) { grid-column: 1 / -1; }
+  /* The auto-wash form (five fields with the business name): its last one, the phone, spans the row. */
+  .contact-card .lead-form:has(select):has(input[name="field:שם העסק"]) > label:has(> input[type="tel"]) { grid-column: 1 / -1; }
 }
+/* On the contact page the business name has a row of its own, between the name and the phone and
+   email pair, so that pair stays side by side and its placeholder is never cut. */
+.contact-page .contact-card .lead-form > label:has(> input[name="field:שם העסק"]) { grid-column: 1 / -1; }
 
 /* ============================================================
    Automatic washing page (AutoWash.tsx), laid out as a product page: the film of the sprinklers at

@@ -5,6 +5,7 @@ import { mapProjects } from "@/content/projectsMap";
 import { KINNERET, OUTLINE, sampled, smooth } from "@/lib/israelMap";
 import type { MapGl } from "@/components/home/israelMapGl";
 import MediaImg from "@/components/MediaImg";
+import { afterOpening } from "@/lib/loader";
 
 const COVERAGE_TITLE = "פריסה ארצית: מהגליל ועד אילת";
 const COVERAGE_TEXT =
@@ -72,6 +73,7 @@ export default function ProjectsMap() {
     if (!host) return;
     let gl: MapGl | null = null;
     let gone = false;
+    let cancelOpening = () => {};
     const place = () => {
       if (!gl) return;
       const at = gl.project(PINS);
@@ -102,8 +104,7 @@ export default function ProjectsMap() {
       ([e]) => {
         if (!e.isIntersecting) return;
         near.disconnect();
-        if (document.readyState === "complete") void upgrade();
-        else window.addEventListener("load", () => void upgrade(), { once: true });
+        cancelOpening = afterOpening(() => void upgrade());
       },
       { rootMargin: "800px 0px" },
     );
@@ -111,6 +112,7 @@ export default function ProjectsMap() {
     return () => {
       gone = true;
       near.disconnect();
+      cancelOpening();
       gl?.dispose();
       model.current = null;
       host.classList.remove("is-gl");

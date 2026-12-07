@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { PanelGl } from "@/components/home/solarPanelGl";
 import { stillMotion } from "@/lib/a11y";
+import { afterOpening } from "@/lib/loader";
 
 type Stat = { label: string; value: string; suffix?: string; unit?: string };
 
@@ -205,17 +206,18 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       }
     };
     const idle = () => void upgrade();
+    // The WebGL panel waits for the page and the opening animation (lib/loader.ts).
+    let cancelOpening = () => {};
     if (still) paint(YAW, TILT, 0);
     else {
-      if (document.readyState === "complete") idle();
-      else window.addEventListener("load", idle, { once: true });
+      cancelOpening = afterOpening(idle);
       frame = requestAnimationFrame(tick);
     }
 
     return () => {
       cancelAnimationFrame(frame);
       gone = true;
-      window.removeEventListener("load", idle);
+      cancelOpening();
       (gl as PanelGl | null)?.dispose();
       el.classList.remove("is-gl");
       io?.disconnect();

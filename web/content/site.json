@@ -98,6 +98,12 @@
       "placeholder": "שם מלא"
      },
      {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
+     },
+     {
       "type": "tel",
       "label": "טלפון",
       "required": true,
@@ -216,6 +222,12 @@
       "label": "שם מלא",
       "required": true,
       "placeholder": "שם מלא"
+     },
+     {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
      },
      {
       "type": "tel",
@@ -534,6 +546,12 @@
       "placeholder": "שם מלא"
      },
      {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
+     },
+     {
       "type": "tel",
       "label": "טלפון",
       "required": false,
@@ -663,6 +681,12 @@
       "label": "שם מלא",
       "required": true,
       "placeholder": "שם מלא"
+     },
+     {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
      },
      {
       "type": "select",
@@ -812,6 +836,12 @@
       "placeholder": "שם משפחה"
      },
      {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
+     },
+     {
       "type": "tel",
       "label": "טלפון",
       "required": false,
@@ -936,6 +966,12 @@
       "label": "שם מלא",
       "required": false,
       "placeholder": "שם מלא"
+     },
+     {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
      },
      {
       "type": "tel",
@@ -1720,6 +1756,12 @@
       "label": "שם מלא",
       "required": false,
       "placeholder": "שם מלא"
+     },
+     {
+      "type": "text",
+      "label": "שם העסק",
+      "required": false,
+      "placeholder": "שם העסק (אם יש)"
      },
      {
       "type": "tel",

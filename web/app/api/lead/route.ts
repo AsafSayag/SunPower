@@ -1,3 +1,4 @@
+import { airtableConfigured, saveLead } from "@/lib/airtable";
 import { MAX_UPLOAD_MB, UPLOAD_TYPES } from "@/lib/forms";
 import { mailConfigured, sendLead } from "@/lib/mail";
 import { pages } from "@/lib/site";
@@ -44,10 +45,12 @@ function hasContact(fields: [string, string][]) {
 // An outside service that does not answer must not hold the visitor's form.
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
-/* Receives every site form. Delivery, in order of preference:
-   1. email through the business mailbox (SMTP_USER / SMTP_PASSWORD)
-   2. a webhook (LEAD_WEBHOOK_URL), kept for a future CRM
-   With neither configured the request is refused, never dropped silently. */
+/* Receives every site form and hands it to each configured channel:
+   - Airtable, the business's CRM (AIRTABLE_TOKEN, see lib/airtable.ts)
+   - email through the business mailbox (SMTP_USER / SMTP_PASSWORD), which also keeps every field
+     and the CV when Airtable has no column for them
+   - a webhook (LEAD_WEBHOOK_URL)
+   With none configured the request is refused, never dropped silently. */
 export async function POST(request: Request) {
   if (!sameSite(request)) return Response.json({ error: "forbidden" }, { status: 403 });
   let data: FormData;
@@ -88,22 +91,31 @@ export async function POST(request: Request) {
   }
 
   const hook = process.env.LEAD_WEBHOOK_URL;
-  if (!mailConfigured() && !hook) return Response.json({ error: "not_configured" }, { status: 503 });
+  const lead = { page, fields, file };
+  const channels: [string, () => Promise<unknown>][] = [];
+  if (airtableConfigured()) channels.push(["airtable", () => saveLead(lead)]);
+  if (mailConfigured()) channels.push(["email", () => sendLead(lead)]);
+  if (hook)
+    channels.push([
+      "webhook",
+      async () => {
+        const out = new FormData();
+        out.set("page", page);
+        out.set("submittedAt", new Date().toISOString());
+        for (const [k, v] of fields) out.set(k, v);
+        const res = await fetch(hook, { method: "POST", body: out, signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS) });
+        if (!res.ok) throw new Error(`webhook ${res.status}`);
+      },
+    ]);
+  if (!channels.length) return Response.json({ error: "not_configured" }, { status: 503 });
 
-  try {
-    if (mailConfigured()) await sendLead({ page, fields, file });
-    if (hook) {
-      const out = new FormData();
-      out.set("page", page);
-      out.set("submittedAt", new Date().toISOString());
-      for (const [k, v] of fields) out.set(k, v);
-      const res = await fetch(hook, { method: "POST", body: out, signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS) });
-      if (!res.ok && !mailConfigured()) throw new Error(`webhook ${res.status}`);
-    }
-  } catch (err) {
-    // Logged for the site owner; the visitor sees a retry message with the phone number.
-    console.error("lead delivery failed", err instanceof Error ? err.message : err);
-    return Response.json({ error: "delivery_failed" }, { status: 502 });
-  }
+  // Every channel gets the lead; one that fails is logged for the site owner. The visitor sees a
+  // retry message, with the phone number, only when none of them took it.
+  const results = await Promise.allSettled(channels.map(([, send]) => send()));
+  results.forEach((r, i) => {
+    if (r.status === "rejected")
+      console.error(`lead delivery failed: ${channels[i][0]}`, r.reason instanceof Error ? r.reason.message : r.reason);
+  });
+  if (!results.some((r) => r.status === "fulfilled")) return Response.json({ error: "delivery_failed" }, { status: 502 });
   return Response.json({ ok: true });
 }

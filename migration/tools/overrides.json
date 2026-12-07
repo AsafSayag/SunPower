@@ -578,6 +578,26 @@
           }
         ],
         "One full-name field instead of first and last name, as on the other forms; asked for by Ziv on 2026-11-30."
+      ],
+      [
+        [
+          "שם מלא"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": false,
+            "placeholder": "שם מלא"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
       ]
     ],
     "מנטר-מערכות-סולאריות": [
@@ -587,6 +607,138 @@
         ],
         [],
         "The pairs question belongs to the washing team only; removed from the monitor job's form, asked for on 2026-12-06."
+      ]
+    ],
+    "": [
+      [
+        [
+          "שם מלא"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": true,
+            "placeholder": "שם מלא"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
+      ]
+    ],
+    "שטיפת-מערכות-סולאריות": [
+      [
+        [
+          "שם מלא"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": true,
+            "placeholder": "שם מלא"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
+      ]
+    ],
+    "מערכת-שטיפה-אוטומטית": [
+      [
+        [
+          "שם מלא"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": true,
+            "placeholder": "שם מלא"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
+      ]
+    ],
+    "תחזוקה-כוללת1": [
+      [
+        [
+          "שם מלא"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": false,
+            "placeholder": "שם מלא"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
+      ]
+    ],
+    "יזמות-משותפת1": [
+      [
+        [
+          "שם מלא"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם מלא",
+            "required": false,
+            "placeholder": "שם מלא"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
+      ]
+    ],
+    "צרו-קשר-1": [
+      [
+        [
+          "שם משפחה"
+        ],
+        [
+          {
+            "type": "text",
+            "label": "שם משפחה",
+            "required": false,
+            "placeholder": "שם משפחה"
+          },
+          {
+            "type": "text",
+            "label": "שם העסק",
+            "required": false,
+            "placeholder": "שם העסק (אם יש)"
+          }
+        ],
+        "Optional business-name field for Airtable's 'שם העסק' (Orian, 7.12.2026); asked for by Asaf on 2026-12-07."
       ]
     ]
   }
