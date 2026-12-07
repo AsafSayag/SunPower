@@ -6,12 +6,13 @@ import PanelFilm from "./PanelFilm";
     (a smaller and a larger file each, and AVIF copies at about a third of the weight, so the
     photos further down do not slow the opening on a phone). Keyed by the service page's slug. */
 const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus?: string; film?: string; filmFocus?: string }> = {
-  // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
+  // Two of the crew in harnesses on a rooftop system, one spraying and one brushing (supplied by the
+  // client, 07.12.2026, in place of the two spraying)
   "שטיפת-מערכות-סולאריות": {
-    src: "/media/crew-spraying-1122.jpg",
-    srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
-    avif: "/media/crew-spraying-640.avif 640w, /media/crew-spraying-900.avif 900w, /media/crew-spraying-1122.avif 1122w",
-    focus: "28% 55%",
+    src: "/media/crew-brushing-1122.jpg",
+    srcSet: "/media/crew-brushing-640.jpg 640w, /media/crew-brushing-1122.jpg 1122w",
+    avif: "/media/crew-brushing-640.avif 640w, /media/crew-brushing-900.avif 900w, /media/crew-brushing-1122.avif 1122w",
+    focus: "50% 28%",
     // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
     // original file as it came, 640×368, shown upright: it fills the tall column (as far out as it
     // goes without bands above and below), keeping the worker holding the hose and the spray)
