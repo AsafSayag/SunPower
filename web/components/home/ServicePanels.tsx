@@ -39,10 +39,12 @@ const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus
     // original file as it came, 640×368)
     film: "/video/maintenance-hover-640.mp4",
   },
+  // A long factory roof covered in panels among fields, from the air (supplied by the client, 07.12.2026)
   "יזמות-משותפת1": {
-    src: "/media/reservoir-sunny-1672.webp",
-    srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
-    avif: "/media/reservoir-sunny-640.avif 640w, /media/reservoir-sunny-960.avif 960w, /media/reservoir-sunny-1672.avif 1672w",
+    src: "/media/dev-roof-fields-1122.jpg",
+    srcSet: "/media/dev-roof-fields-640.jpg 640w, /media/dev-roof-fields-1122.jpg 1122w",
+    avif: "/media/dev-roof-fields-640.avif 640w, /media/dev-roof-fields-900.avif 900w, /media/dev-roof-fields-1122.avif 1122w",
+    focus: "50% 60%",
     // Played while the column is open, on desktop (supplied by the client, 06.12.2026: a floating
     // system on a reservoir; 1920×1080, re-encoded from 20 MB to 6 MB at the same size)
     film: "/video/development-hover-1080.mp4",
