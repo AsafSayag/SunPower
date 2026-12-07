@@ -189,7 +189,8 @@ const HERO: Record<string, HeroImage> = {
   "צוות-שטיפת-מערכות-סולאריות1": { name: "roof-team", alt: "צוות שטיפה של סאן פאוור על גג סולארי", focus: "40% 35%" },
   // A member of the team in a hi-vis vest checking the system's output on a tablet, on a rooftop (supplied by the client, 07.12.2026)
   "מנטר-מערכות-סולאריות": { name: "monitor-tablet", jpg: 1672, alt: "איש צוות סאן פאוור באפוד זוהר בודק בטאבלט את נתוני הייצור ליד שורות פאנלים סולאריים על גג", focus: "70% 35%" },
-  "מנהלת-משרד1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
+  // An office worker at a laptop with production charts, rooftop panels outside the window (supplied by the client, 07.12.2026)
+  "מנהלת-משרד1": { name: "office-laptop", jpg: 1672, alt: "עובדת משרד ליד מחשב נייד עם גרפים של נתוני ייצור, ומאחורי החלון שורות פאנלים סולאריים", focus: "58% 45%" },
 };
 // The about page shows the company's four figures, as the home page does, on a white card that rises
 // over the arc its hero ends on (.hero-lift); the opening sentences follow under the card.
