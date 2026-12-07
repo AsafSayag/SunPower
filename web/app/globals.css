@@ -406,7 +406,8 @@ html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-st
 }
 .about-text p { color: var(--ink-700); margin-block-end: 1rem; max-width: 46rem; } /* a readable line, as .prose and .section-head */
 .about-text .btn { margin-block-start: 1rem; }
-.about-text a:not(.btn) { color: var(--navy-900); font-weight: 700; text-decoration: none; }
+/* The company's name at the start of the home story was bold on the old site; it reads as the text around it (the tag stays). */
+.about-text p :is(strong, b) { font-weight: inherit; }
 /* The founders' photo: one 5:4 frame holding both shots, the second laid over the first and faded
    in (AboutPhotos), so the visitor sees the change happen rather than a jump. */
 .about-photo { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: clamp(16px, 1.8vw, 24px); background: var(--surface-alt); box-shadow: var(--shadow-card); }
@@ -991,7 +992,6 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
    (The statement under it keeps its break: there it parts two claims.) */
 @media (max-width: 47.99rem) { .page-hero h1 br { display: none; } }
 .page-hero-lead { max-width: 46rem; margin-block-start: 1.25rem; font-size: var(--text-lead); color: #d7e3f1; }
-.page-hero-lead a { color: #fff; font-weight: 700; text-decoration: none; }
 .page-hero-meta { margin-block-start: 0.75rem; color: var(--steel-300); font-size: var(--text-small); }
 
 .page-section { padding-block: var(--section-y); position: relative; isolation: isolate; }
@@ -1016,12 +1016,22 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .prose ul { display: grid; gap: 0.55rem; margin-block: 1rem; padding: 0; }
 .prose ul > li { position: relative; padding-inline-start: 1.5rem; color: var(--ink-700); }
 .prose ul > li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.72em; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--accent-500); }
-.prose a:not(.btn) { color: var(--navy-900); font-weight: 700; text-decoration: none; }
-/* Links in running text carry no underline: bold and in the heading colour, they turn the site's blue
-   under the pointer or keyboard focus. */
-@media (hover: hover) { :is(.prose, .about-text, .qa, .glossary, .article-side, .cookie-notice) a:not(.btn):hover { color: var(--accent-700); } }
-:is(.prose, .about-text, .qa, .glossary, .article-side, .cookie-notice) a:not(.btn):focus-visible { color: var(--accent-700); }
-.prose > a:not(.btn) { display: inline-block; margin-block: 0.75rem; }
+.prose > a:not(.btn) { display: inline-block; margin-block: 0.75rem; color: var(--navy-900); font-weight: 700; text-decoration: none; }
+/* Links inside running text (the old site's internal links, kept for search engines) read as the text
+   around them: its colour and weight, no underline. Only the pointer or keyboard focus shows them,
+   with a thin underline. The accessibility menu's "highlight links" still marks them all
+   (html.a11y-links, further down). A link standing alone in the prose (.prose > a), a phone number
+   and an email address stay bold. */
+:is(.prose, .about-text, .qa, .glossary, .page-hero-lead, .about-open-claim, .wash-benefit, .job-part) :is(p, li, dd, td, span, strong, b, em) a:not(.btn),
+:is(.about-open-claim, .page-hero-lead) a:not(.btn) { color: inherit; font-weight: inherit; text-decoration: none; border: 0; }
+:is(.prose, .about-text, .qa, .glossary, .page-hero-lead, .about-open-claim, .wash-benefit, .job-part) :is(p, li, dd, td, span, strong, b, em) a:not(.btn):is(:hover, :focus-visible),
+:is(.about-open-claim, .page-hero-lead) a:not(.btn):is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+/* A phone number or an email address in the text is not a link to another page: it stays visible as
+   one, bold in the heading colour, as all these links were before */
+:is(.prose, .about-text, .qa, .glossary, .page-hero-lead, .about-open-claim, .wash-benefit, .job-part) a:is([href^="tel:"], [href^="mailto:"]):not(.btn) { color: var(--navy-900); font-weight: 700; }
+.page-hero-lead a:is([href^="tel:"], [href^="mailto:"]) { color: #fff; }
+@media (hover: hover) { :is(.article-side, .cookie-notice) a:not(.btn):hover { color: var(--accent-700); } }
+:is(.article-side, .cookie-notice) a:not(.btn):focus-visible { color: var(--accent-700); }
 .prose img { max-width: 100%; height: auto; }
 .media-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-block: 1.75rem; }
 .media-row img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3 / 2; border-radius: var(--radius-card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
@@ -1241,7 +1251,6 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .job-part li { position: relative; padding-inline-start: 1.5rem; color: var(--ink-700); line-height: 1.55; }
 .job-part li::before { content: ""; position: absolute; inset-inline-start: 0.1rem; top: 0.62em; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--accent-500); }
 .job-part--pro li::before { top: 0.45em; width: 0.65rem; height: 0.36rem; border-radius: 0; background: none; border-left: 2px solid var(--accent-700); border-bottom: 2px solid var(--accent-700); rotate: -45deg; }
-.job-part a { color: var(--accent-700); }
 /* The careers claim on a card over the hero's arc: narrower than the column and its words a step
    smaller, so the card sits in proportion to the hero instead of spanning the whole page */
 .jobs-open .hero-card { max-width: 60rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.5rem); }
@@ -1337,7 +1346,6 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .qa { scroll-margin-top: 6rem; }
 .qa h2 { margin-block-end: 0.5rem; }
 .qa p { margin-block: 0.6rem 0; }
-.qa a, .glossary a { color: var(--navy-900); font-weight: 700; text-decoration: none; }
 .glossary { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
 .glossary > div { scroll-margin-top: 6rem; padding: 1.5rem; }
 .glossary > div:target { border-color: var(--accent-700); box-shadow: 0 0 0 4px rgba(74, 138, 209, 0.25); }
@@ -1441,7 +1449,6 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .statement .prose h3 strong { font-weight: inherit; }
 .statement .prose p { color: var(--ink-700); font-size: var(--text-lead); line-height: 1.8; margin: 0; }
 .statement .prose p strong { color: var(--navy-900); }
-.statement .prose a:not(.btn) { color: var(--navy-900); }
 /* The heading on one side, its paragraphs one under the other on the other side */
 @media (min-width: 62rem) {
   .statement .prose { grid-template-columns: 0.75fr 1.25fr; } /* a wide column for the text, so it takes fewer lines */
@@ -1469,8 +1476,6 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .stats-band.hero-lift .stat-label { font-size: var(--text-small); }
 
 .about-open-claim p { margin: 0; }
-.about-open-claim a { color: var(--accent-700); text-decoration: none; }
-@media (hover: hover) { .about-open-claim a:hover { text-decoration: underline; text-underline-offset: 0.15em; } }
 /* Its hierarchy: the statement leads in three lines, a step smaller than the other
    pages' claims; the second sentence answers it at its foot, larger than body text, behind a short
    blue rule, so the two read as one block rather than two loose columns. */
@@ -1897,7 +1902,6 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-benefit .h3 { margin-block: 1.1rem 0.5rem; }
 .wash-benefit p { margin: 0; color: var(--ink-700); }
 .wash-benefit strong { color: var(--navy-900); }
-.wash-benefit a { color: var(--navy-900); font-weight: 700; text-decoration: none; border-block-end: 1.5px solid var(--accent-500); }
 /* The large tile: the money the system saves, its sum ("clean panel = more output = more income") set large */
 .wash-benefit--lead { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.75rem, 3.5vw, 3rem); }
 .wash-benefit--lead .h3 { font-size: var(--text-claim); }
