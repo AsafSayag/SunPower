@@ -45,9 +45,10 @@ const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus
     srcSet: "/media/dev-roof-fields-640.jpg 640w, /media/dev-roof-fields-1122.jpg 1122w",
     avif: "/media/dev-roof-fields-640.avif 640w, /media/dev-roof-fields-900.avif 900w, /media/dev-roof-fields-1122.avif 1122w",
     focus: "50% 60%",
-    // Played while the column is open, on desktop (supplied by the client, 06.12.2026: a floating
-    // system on a reservoir; 1920×1080, re-encoded from 20 MB to 6 MB at the same size)
-    film: "/video/development-hover-1080.mp4",
+    // Played while the column is open, on desktop: a drone flying over the same kind of roof
+    // (supplied by the client, 07.12.2026). At its full 1916×1080, without sound, re-encoded from
+    // 36 to 12 Mbit/s (23 MB to 7.7 MB) with no visible loss.
+    film: "/video/dev-roof-hover-1080.mp4",
   },
 };
 
