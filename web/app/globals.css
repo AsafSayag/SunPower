@@ -590,11 +590,13 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 
 /* ---------- Clients ---------- */
 /* Clients' logos (LogoCarousel): two rows of white cards drifting in opposite directions (useDrift
-   moves each row's track). The rows clip their track and fade out at both ends. */
+   moves each row's track). The rows clip their track at the screen's edges. */
 .logo-stack { display: grid; gap: 0.65rem; margin-block-end: clamp(2.5rem, 5vw, 4rem); }
-.logo-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.2rem 1.4rem; margin-block-end: -1.2rem; cursor: grab; user-select: none; -webkit-user-select: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.logo-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.2rem 1.4rem; margin-block-end: -1.2rem; cursor: grab; user-select: none; -webkit-user-select: none; }
 .logo-row[data-dragging] { cursor: grabbing; }
+/* The drifting rows run out to both edges of the screen, past the page's column: a card or a logo
+   is cut cleanly by the screen's edge, as on apple.com, rather than fading out at the column's. */
+:is(.logo-row, .feature-row) { margin-inline: calc(50% - 50vw); }
 .logo-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--navy-900) 55%, transparent); outline-offset: 3px; }
 .logo-track, .logo-unit { display: flex; gap: 0.9rem; width: max-content; }
 .logo-track, .feature-track { will-change: transform; }
@@ -655,7 +657,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .pmap-band { padding-block-start: 0; }
 .pmap > .section-head { position: relative; isolation: isolate; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: var(--section-y) var(--gutter) calc(var(--section-y) + 2.5rem); }
 .pmap > .section-head::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tile-bg); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); }
-.pmap-country { position: relative; height: clamp(24rem, 60svh, 34rem); max-width: 100%; container-type: inline-size; }
+.pmap-country { position: relative; aspect-ratio: var(--map-ratio); height: clamp(24rem, 60svh, 34rem); max-width: 100%; container-type: inline-size; }
 .pmap-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* The country as a raised relief (ProjectsMap): a soft shadow on the page, blue side walls, and a
    lit face whose rim catches the light */
@@ -672,7 +674,7 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
    larger than the dot, so it is easy to tap, but no wider than the distance to the nearest point
    (--reach, a share of the map's width), so close points never cover each other. Pointed at or
    open, the dot grows a little and turns brand blue. */
-.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: min(1.75rem, calc(var(--reach, 100) * 1cqi)); aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
+.pmap-pin { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: min(1.75rem, calc(var(--reach, 100) * var(--map-w, 100cqi) / 100)); aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
 .pmap-pin::before { content: ""; width: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--navy-900); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(14, 31, 56, 0.3); transition: transform 0.3s var(--ease-brand), background-color 0.3s; }
 .pmap-pin:is(:hover, [aria-expanded="true"])::before { transform: scale(1.5); background: var(--accent-500); }
 .pmap-pin:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 2px; }
@@ -712,6 +714,13 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 }
 @media (max-width: 47.99rem) {
   .pmap-country { height: min(28rem, 120vw); }
+  /* Once the 3D model is up, its frame takes the screen's whole width: the model leans, so in the
+     narrow frame of the flat drawing it came out small. The points follow the model, and each
+     point's button grows with it (--map-w, ProjectsMap), to a fingertip's size on a phone. */
+  .pmap-country.is-gl { aspect-ratio: auto; width: 100%; height: min(165vw, 78svh, 44rem); }
+  .pmap-band { overflow-x: clip; } /* the canvas runs past the frame for the shadow, here past the screen too */
+  .pmap-country.is-gl .pmap-pin { width: min(2.5rem, calc(var(--reach, 100) * var(--map-w, 100cqi) / 100)); }
+  .pmap-country.is-gl .pmap-pin::before { width: 0.65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pmap-pins li { animation: none; }
@@ -938,11 +947,10 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .prose .feature-title::after { display: none; }
 .prose .feature-title { font-size: 1.25rem; margin: 0 0 0.4rem; padding: 0; max-width: none; }
 .feature p { margin: 0; font-size: 1.02rem; color: var(--ink-700); }
-/* An endless drifting row of cards (CardCarousel, useDrift): the row clips its track and fades out
-   at both ends; each copy of the cards reads right to left. */
+/* An endless drifting row of cards (CardCarousel, useDrift): the row clips its track at the
+   screen's edges; each copy of the cards reads right to left. */
 .feature-carousel { margin-block: 2rem; }
-.feature-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.5rem 2rem; margin-block-end: -2rem; cursor: grab; user-select: none; -webkit-user-select: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.feature-row { direction: ltr; overflow: hidden; touch-action: pan-y; padding-block: 0.5rem 2rem; margin-block-end: -2rem; cursor: grab; user-select: none; -webkit-user-select: none; }
 .feature-row[data-dragging] { cursor: grabbing; }
 .feature-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--navy-900) 55%, transparent); outline-offset: 3px; }
 .feature-track, .feature-unit { display: flex; gap: 1.25rem; width: max-content; }

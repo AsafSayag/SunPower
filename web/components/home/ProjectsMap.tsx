@@ -30,6 +30,12 @@ const WALL = Array.from({ length: DEPTH }, (_, k) => k + 1);
 const REACH = mapProjects.map((a) =>
   Math.min(...mapProjects.filter((b) => b !== a).map((b) => Math.hypot(x(a.lon) - x(b.lon), y(a.lat) - y(b.lat)))) / W * 100,
 );
+// The northernmost and southernmost points
+const SOUTH = PINS.reduce((m, p, i) => (p[1] > PINS[m][1] ? i : m), 0);
+const NORTH = PINS.reduce((m, p, i) => (p[1] < PINS[m][1] ? i : m), 0);
+// How far from a point a finger's tap still opens it, in screen pixels (half of 44px, the size
+// Apple and WCAG's AAA level set for a finger's target)
+const SNAP = 22;
 const [EYEBROW, REST] = COVERAGE_TITLE.split(/:\s*/);
 // A system's size as the card shows it: in kilowatts, at most one decimal (21,193 / 262.4).
 const kwFmt = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 1 });
@@ -55,6 +61,7 @@ export default function ProjectsMap() {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const country = useRef<HTMLDivElement>(null);
+  const finger = useRef(false); // the last press on the map was a finger (or a pen), not a mouse
 
   /* The country in 3D (israelMapGl.ts), once the page is up and the map is near the screen: the
      points then stand where the model shows each place. If WebGL fails, the drawing below stays. */
@@ -66,6 +73,11 @@ export default function ProjectsMap() {
     const place = () => {
       if (!gl) return;
       const at = gl.project(PINS);
+      // How wide the drawing now shows on screen, for the points' reach (globals.css, .pmap-pin):
+      // measured along the two points farthest apart from north to south, where the tilted model
+      // is the most foreshortened, so two neighbours' buttons never overlap.
+      const [a, b] = [SOUTH, NORTH];
+      if (a !== b) host.style.setProperty("--map-w", `${((Math.hypot(at[a].x - at[b].x, at[a].y - at[b].y) / Math.hypot(PINS[a][0] - PINS[b][0], PINS[a][1] - PINS[b][1])) * W * 0.9).toFixed(1)}px`); // with a tenth to spare for the perspective
       host.querySelectorAll<HTMLElement>(".pmap-pins > li").forEach((li, i) => {
         li.style.left = `${at[i].x}px`;
         li.style.top = `${at[i].y}px`;
@@ -108,6 +120,21 @@ export default function ProjectsMap() {
   // Under a mouse the card belongs to its point: it goes the moment the pointer leaves the point
   // (the card holds nothing to click, so there is no need to reach it).
   const hide = () => setOpen(null);
+  // A finger is wider than the points, and some stand only a few kilometres apart. So a tap
+  // anywhere on the map opens the point nearest to it, within SNAP pixels: every point answers to
+  // a fingertip-wide circle (44px), and between two close points the nearer one wins. A tap on the
+  // open point, or near it, closes its card; a tap on the map far from every point closes it too.
+  const tap = (e: React.MouseEvent) => {
+    if (!finger.current || e.detail === 0) return;
+    let near: number | null = null;
+    let best = SNAP;
+    country.current!.querySelectorAll<HTMLElement>(".pmap-pin").forEach((pin, i) => {
+      const r = pin.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (d <= best) [near, best] = [i, d];
+    });
+    setOpen((o) => (near === null || o === near ? null : near));
+  };
 
   // Place the card by its point. Where there is room beside the country, level with the point on
   // that side, west of the country first (away from the text beside the map), so it covers no other
@@ -137,6 +164,8 @@ export default function ProjectsMap() {
   useEffect(() => {
     if (open === null) return;
     const away = (e: PointerEvent) => {
+      // (a finger on the map is handled by its tap, which may pick a point near it)
+      if (e.pointerType !== "mouse" && country.current?.contains(e.target as Node)) return;
       if (!(e.target as Element).closest?.(".pmap-pin, .pmap-card")) setOpen(null);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
@@ -176,7 +205,7 @@ export default function ProjectsMap() {
       </div>
 
       <div className="pmap-stage reveal" ref={stage}>
-        <div className="pmap-country" ref={country} style={{ aspectRatio: `${W} / ${H}` }}>
+        <div className="pmap-country" ref={country} style={{ "--map-ratio": `${W} / ${H}` } as React.CSSProperties} onPointerDown={(e) => (finger.current = e.pointerType !== "mouse")} onClick={tap}>
           <svg className="pmap-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
             <defs>
               {/* the face: turquoise on the coastal plain in the south-west, deeper blue to the north-east */}
@@ -225,6 +254,7 @@ export default function ProjectsMap() {
                   // Keyboard focus opens the card; a tap's focus does not, the tap's click does.
                   onFocus={(e) => e.currentTarget.matches(":focus-visible") && show(i)}
                   onClick={(e) => {
+                    if (finger.current && e.detail > 0) return; // a tap: the map's own (tap, above) picks the point
                     // A mouse click lands on a card the hover already opened: leave it open.
                     if (e.detail > 0 && hovers()) return show(i);
                     setOpen((o) => (o === i ? null : i));
