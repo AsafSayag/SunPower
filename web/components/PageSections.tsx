@@ -30,15 +30,16 @@ const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
     // A man following the systems on two monitoring screens, the wide version (supplied by the client, 07.12.2026)
     "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 1200, "50% 40%"),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
-    // A weekly washing report in the client portal (supplied by the client, 07.12.2026); held to its
-    // right side, where the Hebrew title and the table start
+    // A weekly washing report in the client portal (supplied by the client, 07.12.2026), cut to the
+    // report's card so no light margin shows at the frame's edges; held to its right side, where the
+    // Hebrew title and the table start
     "מערך ניהולי ללקוח": media("client-report", "jpg", 640, 1200, "100% 50%"),
     // A broken panel beside the identical ones that replace it, from the panel-replacement animation
     // (supplied by the client, 07.12.2026); framed low, on the two panels and their caption
     "תחזוקת שבר": media("panel-swap", "jpg", 640, 1200, "50% 88%"),
     "גיזום שדות קרקעיים ומאגרי מים": media("reservoir-wide", "webp", 960, 1920),
-    // The same field in plain sight and through a thermal camera, a drone between them (supplied by the client, 07.12.2026);
-    // framed low, so the caption at its foot stays whole on a phone
+    // The same field in plain sight and through a thermal camera, a drone between them (supplied by the client, 07.12.2026),
+    // cut free of the pale sky at its top corner; framed low, so the caption at its foot stays whole on a phone
     "איתור תקלות בצילום תרמי": media("thermal-scan", "jpg", 640, 1200, "50% 85%"),
     // A skylight on a panel roof covered by a safety grid (supplied by the client, 07.12.2026)
     "תיקון ליקויי בטיחות": media("skylight-guard", "jpg", 640, 1200),
