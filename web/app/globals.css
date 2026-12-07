@@ -1506,7 +1506,7 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .about-pair-tile { border-radius: var(--radius-tile); background: var(--tile-bg); padding: clamp(1.75rem, 3.5vw, 2.75rem); }
 .about-pair-tile .line-icon { margin-block-end: clamp(1rem, 2vw, 1.5rem); background: #fff; }
 .about-pair-tile .prose h2 { margin-block-start: 0; }
-.about-pair-grid .prose p { color: var(--ink-700); }
+.about-pair-grid .prose p { color: var(--ink-700); font-size: clamp(1.3rem, 2.1vw, 1.5rem); line-height: 1.6; } /* a little larger than body text, well under the tile's heading */
 .about-pair-grid .prose > :last-child { margin-block-end: 0; }
 .about-pair-grid > .about-pair-tile:nth-child(2).rv-in { transition-delay: 0.1s; }
 
