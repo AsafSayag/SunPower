@@ -189,10 +189,8 @@ export default function Home({ fields }: { fields: FormField[] }) {
                 </li>
               ))}
             </ul>
-            {/* Straight to the calculator on the washing page (WashCalculator.tsx, #wash-calc), not to that page's top */}
-            <Link href={`${home.contact.calc.href}#wash-calc`} className="btn">
-              {home.contact.calc.text}
-            </Link>
+            {/* The old site's "לחישוב הרווח שלך לחץ כאן!" button under these lines was removed at the
+                client's request (07.12.2026); its text stays in site.json, unused. */}
           </div>
           <div className="form-card reveal">
             <LeadForm fields={fields} page="דף הבית" />
