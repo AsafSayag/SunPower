@@ -360,12 +360,17 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
    chosen animation in its middle once it has arrived. The page cannot scroll while it shows (the
    script also stops the wheel, touch and keys) and can again as soon as it starts to fade; the
    scrollbar's place is kept until it is gone, so nothing shifts. The film's logo and slogan wait to
-   rise until it starts to fade. */
-html.sp-loading { overflow: hidden; }
+   rise until it starts to fade.
+   While it shows, the page itself is hidden and the page's own background takes the screen's edge
+   colour: a phone's browser bars (Safari's see-through bottom bar, or the space a
+   bar leaves as it slides away) show the page under them, past the edge of a fixed layer, and the
+   site must not peek through there. */
+html.sp-loading { overflow: hidden; background: var(--ice-100); }
+html.sp-loading body { visibility: hidden; }
 html:is(.sp-loading, .sp-leaving) { scrollbar-gutter: stable; }
 html.sp-loading::after, html.sp-leaving::after {
   content: ""; position: fixed; inset: 0; z-index: 2147483000;
-  background: var(--sp-loader, none) 50% 50% / min(76vw, 54svh, 31rem) auto no-repeat,radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
+  background: var(--sp-loader, none) 50% 50% / min(76vw, 54svh, 31rem) auto no-repeat, radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
 }
 html.sp-leaving::after { opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease-brand); }
 html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-state: paused; }
