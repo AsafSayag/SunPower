@@ -40,7 +40,8 @@ const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
     // The same field in plain sight and through a thermal camera, a drone between them (supplied by the client, 07.12.2026);
     // framed low, so the caption at its foot stays whole on a phone
     "איתור תקלות בצילום תרמי": media("thermal-scan", "jpg", 640, 1200, "50% 85%"),
-    "תיקון ליקויי בטיחות": media("crew-washing", "jpg", 640, 960),
+    // A skylight on a panel roof covered by a safety grid (supplied by the client, 07.12.2026)
+    "תיקון ליקויי בטיחות": media("skylight-guard", "jpg", 640, 1200),
   },
 };
 const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
