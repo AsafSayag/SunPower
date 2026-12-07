@@ -1,7 +1,8 @@
 /* The home page's opening animation: one of four short loops of the SunPower worker (asked for on
-   7.12.2026), shown full-screen for 2.6 seconds while the rest of the page loads behind it.
+   7.12.2026), shown full-screen for 1.9 seconds while the rest of the page loads behind it. The page
+   cannot be scrolled until it has faded away.
    The files in public/media/loader are the supplied ones trimmed to the worker, without the three
-   loading dots under him, playing once and holding the last frame.
+   loading dots under him, sped up to play once in 1.9 seconds and hold the last frame.
 
    It is drawn by CSS on <html> (html.sp-loading::after in globals.css), so it is on screen from the
    first paint and React never sees it. OPENING_BOOT, in the layout's <head>, decides whether to show
@@ -15,7 +16,7 @@
    is shown without it. */
 
 const ANIMATIONS = ["brush", "drone", "meter", "panel"];
-const SHOW_MS = 2600;
+const SHOW_MS = 1900;
 const WAIT_MS = 3000;
 const FADE_MS = 500;
 const LAST_KEY = "sunpower-opening";
@@ -31,9 +32,14 @@ if(last>=0&&last<n){i=Math.floor(Math.random()*(n-1));if(i>=last)i++}else i=Math
 try{localStorage.setItem("${LAST_KEY}",i)}catch(e){}
 var src="/media/loader/"+a[i]+".webp",img=new Image(),done=0,t;
 r.classList.add("sp-loading");r.setAttribute("data-opening","wait");
+var o={passive:false,capture:true};
+function block(e){e.preventDefault()}
+function keys(e){if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(e.key))e.preventDefault()}
+addEventListener("wheel",block,o);addEventListener("touchmove",block,o);addEventListener("keydown",keys,true);
+function free(){removeEventListener("wheel",block,o);removeEventListener("touchmove",block,o);removeEventListener("keydown",keys,true)}
 function ready(){r.setAttribute("data-opening","on");window.dispatchEvent(new Event("${OPENING_EVENT}"))}
 function leave(){if(done)return;done=1;clearTimeout(t);ready();r.classList.remove("sp-loading");r.classList.add("sp-leaving");
-setTimeout(function(){r.classList.remove("sp-leaving");r.style.removeProperty("--sp-loader")},${FADE_MS + 100})}
+setTimeout(function(){r.classList.remove("sp-leaving");r.style.removeProperty("--sp-loader");free()},${FADE_MS + 100})}
 function show(){if(done)return;clearTimeout(t);r.style.setProperty("--sp-loader",'url("'+src+'")');ready();t=setTimeout(leave,${SHOW_MS})}
 img.onload=function(){img.decode?img.decode().then(show,show):show()};
 img.onerror=leave;t=setTimeout(leave,${WAIT_MS});
