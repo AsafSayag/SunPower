@@ -204,8 +204,8 @@ const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number
   "מנטר-מערכות-סולאריות": { src: "/media/knowledge-monitor-1671.jpg", srcSet: "/media/knowledge-monitor-960.jpg 960w, /media/knowledge-monitor-1671.jpg 1671w", width: 1671, height: 941, focus: "30% 40%" },
   "מנהלת-משרד1": { src: "/media/office-team-1920.webp", srcSet: "/media/office-team-960.webp 960w, /media/office-team-1920.webp 1920w", width: 1920, height: 1081, focus: "50% 35%" },
 };
-// The office phone and the email, as beside the home page form.
-const office = headerContact.find((l) => l.href.startsWith("tel:"));
+// WhatsApp, named "צרו קשר", in place of the office phone beside the forms (client's request, 07.12.2026)
+const whatsapp = headerContact.find((l) => l.href.includes("wa.me"));
 const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
 const CONTACT = "צרו-קשר-1";
 // The automatic washing page has its own layout (AutoWash.tsx).
@@ -847,8 +847,8 @@ export default function PageSections({ page }: { page: Page }) {
     }
     // On the maintenance page the sentence before the form closes the page, large and alone
     if (body.trim()) add(`${i}-body`, body, page.slug === MAINT ? "maint-close" : undefined);
-    // The pages in CONTACT_STAGE (the company page among them) close on the form with the office
-    // phone and email under its heading, for those who would rather call or write, laid out like the client's reference
+    // The pages in CONTACT_STAGE (the company page among them) close on the form with WhatsApp
+    // ("צרו קשר") and the email under its heading, for those who would rather write, laid out like the client's reference
     // (gscapital.co.il/contact): the text on the light page, the form as a glass card on a field
     // photo cut on a slant.
     const withLines = !!stage;
@@ -858,16 +858,21 @@ export default function PageSections({ page }: { page: Page }) {
           <div className="form-band-side">
             <div className="prose" dangerouslySetInnerHTML={{ __html: side }} />
             <ul className="contact-lines">
-              {[office, email].map((l) =>
-                l ? (
-                  <li key={l.href}>
-                    <a href={l.href}>
-                      <bdi className="contact-line-value" dir="ltr">
-                        {l.text}
-                      </bdi>
-                    </a>
-                  </li>
-                ) : null,
+              {whatsapp && (
+                <li>
+                  <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">
+                    <span className="contact-line-value">צרו קשר</span>
+                  </a>
+                </li>
+              )}
+              {email && (
+                <li>
+                  <a href={email.href}>
+                    <bdi className="contact-line-value" dir="ltr">
+                      {email.text}
+                    </bdi>
+                  </a>
+                </li>
               )}
             </ul>
           </div>
