@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Picture from "@/components/Picture";
 import type { Img } from "@/lib/site";
 
@@ -52,11 +52,10 @@ const RAYS = Array.from({ length: 260 }, (_, i) => {
 /** The featured comparison's picture, scrubbed clean from the top down: a slim bar with a blue light
     under it sweeps it, the clean glass showing above it with a soft edge, and once all of it is clean
     a gleam of light runs over the glass. How much is clean (0-100) comes from the holder
-    (ServicesCarousel, which drives it from the scroll); dragging with the mouse or the arrow keys
-    reports through `onScrub`, and the holder then stops following the scroll. */
+    (ServicesCarousel, which drives it from the scroll). The mouse does not move it: dragging it by hand
+    threw the scrolled scene out of step. Only the arrow keys, through the hidden range input, report
+    through `onScrub` (for visitors on a keyboard), and the holder then stops following the scroll. */
 export function ScrubFrame({ before, after, clean, onScrub, className = "" }: { before: Img; after: Img; clean: number; onScrub: (v: number) => void; className?: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const scrub = useRef(onScrub);
   /* The two photos (about 160KB each) sit far down the home page. They load lazily as plain images,
      and the drawing takes the same files only once both are in, so they do not compete with the
      opening on a phone. Until then the plain images show the same picture. */
@@ -66,45 +65,13 @@ export function ScrubFrame({ before, after, clean, onScrub, className = "" }: { 
     if (el?.complete && el.naturalWidth) markLoaded(key); // loaded before the page came to life
   };
   const ready = loaded.after && loaded.before;
-  useEffect(() => {
-    scrub.current = onScrub;
-  });
-
-  // Mouse: drag up and down on the picture to scrub it by hand.
-  useEffect(() => {
-    const frameEl = box.current!;
-    let dragging = false;
-    const at = (e: PointerEvent) => {
-      const r = frameEl.getBoundingClientRect();
-      scrub.current(Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)));
-    };
-    const down = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      dragging = true;
-      frameEl.setPointerCapture(e.pointerId);
-      at(e);
-    };
-    const move = (e: PointerEvent) => dragging && at(e);
-    const up = () => (dragging = false);
-    frameEl.addEventListener("pointerdown", down);
-    frameEl.addEventListener("pointermove", move);
-    frameEl.addEventListener("pointerup", up);
-    frameEl.addEventListener("pointercancel", up);
-    return () => {
-      frameEl.removeEventListener("pointerdown", down);
-      frameEl.removeEventListener("pointermove", move);
-      frameEl.removeEventListener("pointerup", up);
-      frameEl.removeEventListener("pointercancel", up);
-    };
-  }, []);
-
   const t = clean / 100;
   const bar = t * TRAVEL - GLOW; // the bar's lower edge, in picture units
   const done = Math.min(H, Math.max(0, bar)); // how far down the glass is clean
   const working = t > 0 && t < 1;
 
   return (
-    <div ref={box} className={`ba ba--scrub ${className}`} data-done={t >= 1 || undefined}>
+    <div className={`ba ba--scrub ${className}`} data-done={t >= 1 || undefined}>
       {/* The two pictures as plain images too, so search engines see them on the page (the old
           site had them as <img>). They sit under the drawing, at the same addresses as its
           <image>s, so each file loads once; "before" on top, as the scrub starts from it.

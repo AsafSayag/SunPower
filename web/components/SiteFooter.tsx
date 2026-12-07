@@ -3,10 +3,21 @@ import HeroField from "@/components/HeroField";
 import Picture from "@/components/Picture";
 import { CookieSettingsButton } from "@/components/CookieNotice";
 import { TERMS_PATH } from "@/content/terms";
-import { footerGroups, footerLegal, home, logo } from "@/lib/site";
+import { footerGroups, footerLegal, headerContact, home, logo, type LinkItem } from "@/lib/site";
 
 const isInternal = (href: string) => href.startsWith("/");
 const isNumber = (text: string) => /^[\d\s-]+/.test(text);
+
+/* The phone lines of the footer (Ili's and Orian's numbers) give way to one WhatsApp line, at the
+   client's request (07.12.2026); it opens the same chat as the floating button. */
+const whatsapp = headerContact.find((l) => l.href.includes("wa.me"));
+const footerLinks = (links: LinkItem[]): LinkItem[] => {
+  const at = links.findIndex((l) => l.href.startsWith("tel:"));
+  if (at < 0) return links;
+  const rest = links.filter((l) => !l.href.startsWith("tel:"));
+  if (whatsapp) rest.splice(at, 0, { href: whatsapp.href, text: "לשיחה בווטסאפ" });
+  return rest;
+};
 
 export default function SiteFooter() {
   return (
@@ -22,7 +33,7 @@ export default function SiteFooter() {
             <div key={group.title}>
               <p className="footer-title">{group.title}</p>
               <ul>
-                {group.links.map((l) => (
+                {footerLinks(group.links).map((l) => (
                   <li key={l.href + l.text}>
                     {isInternal(l.href) ? (
                       <Link href={l.href}>{l.text}</Link>

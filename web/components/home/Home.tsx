@@ -53,12 +53,15 @@ const unquote = (text: string) => text.trim().replace(/^["״“”]+|["״“”]
 export default function Home({ fields }: { fields: FormField[] }) {
   const home = data!;
   const wa = headerContact.find((l) => l.href.includes("wa.me"));
-  // Beside the form: the office phone (the site's main number, as in the header contacts) and the email.
-  const office = headerContact.find((l) => l.href.startsWith("tel:"));
+  // Beside the form: WhatsApp, named "צרו קשר" (in place of the office phone, at the client's request,
+  // 07.12.2026), and the email.
   const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
   // The old site's testimonials, then the ones the client added (content/testimonials.ts)
   const testimonials: Testimonial[] = [...(home.clients.testimonials as Testimonial[]), ...moreTestimonials];
-  const lines = [office, email].filter((l) => l !== undefined).map((l) => ({ href: l.href, value: l.text, name: null as string | null }));
+  const lines = [
+    ...(wa ? [{ href: wa.href, value: "צרו קשר", ltr: false }] : []),
+    ...(email ? [{ href: email.href, value: email.text, ltr: true }] : []),
+  ];
 
   return (
     <main id="main">
@@ -176,23 +179,21 @@ export default function Home({ fields }: { fields: FormField[] }) {
       <section className="section surface-alt footer-overlap" id="contact">
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
-            <h2 className="h2 heading-accent heading-accent--center">צור קשר</h2>
+            <h2 className="contact-title">צור קשר</h2>
+            <p className="contact-lead">השאירו פרטים ונחזור אליכם בהקדם</p>
             <ul className="contact-lines">
               {lines.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href}>
-                    {l.name && <span className="contact-line-name">{l.name}</span>}
-                    <bdi className="contact-line-value" dir="ltr">
+                  <a href={l.href} {...(l.ltr ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+                    <bdi className="contact-line-value" dir={l.ltr ? "ltr" : undefined}>
                       {l.value}
                     </bdi>
                   </a>
                 </li>
               ))}
             </ul>
-            {/* Straight to the calculator on the washing page (WashCalculator.tsx, #wash-calc), not to that page's top */}
-            <Link href={`${home.contact.calc.href}#wash-calc`} className="btn">
-              {home.contact.calc.text}
-            </Link>
+            {/* The old site's "לחישוב הרווח שלך לחץ כאן!" button under these lines was removed at the
+                client's request (07.12.2026); its text stays in site.json, unused. */}
           </div>
           <div className="form-card reveal">
             <LeadForm fields={fields} page="דף הבית" />

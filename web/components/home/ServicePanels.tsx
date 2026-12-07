@@ -6,17 +6,18 @@ import PanelFilm from "./PanelFilm";
     (a smaller and a larger file each, and AVIF copies at about a third of the weight, so the
     photos further down do not slow the opening on a phone). Keyed by the service page's slug. */
 const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus?: string; film?: string; filmFocus?: string }> = {
-  // Two of the crew in harnesses spraying a rooftop system (supplied by the client, 02.12.2026)
+  // Two of the crew in harnesses on a rooftop system, one spraying and one brushing (supplied by the
+  // client, 07.12.2026, in place of the two spraying)
   "שטיפת-מערכות-סולאריות": {
-    src: "/media/crew-spraying-1122.jpg",
-    srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
-    avif: "/media/crew-spraying-640.avif 640w, /media/crew-spraying-900.avif 900w, /media/crew-spraying-1122.avif 1122w",
-    focus: "28% 55%",
-    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
-    // original file as it came, 640×368, shown upright: it fills the tall column (as far out as it
-    // goes without bands above and below), keeping the worker holding the hose and the spray)
-    film: "/video/wash-hover-640.mp4",
-    filmFocus: "20% 50%",
+    src: "/media/crew-brushing-1122.jpg",
+    srcSet: "/media/crew-brushing-640.jpg 640w, /media/crew-brushing-1122.jpg 1122w",
+    avif: "/media/crew-brushing-640.avif 640w, /media/crew-brushing-900.avif 900w, /media/crew-brushing-1122.avif 1122w",
+    focus: "50% 28%",
+    // Played while the column is open, on desktop: the same two spraying and brushing (supplied by
+    // the client, 07.12.2026). At its full 1080×1350 and bit rate, without sound; cut at 4.4s, before
+    // one of them turns to put a hand on the other's shoulder.
+    film: "/video/wash-hover-1080.mp4",
+    filmFocus: "55% 50%",
   },
   // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
@@ -38,13 +39,16 @@ const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus
     // original file as it came, 640×368)
     film: "/video/maintenance-hover-640.mp4",
   },
+  // A long factory roof covered in panels among fields, from the air (supplied by the client, 07.12.2026)
   "יזמות-משותפת1": {
-    src: "/media/reservoir-sunny-1672.webp",
-    srcSet: "/media/reservoir-sunny-960.webp 960w, /media/reservoir-sunny-1672.webp 1672w",
-    avif: "/media/reservoir-sunny-640.avif 640w, /media/reservoir-sunny-960.avif 960w, /media/reservoir-sunny-1672.avif 1672w",
-    // Played while the column is open, on desktop (supplied by the client, 06.12.2026: a floating
-    // system on a reservoir; 1920×1080, re-encoded from 20 MB to 6 MB at the same size)
-    film: "/video/development-hover-1080.mp4",
+    src: "/media/dev-roof-fields-1122.jpg",
+    srcSet: "/media/dev-roof-fields-640.jpg 640w, /media/dev-roof-fields-1122.jpg 1122w",
+    avif: "/media/dev-roof-fields-640.avif 640w, /media/dev-roof-fields-900.avif 900w, /media/dev-roof-fields-1122.avif 1122w",
+    focus: "50% 60%",
+    // Played while the column is open, on desktop: a drone flying over the same kind of roof
+    // (supplied by the client, 07.12.2026). At its full 1916×1080, without sound, re-encoded from
+    // 36 to 12 Mbit/s (23 MB to 7.7 MB) with no visible loss.
+    film: "/video/dev-roof-hover-1080.mp4",
   },
 };
 

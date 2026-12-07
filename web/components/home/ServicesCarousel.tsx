@@ -16,7 +16,7 @@ type Film = { key: string; title: string; scene: "t2" | "r1"; poster: string; al
 type Slide = { key: "anot"; title: string } | Film;
 
 const SLIDES: Slide[] = [
-  { key: "anot", title: "שטיפת מאגר ענות" },
+  { key: "anot", title: "שטיפת מערכת על מאגר צף" }, // renamed at the client's request, 07.12.2026
   { key: "drone", title: "סריקה תרמית ברחפן", scene: "t2", poster: "/embeds/poster-drone.jpg", alt: "רחפן עם מצלמה תרמית סורק שולחן פאנלים סולאריים" },
   { key: "panel", title: "החלפת פאנל שבור", scene: "r1", poster: "/embeds/poster-panel.jpg", alt: "פאנל סולארי שבור מוחלף בפאנל זהה בשדה סולארי" },
 ];
@@ -156,7 +156,7 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
     [release, repin],
   );
 
-  /* Touch: a sideways swipe moves the carousel (the mouse scrubs the picture instead). Moving the
+  /* Touch: a sideways swipe moves the carousel (the picture itself follows only the scroll). Moving the
      finger to the right brings the slide on the left, the next one. */
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {

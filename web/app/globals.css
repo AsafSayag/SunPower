@@ -335,11 +335,11 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .hero-film video { opacity: 0; transition: opacity 0.9s var(--ease-brand); }
 .hero-film video.is-playing { opacity: 1; }
 /* Brand over the film: the logo and the slogan's first line rise together, then its last words
-   ("for you.", in the logo's green) on a line of their own, a beat later; each a slow, short fade
+   ("for you", in the logo's green) on a line of their own, a beat later; each a slow, short fade
    up. A soft shade in the middle keeps them legible over any frame. */
 .hero-film::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(14, 31, 56, 0.55), rgba(14, 31, 56, 0.25) 70%, rgba(14, 31, 56, 0.15)); }
 .hero-film-brand { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 2.4vw, 1.75rem); padding-inline: var(--gutter); text-align: center; color: #fff; }
-.hero-film-logo { width: clamp(7.5rem, 12vw, 11rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1.4s var(--ease-soft) 0.25s both; }
+.hero-film-logo { width: clamp(9.5rem, 15vw, 14rem); height: auto; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35)); animation: brandRise 1.4s var(--ease-soft) 0.25s both; }
 .hero-film-slogan { margin: 0; font-family: var(--font-slogan), "Arial Narrow", sans-serif; font-size-adjust: none; font-weight: 400; font-size: clamp(2.1rem, 4.4vw, 5rem); line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35); }
 .hero-film-slogan span { display: inline-block; animation: brandRise 1.4s var(--ease-soft) 0.25s both; }
 .hero-film-slogan span + span { display: block; margin-block-start: 0.12em; animation-delay: 0.85s; color: var(--leaf-500); }
@@ -360,12 +360,17 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
    chosen animation in its middle once it has arrived. The page cannot scroll while it shows (the
    script also stops the wheel, touch and keys) and can again as soon as it starts to fade; the
    scrollbar's place is kept until it is gone, so nothing shifts. The film's logo and slogan wait to
-   rise until it starts to fade. */
-html.sp-loading { overflow: hidden; }
+   rise until it starts to fade.
+   While it shows, the page itself is hidden and the page's own background takes the screen's edge
+   colour: a phone's browser bars (Safari's see-through bottom bar, or the space a
+   bar leaves as it slides away) show the page under them, past the edge of a fixed layer, and the
+   site must not peek through there. */
+html.sp-loading { overflow: hidden; background: var(--ice-100); }
+html.sp-loading body { visibility: hidden; }
 html:is(.sp-loading, .sp-leaving) { scrollbar-gutter: stable; }
 html.sp-loading::after, html.sp-leaving::after {
   content: ""; position: fixed; inset: 0; z-index: 2147483000;
-  background: var(--sp-loader, none) 50% 50% / min(76vw, 54svh, 31rem) auto no-repeat,radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
+  background: var(--sp-loader, none) 50% 50% / min(76vw, 54svh, 31rem) auto no-repeat, radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
 }
 html.sp-leaving::after { opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease-brand); }
 html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-state: paused; }
@@ -401,7 +406,8 @@ html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-st
 }
 .about-text p { color: var(--ink-700); margin-block-end: 1rem; max-width: 46rem; } /* a readable line, as .prose and .section-head */
 .about-text .btn { margin-block-start: 1rem; }
-.about-text a:not(.btn) { color: var(--navy-900); font-weight: 700; text-decoration: none; }
+/* The company's name at the start of the home story was bold on the old site; it reads as the text around it (the tag stays). */
+.about-text p :is(strong, b) { font-weight: inherit; }
 /* The founders' photo: one 5:4 frame holding both shots, the second laid over the first and faded
    in (AboutPhotos), so the visitor sees the change happen rather than a jump. */
 .about-photo { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: clamp(16px, 1.8vw, 24px); background: var(--surface-alt); box-shadow: var(--shadow-card); }
@@ -421,6 +427,9 @@ html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-st
 .sp-panel-media { position: absolute; inset: 0; z-index: -2; }
 /* <picture> wrappers that only offer an AVIF copy take no box, so the image keeps its own layout. */
 .media-picture, .sp-panel-media picture, .page-hero-media picture, .contact-photo picture, .safety-media picture { display: contents; }
+/* With the <picture> taking no box, its <source> must take none either: a stylesheet reset shows it as a
+   block, and inside a grid it would claim a cell of its own (an empty row that shifted the testimonial logos) */
+.media-picture > source { display: none; }
 .sp-panel-media img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand); }
 /* Two shades, as two layers so the change between them can fade: a light corner-to-corner one at
    rest, a deep even one when the column opens. */
@@ -563,7 +572,6 @@ li[data-open] .safety-point-panel > div { opacity: 1; transition-delay: 0.1s; }
 /* The featured comparison, scrubbed clean by scroll (BeforeAfter, Featured): the before and after
    pictures and the scrub drawn in one SVG that fills the frame. The brush moves straight down with the
    scroll; when the picture is all clean ([data-done]) a gleam of light runs over it once. */
-.ba--scrub { cursor: ns-resize; }
 .ba-scrub { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ba-gleam { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0.15) 54%, transparent 64%); background-size: 260% 100%; background-position: 130% 0; }
 .ba--scrub[data-done] .ba-gleam { animation: baGleam 1.4s var(--ease-brand) 0.1s both; }
@@ -670,22 +678,23 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 /* The testimonials as an endless row (CardCarousel), three to a screen on a wide one */
 .quote-carousel { margin-block: 0; }
 .quote-carousel .card-carousel-unit > li { display: flex; }
-/* Each card lies wide, like the client-logo cards: the logo on the start side, the words and the name beside it
+/* Each card lies wide: the words across the whole card, and under them, on one line held to the card's
+   foot, the client's logo on the start side (right, in Hebrew) with the name and role beside it. So the
+   logo sits in exactly the same place in every card, however long the words or the role.
    (two classes, to win over the narrow upright cards of .card-carousel further down; right to left, as the row itself runs left to right) */
 /* Small and all one size: no review is longer than Hezi's, so one card size holds every one of them. */
-.card-carousel.quote-carousel .card { direction: rtl; width: clamp(18rem, 86vw, 28rem); padding: 1.15rem 1.25rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1rem; row-gap: 0.7rem; }
+.card-carousel.quote-carousel .card { direction: rtl; width: clamp(18rem, 86vw, 28rem); padding: 1.15rem 1.25rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 0.85rem; row-gap: 0.9rem; }
 .quote-carousel .quote figcaption { display: contents; }
-.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 3.25rem; height: 3.25rem; }
-.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; font-size: var(--text-small); line-height: 1.6; }
-.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.6rem; }
+.quote-carousel .quote blockquote { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: var(--text-small); line-height: 1.6; }
+/* The logo: a logo from /media comes inside a <picture> (display: contents, MediaImg), so it is matched
+   as a descendant, not only as a direct child */
+.quote-carousel .quote figcaption :is(img, .quote-logo--initials) { grid-column: 1; grid-row: 2; align-self: end; width: 3rem; height: 3rem; }
+.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; align-self: center; }
 .quote-carousel .quote-name { font-size: var(--text-small); }
 .quote-carousel .quote-role { font-size: var(--text-xs); }
-/* On a phone the words take the whole width of the card, with the logo beside the name under them */
 @media (max-width: 36rem) {
   .card-carousel.quote-carousel .card { column-gap: 0.75rem; padding: 1.1rem; }
-  .quote-carousel .quote blockquote { grid-column: 1 / -1; }
-  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 2.75rem; height: 2.75rem; }
-  .quote-carousel .quote figcaption > div { align-self: center; border: 0; padding: 0; }
+  .quote-carousel .quote figcaption :is(img, .quote-logo--initials) { width: 2.75rem; height: 2.75rem; }
 }
 
 /* ---------- Home: the country with the company's systems (ProjectsMap.tsx) ----------
@@ -798,13 +807,25 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .contact-lines a { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 0.9rem; align-items: center; color: var(--navy-900); text-decoration: none; }
 .contact-lines a::before { content: ""; grid-row: 1 / 3; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--accent-500) var(--icon) no-repeat center / 1.3rem; transition: transform 0.35s var(--ease-brand), background-color 0.3s; }
 .contact-lines a[href^="tel:"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.7 2 2 0 0 1 3.1 1.5h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L7 9.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.1z'/%3E%3C/svg%3E"); }
+.contact-lines a[href*="wa.me"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1 1.7-1 2.5 0 1.3.9 2.5 1.1 2.7.1.2 1.9 3 4.7 4.1 1.8.7 2.4.6 2.9.5.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3Z'/%3E%3C/svg%3E"); }
 .contact-lines a[href^="mailto:"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E"); }
 .contact-line-name { grid-column: 2; font-size: var(--text-xs); color: var(--ink-700); line-height: 1.3; }
 .contact-line-value { grid-column: 2; grid-row: 1 / 3; justify-self: start; font-weight: 700; font-size: 1.12rem; line-height: 1.3; }
 .contact-line-name + .contact-line-value { grid-row: 2; }
 @media (hover: hover) { .contact-lines a:hover::before { transform: translateY(-2px); background-color: var(--accent-700); } }
+/* Home: the side of the form reads like the service pages' contact band (.service-contact): a large
+   "צור קשר" set to the start side, the line under it, then the phone and the email side by side.
+   On wide screens the block stands in the middle of the form card's height (the card runs down
+   onto the footer, so the side runs down as far as it does). */
+#contact .contact-side { text-align: start; }
+#contact .contact-title { margin: 0 0 clamp(0.85rem, 2vw, 1.25rem); font-family: var(--font-display), sans-serif; font-weight: 700; color: var(--navy-950); font-size: var(--text-statement); line-height: 1.15; letter-spacing: -0.015em; }
+#contact .contact-lead { margin: 0; color: var(--ink-700); font-size: var(--text-lead); }
+#contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; }
+@media (min-width: 56rem) {
+  body:has(.hero-film) #contact .contact-side { align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin-block-end: calc(-1 * var(--overlap)); }
+}
 /* Home, on a phone: the phone and the email one under the other, their icons in one straight column */
-@media (max-width: 47.99rem) { #contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; } }
+@media (max-width: 47.99rem) { #contact .contact-lines { flex-direction: column; align-items: flex-start; } }
 .form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow-card); }
 .lead-form { display: grid; gap: 0.9rem; }
 .lead-form label { display: grid; gap: 0.3rem; font-weight: 700; font-size: var(--text-small); color: var(--navy-900); }
@@ -972,7 +993,6 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
    (The statement under it keeps its break: there it parts two claims.) */
 @media (max-width: 47.99rem) { .page-hero h1 br { display: none; } }
 .page-hero-lead { max-width: 46rem; margin-block-start: 1.25rem; font-size: var(--text-lead); color: #d7e3f1; }
-.page-hero-lead a { color: #fff; font-weight: 700; text-decoration: none; }
 .page-hero-meta { margin-block-start: 0.75rem; color: var(--steel-300); font-size: var(--text-small); }
 
 .page-section { padding-block: var(--section-y); position: relative; isolation: isolate; }
@@ -997,12 +1017,22 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .prose ul { display: grid; gap: 0.55rem; margin-block: 1rem; padding: 0; }
 .prose ul > li { position: relative; padding-inline-start: 1.5rem; color: var(--ink-700); }
 .prose ul > li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.72em; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--accent-500); }
-.prose a:not(.btn) { color: var(--navy-900); font-weight: 700; text-decoration: none; }
-/* Links in running text carry no underline: bold and in the heading colour, they turn the site's blue
-   under the pointer or keyboard focus. */
-@media (hover: hover) { :is(.prose, .about-text, .qa, .glossary, .article-side, .cookie-notice) a:not(.btn):hover { color: var(--accent-700); } }
-:is(.prose, .about-text, .qa, .glossary, .article-side, .cookie-notice) a:not(.btn):focus-visible { color: var(--accent-700); }
-.prose > a:not(.btn) { display: inline-block; margin-block: 0.75rem; }
+.prose > a:not(.btn) { display: inline-block; margin-block: 0.75rem; color: var(--navy-900); font-weight: 700; text-decoration: none; }
+/* Links inside running text (the old site's internal links, kept for search engines) read as the text
+   around them: its colour and weight, no underline. Only the pointer or keyboard focus shows them,
+   with a thin underline. The accessibility menu's "highlight links" still marks them all
+   (html.a11y-links, further down). A link standing alone in the prose (.prose > a), a phone number
+   and an email address stay bold. */
+:is(.prose, .about-text, .qa, .glossary, .page-hero-lead, .about-open-claim, .wash-benefit, .job-part) :is(p, li, dd, td, span, strong, b, em) a:not(.btn),
+:is(.about-open-claim, .page-hero-lead) a:not(.btn) { color: inherit; font-weight: inherit; text-decoration: none; border: 0; }
+:is(.prose, .about-text, .qa, .glossary, .page-hero-lead, .about-open-claim, .wash-benefit, .job-part) :is(p, li, dd, td, span, strong, b, em) a:not(.btn):is(:hover, :focus-visible),
+:is(.about-open-claim, .page-hero-lead) a:not(.btn):is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+/* A phone number or an email address in the text is not a link to another page: it stays visible as
+   one, bold in the heading colour, as all these links were before */
+:is(.prose, .about-text, .qa, .glossary, .page-hero-lead, .about-open-claim, .wash-benefit, .job-part) a:is([href^="tel:"], [href^="mailto:"]):not(.btn) { color: var(--navy-900); font-weight: 700; }
+.page-hero-lead a:is([href^="tel:"], [href^="mailto:"]) { color: #fff; }
+@media (hover: hover) { :is(.article-side, .cookie-notice) a:not(.btn):hover { color: var(--accent-700); } }
+:is(.article-side, .cookie-notice) a:not(.btn):focus-visible { color: var(--accent-700); }
 .prose img { max-width: 100%; height: auto; }
 .media-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-block: 1.75rem; }
 .media-row img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3 / 2; border-radius: var(--radius-card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
@@ -1093,15 +1123,15 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .dev-models-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 56rem) { .dev-models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dev-model { display: flex; flex-direction: column; padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tone-line); }
-.dev-model .h3 { margin: 0; font-size: var(--text-claim); color: var(--tone-ink); }
-.dev-model-what { margin: 0.75rem 0 0; font-size: var(--text-lead); line-height: 1.7; color: var(--ink-700); }
-.dev-model-fit { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--tone-line); line-height: 1.6; color: var(--ink-700); }
+.dev-model .h3 { margin: 0; font-size: var(--text-claim); color: var(--navy-900); } /* both names in the same navy; the tone stays in the ticks and lines */
+.dev-model-what { margin: 0.75rem 0 0; font-size: clamp(1.25rem, 1.75vw, 1.4rem); line-height: 1.7; color: var(--ink-700); }
+.dev-model-fit { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--tone-line); font-size: clamp(1.2rem, 1.6vw, 1.3rem); line-height: 1.6; color: var(--ink-700); }
 .dev-model-fit strong { color: var(--tone-ink); }
-.dev-model-label { margin: 1.5rem 0 0; font-weight: 700; color: var(--navy-900); }
+.dev-model-label { margin: 1.5rem 0 0; font-size: clamp(1.2rem, 1.6vw, 1.3rem); font-weight: 700; color: var(--navy-900); }
 .dev-model-points { list-style: none; margin: 0.75rem 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
-.dev-model-points li { display: flex; align-items: center; gap: 0.7rem; font-size: var(--text-lead); color: var(--navy-900); }
+.dev-model-points li { display: flex; align-items: center; gap: 0.7rem; font-size: clamp(1.25rem, 1.75vw, 1.4rem); color: var(--navy-900); }
 .dev-model-points li::before { content: ""; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--tone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center / 0.95rem; }
-.dev-model-foot { margin: auto 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--tone-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--tone-ink); }
+.dev-model-foot { margin: auto 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--tone-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.3rem, 1.8vw, 1.45rem); color: var(--tone-ink); }
 /* The calculator right under the two ways, close to them */
 .dev-calc { padding-block-start: 0; }
 /* The one break in the light page: a solid tile in the site's blue (the blue of its buttons and the
@@ -1124,9 +1154,14 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .dev-decision .prose h2::after { inset-inline-start: 50%; translate: 50% 0; }
 .dev-questions { list-style: none; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; padding: 0; display: grid; gap: clamp(0.75rem, 1.5vw, 1.25rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 62rem) { .dev-questions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.dev-questions li { display: grid; place-items: center; text-align: center; min-height: 8rem; padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: var(--text-lead); line-height: 1.35; color: var(--navy-900); text-wrap: balance; }
+.dev-questions li { display: grid; place-items: center; text-align: center; min-height: 8rem; padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tile-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.3rem, 1.9vw, 1.5rem); line-height: 1.35; color: var(--navy-900); text-wrap: balance; }
 .dev-decision-close { margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem); }
 .dev-decision-close p { margin-block: 0.5rem 0; }
+/* Larger text through the section, in the same order as before: the paragraphs, the questions a step
+   above them, the closing claim above both */
+.dev-decision .prose p { font-size: clamp(1.25rem, 1.75vw, 1.4rem); line-height: 1.65; }
+.dev-decision .prose p.pull-line { font-size: clamp(1.45rem, 2.3vw, 1.75rem); line-height: 1.4; }
+@media (max-width: 36rem) { .dev-questions li { font-size: 1.15rem; } } /* two narrow tiles a row on a phone */
 
 /* The development and company pages on a phone: the title and opening centred (down to the button
    on the development page); on the company page the founders' cards and the two tiles too */
@@ -1222,7 +1257,6 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .job-part li { position: relative; padding-inline-start: 1.5rem; color: var(--ink-700); line-height: 1.55; }
 .job-part li::before { content: ""; position: absolute; inset-inline-start: 0.1rem; top: 0.62em; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--accent-500); }
 .job-part--pro li::before { top: 0.45em; width: 0.65rem; height: 0.36rem; border-radius: 0; background: none; border-left: 2px solid var(--accent-700); border-bottom: 2px solid var(--accent-700); rotate: -45deg; }
-.job-part a { color: var(--accent-700); }
 /* The careers claim on a card over the hero's arc: narrower than the column and its words a step
    smaller, so the card sits in proportion to the hero instead of spanning the whole page */
 .jobs-open .hero-card { max-width: 60rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.5rem); }
@@ -1318,7 +1352,6 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .qa { scroll-margin-top: 6rem; }
 .qa h2 { margin-block-end: 0.5rem; }
 .qa p { margin-block: 0.6rem 0; }
-.qa a, .glossary a { color: var(--navy-900); font-weight: 700; text-decoration: none; }
 .glossary { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
 .glossary > div { scroll-margin-top: 6rem; padding: 1.5rem; }
 .glossary > div:target { border-color: var(--accent-700); box-shadow: 0 0 0 4px rgba(74, 138, 209, 0.25); }
@@ -1409,7 +1442,7 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .service-intro .prose .service-lead { margin-block-end: clamp(1.25rem, 3vw, 1.75rem); font-family: var(--font-display), sans-serif; font-size: var(--text-claim); line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: var(--navy-950); text-wrap: balance; }
 .service-intro-photo { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-tile); overflow: hidden; background: var(--tile-bg); }
 @media (min-width: 62rem) { .service-intro-photo { aspect-ratio: 4 / 5; max-height: 34rem; } }
-.service-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
+.service-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; display: block; } /* the crew stands low in the photo: the wide phone frame keeps them whole */
 
 .inner:not(.inner--plain) > .page-section.statement { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); margin-inline: max(var(--gutter), (100% - 1600px) / 2); }
 .statement .prose { display: grid; column-gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }
@@ -1422,7 +1455,6 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .statement .prose h3 strong { font-weight: inherit; }
 .statement .prose p { color: var(--ink-700); font-size: var(--text-lead); line-height: 1.8; margin: 0; }
 .statement .prose p strong { color: var(--navy-900); }
-.statement .prose a:not(.btn) { color: var(--navy-900); }
 /* The heading on one side, its paragraphs one under the other on the other side */
 @media (min-width: 62rem) {
   .statement .prose { grid-template-columns: 0.75fr 1.25fr; } /* a wide column for the text, so it takes fewer lines */
@@ -1450,13 +1482,13 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .stats-band.hero-lift .stat-label { font-size: var(--text-small); }
 
 .about-open-claim p { margin: 0; }
-.about-open-claim a { color: var(--accent-700); text-decoration: none; }
-@media (hover: hover) { .about-open-claim a:hover { text-decoration: underline; text-underline-offset: 0.15em; } }
 /* Its hierarchy: the statement leads in three lines, a step smaller than the other
    pages' claims; the second sentence answers it at its foot, larger than body text, behind a short
    blue rule, so the two read as one block rather than two loose columns. */
 .about-open .claim-grid { align-items: end; }
-.about-open .prose p { margin: 0; font-size: var(--text-lead); line-height: 1.75; color: var(--navy-800); text-wrap: pretty; }
+/* The line beside the opening claim: large enough to read easily (28px on a wide screen), a step
+   under that claim and the section heading under it ("האנשים שמאחורי החברה") */
+.about-open .prose p { margin: 0; font-size: clamp(1.35rem, 1.95vw, 1.75rem); line-height: 1.55; color: var(--navy-800); text-wrap: pretty; }
 @media (min-width: 62rem) {
   .about-open .claim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2.5rem, 5vw, 4.5rem); }
   .about-open .prose { padding-inline-start: clamp(1.25rem, 2vw, 1.75rem); border-inline-start: 3px solid var(--accent-500); padding-block: 0.25rem; margin-block-end: 0.35rem; }
@@ -1480,7 +1512,7 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .about-pair-tile { border-radius: var(--radius-tile); background: var(--tile-bg); padding: clamp(1.75rem, 3.5vw, 2.75rem); }
 .about-pair-tile .line-icon { margin-block-end: clamp(1rem, 2vw, 1.5rem); background: #fff; }
 .about-pair-tile .prose h2 { margin-block-start: 0; }
-.about-pair-grid .prose p { color: var(--ink-700); }
+.about-pair-grid .prose p { color: var(--ink-700); font-size: clamp(1.3rem, 2.1vw, 1.5rem); line-height: 1.6; } /* a little larger than body text, well under the tile's heading */
 .about-pair-grid .prose > :last-child { margin-block-end: 0; }
 .about-pair-grid > .about-pair-tile:nth-child(2).rv-in { transition-delay: 0.1s; }
 
@@ -1708,6 +1740,19 @@ body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(
 /* phones: the fill follows the scroll; a step lights (and dims back) as the reading line passes it */
 .why-track[data-mode="scroll"] .why-line span { transform: scaleY(var(--p, 0)); }
 .why-track[data-mode="scroll"] :is(.why-dot, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
+/* The maintenance page's three models with the same line (.dot-steps--line). On phones the dots move to
+   the side of the text as on the home page, so the line runs down beside the words, not through them;
+   on wide screens it runs across from the first dot to the third (half a column in from each side of
+   three columns), filling in two beats, one per gap. */
+@media (max-width: 61.99rem) {
+  .dot-steps--line .why-step { padding-block-start: 0; padding-inline-start: 2.75rem; text-align: start; }
+  .dot-steps--line .why-dot { top: 0.35rem; left: auto; right: auto; inset-inline-start: 0; translate: none; }
+  .dot-steps--line .why-step p { max-width: none; margin-inline: 0; }
+}
+@media (min-width: 62rem) {
+  .dot-steps--line .why-line { inset-inline: calc((100% - 2 * 1.75rem) / 6); }
+  .dot-steps--line[data-state="go"] .why-line span { transition-duration: calc(var(--beat) * 2); }
+}
 
 /* ============================================================
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly
@@ -1781,10 +1826,10 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .contact-talk a:not(.btn) { display: inline-flex; align-items: center; gap: 0.7rem; color: #fff; text-decoration: none; font-size: var(--text-body-sm); }
 .contact-talk a:not(.btn)::before { content: ""; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background-color: var(--accent-500); background-image: var(--icon); background-repeat: no-repeat; background-position: center; background-size: 1.35rem; transition: transform 0.4s var(--ease-brand), background-color 0.3s; }
 @media (hover: hover) { .contact-talk a:not(.btn):hover::before { transform: translateY(-2px); background-color: var(--accent-400); } }
-.contact-talk a[href*="whatsapp"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e1f38' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.3-3.9A8 8 0 1 1 8.1 19L4 20z'/%3E%3Cpath d='M9.2 8.6c.3 2.6 2.1 4.6 4.6 5.4l1-1.2 1.8.8-.4 1.6c-3.6.2-7.4-3.3-7.4-7.2l1.6-.4.8 1.8-1 .9'/%3E%3C/svg%3E"); }
-.contact-talk a[href^="mailto:"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e1f38' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E"); }
-.contact-talk a[href*="waze"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e1f38' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.6'/%3E%3C/svg%3E"); }
-.contact-talk a[href*="facebook"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e1f38' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 8H17V4.5h-2.5A3.5 3.5 0 0 0 11 8v3H8.5v3.5H11V21h3.5v-6.5H17l.5-3.5h-3V8z'/%3E%3C/svg%3E"); }
+.contact-talk a[href*="whatsapp"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.3-3.9A8 8 0 1 1 8.1 19L4 20z'/%3E%3Cpath d='M9.2 8.6c.3 2.6 2.1 4.6 4.6 5.4l1-1.2 1.8.8-.4 1.6c-3.6.2-7.4-3.3-7.4-7.2l1.6-.4.8 1.8-1 .9'/%3E%3C/svg%3E"); }
+.contact-talk a[href^="mailto:"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E"); }
+.contact-talk a[href*="waze"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.6'/%3E%3C/svg%3E"); }
+.contact-talk a[href*="facebook"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 8H17V4.5h-2.5A3.5 3.5 0 0 0 11 8v3H8.5v3.5H11V21h3.5v-6.5H17l.5-3.5h-3V8z'/%3E%3C/svg%3E"); }
 
 /* The form card: starts on the photo, centred */
 .contact-card { grid-column: 2; grid-row: 3 / 5; justify-self: center; width: min(100%, 52rem); position: relative; z-index: 1; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: clamp(1.5rem, 4.5vw, 3.25rem); box-shadow: var(--shadow-lift); }
@@ -1798,6 +1843,10 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
    so the button comes up as far as the page allows. */
 .contact-page .contact-intro { padding-block-start: calc(var(--header-h) + clamp(0.75rem, 2vw, 1.5rem)); }
 .contact-page .contact-talk { padding-block: clamp(1rem, 2.5vw, 1.5rem) clamp(1rem, 2.5vw, 1.5rem); }
+/* The ways to reach us stand on the photo in white. They are links inside a list in .prose, so the
+   rule that sets in-text links in the colour of their text (and phone and email in bold navy) would
+   otherwise reach them. */
+.contact-page .contact-talk a:not(.btn) { color: #fff; font-weight: 400; }
 .contact-page .contact-card { padding: clamp(1.25rem, 3.5vw, 2.5rem); }
 .contact-page .contact-card > .prose:first-child { margin-block-end: 1.25rem; }
 @media (max-width: 35.99rem) {
@@ -1876,7 +1925,6 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 .wash-benefit .h3 { margin-block: 1.1rem 0.5rem; }
 .wash-benefit p { margin: 0; color: var(--ink-700); }
 .wash-benefit strong { color: var(--navy-900); }
-.wash-benefit a { color: var(--navy-900); font-weight: 700; text-decoration: none; border-block-end: 1.5px solid var(--accent-500); }
 /* The large tile: the money the system saves, its sum ("clean panel = more output = more income") set large */
 .wash-benefit--lead { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.75rem, 3.5vw, 3rem); }
 .wash-benefit--lead .h3 { font-size: var(--text-claim); }

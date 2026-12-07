@@ -27,20 +27,29 @@ const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 // field footage in /public/media, chosen by the card's title.
 const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
   "תחזוקה-כוללת1": {
-    "ניטור וקבלת החלטות": media("roof-long", "jpg", 960, 1440),
+    // A man following the systems on two monitoring screens, the wide version (supplied by the client, 07.12.2026)
+    "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 1200, "50% 40%"),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
-    "מערך ניהולי ללקוח": media("roof-wide", "webp", 960, 1920),
-    "תחזוקת שבר": media("crew-rooftop", "jpg", 640, 960),
+    // A weekly washing report in the client portal (supplied by the client, 07.12.2026), cut to the
+    // report's card so no light margin shows at the frame's edges; held to its right side, where the
+    // Hebrew title and the table start
+    "מערך ניהולי ללקוח": media("client-report", "jpg", 640, 1200, "100% 50%"),
+    // A broken panel beside the identical ones that replace it, from the panel-replacement animation
+    // (supplied by the client, 07.12.2026); framed low, on the two panels and their caption
+    "תחזוקת שבר": media("panel-swap", "jpg", 640, 1200, "50% 88%"),
     "גיזום שדות קרקעיים ומאגרי מים": media("reservoir-wide", "webp", 960, 1920),
-    "איתור תקלות בצילום תרמי": media("panels-close", "webp", 960, 1920),
-    "תיקון ליקויי בטיחות": media("crew-washing", "jpg", 640, 960),
+    // The same field in plain sight and through a thermal camera, a drone between them (supplied by the client, 07.12.2026),
+    // cut free of the pale sky at its top corner; framed low, so the caption at its foot stays whole on a phone
+    "איתור תקלות בצילום תרמי": media("thermal-scan", "jpg", 640, 1200, "50% 85%"),
+    // A skylight on a panel roof covered by a safety grid (supplied by the client, 07.12.2026)
+    "תיקון ליקויי בטיחות": media("skylight-guard", "jpg", 640, 1200),
   },
 };
 const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
 const FEATURE = /<h3 class="feature-title">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g;
 
-function media(name: string, ext: string, small: number, large: number): ServiceItem["photo"] {
-  return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w` };
+function media(name: string, ext: string, small: number, large: number, focus?: string): ServiceItem["photo"] {
+  return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w`, focus };
 }
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
@@ -111,11 +120,12 @@ const FEATURED_PROJECT: GalleryLead = {
   before: yesodot("before", "המערכת הסולארית הצפה במאגר יסודות לפני השטיפה, הפאנלים מאובקים"),
   after: yesodot("after", "המערכת הסולארית הצפה במאגר יסודות אחרי השטיפה, הפאנלים נקיים"),
 };
-// The photo beside the opening text: two of the crew washing a rooftop system
+// The photo beside the opening text: two of the crew washing a rooftop system, seen from straight
+// above, one spraying and one brushing (supplied by the client, 07.12.2026)
 const INTRO_PHOTO = {
-  src: "/media/crew-spraying-1122.jpg",
-  srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
-  alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות שוטפים פאנלים סולאריים על גג",
+  src: "/media/crew-overhead-1122.jpg",
+  srcSet: "/media/crew-overhead-640.jpg 640w, /media/crew-overhead-1122.jpg 1122w",
+  alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות על גג, אחד מרסס מים על הפאנלים הסולאריים והשני מקרצף אותם במברשת, צילום מלמעלה",
 };
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
@@ -142,32 +152,32 @@ const ABOUT_ICONS = {
 // The founders' roles and bios, in the client's words (01.12 and 02.12.2026).
 const FOUNDERS: Founder[] = [
   {
-    name: "אוריין",
+    name: "אוריין פרי",
     role: "מנכ\"ל ובעלים",
     bio: [
       "בעל תואר ראשון בשיווק ומנהל עסקים, איש של אנשים ושל פתרונות. הוא מאמין שבבסיס של כל שיתוף פעולה טוב עומדים יחס אישי, זמינות ושקיפות מלאה מול הלקוח.",
       "הוא אוהב שהכול מסודר ומקצועי ומקפיד על כל פרט, ממענה ללקוח ועד סיום העבודה בשטח. ומחוץ לעבודה? שחקן טניס לא רע בכלל",
     ],
     photo: "founder-orian",
-    alt: "אוריין, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
+    alt: "אוריין פרי, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
   },
   {
-    name: "עילי",
+    name: "עילי וקנין",
     role: "מנהל מקצועי ובעלים",
     bio: [
       "עילי שירת ביחידת קומנדו וממשיך לשרת כלוחם פעיל במילואים. את המשמעת, הדיוק והאחריות שרכש בשירות הוא מביא איתו לכל פרויקט.",
       "כמייסד וכמנהל המקצועי של החברה הוא מפתח פתרונות תחזוקה עצמאיים ויצירתיים, ופועל בנחישות כדי שכל מערכת תעבוד במיטבה.",
     ],
     photo: "founder-ilay",
-    alt: "עילי, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
+    alt: "עילי וקנין, ממייסדי סאן פאוור, בחולצה לבנה וידיים שלובות",
   },
 ];
 // The photo that opens each page, from the company's own drone footage. Pages not listed here
 // (the legal documents) keep the drawn field of panels; the washing page opens on the home page's
 // safety film (PageHero `film`).
 const HERO: Record<string, HeroImage> = {
-  // Two of the team washing a rooftop system, one spraying and one brushing (supplied by the client, 03.12.2026)
-  "אודות-החברה-1": { name: "about-wash-team", jpg: 1672, alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות שוטפים פאנלים סולאריים על גג", focus: "27% 30%" },
+  // Three of the team walking along a rooftop system, one with a brush and one with a hose (supplied by the client, 07.12.2026)
+  "אודות-החברה-1": { name: "about-crew-walk", jpg: 1672, alt: "שלושה אנשי צוות סאן פאוור בקסדות ורתמות בטיחות הולכים על גג בין שורות פאנלים סולאריים, עם מברשת וצינור", focus: "18% 50%" },
   // Close on two technicians' hands, testing and fastening a rooftop system (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": { name: "maintenance-hands", jpg: 1672, alt: "טכנאי סאן פאוור בודק במכשיר מדידה ושני מהדק פאנל סולארי על גג", focus: "50% 40%" },
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
@@ -177,8 +187,10 @@ const HERO: Record<string, HeroImage> = {
   "צרו-קשר-1": { name: "dev-rooftop-park", jpg: 1672, alt: "מבנה תעשייה עם מערכת סולארית רחבת היקף על הגג, בפארק תעשייה בין גבעות, צילום אווירי", focus: "40% 50%" },
   "דרושים1": { name: "office-team", alt: "צוות סאן פאוור משוחח ועובד יחד במשרד", focus: "50% 30%", shade: "black" },
   "צוות-שטיפת-מערכות-סולאריות1": { name: "roof-team", alt: "צוות שטיפה של סאן פאוור על גג סולארי", focus: "40% 35%" },
-  "מנטר-מערכות-סולאריות": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
-  "מנהלת-משרד1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
+  // A member of the team in a hi-vis vest checking the system's output on a tablet, on a rooftop (supplied by the client, 07.12.2026)
+  "מנטר-מערכות-סולאריות": { name: "monitor-tablet", jpg: 1672, alt: "איש צוות סאן פאוור באפוד זוהר בודק בטאבלט את נתוני הייצור ליד שורות פאנלים סולאריים על גג", focus: "70% 35%" },
+  // An office worker at a laptop with production charts, rooftop panels outside the window (supplied by the client, 07.12.2026)
+  "מנהלת-משרד1": { name: "office-laptop", jpg: 1672, alt: "עובדת משרד ליד מחשב נייד עם גרפים של נתוני ייצור, ומאחורי החלון שורות פאנלים סולאריים", focus: "58% 45%" },
 };
 // The about page shows the company's four figures, as the home page does, on a white card that rises
 // over the arc its hero ends on (.hero-lift); the opening sentences follow under the card.
@@ -196,8 +208,12 @@ const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number
   "מנטר-מערכות-סולאריות": { src: "/media/knowledge-monitor-1671.jpg", srcSet: "/media/knowledge-monitor-960.jpg 960w, /media/knowledge-monitor-1671.jpg 1671w", width: 1671, height: 941, focus: "30% 40%" },
   "מנהלת-משרד1": { src: "/media/office-team-1920.webp", srcSet: "/media/office-team-960.webp 960w, /media/office-team-1920.webp 1920w", width: 1920, height: 1081, focus: "50% 35%" },
 };
-// The office phone and the email, as beside the home page form.
-const office = headerContact.find((l) => l.href.startsWith("tel:"));
+// WhatsApp, named "צרו קשר", in place of the office phone beside the forms (client's request, 07.12.2026)
+const whatsapp = headerContact.find((l) => l.href.includes("wa.me"));
+// On the development page it reaches Orian's number instead, with the same opening message (client's
+// request, 07.12.2026)
+const DEV_WHATSAPP = "972545622992";
+const whatsappFor = (slug: string) => (whatsapp && slug === DEV ? whatsapp.href.replace(/wa\.me\/\d+/, `wa.me/${DEV_WHATSAPP}`) : whatsapp?.href);
 const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
 const CONTACT = "צרו-קשר-1";
 // The automatic washing page has its own layout (AutoWash.tsx).
@@ -325,7 +341,8 @@ function serviceBands(html: string, page: Page): Band[] {
 }
 
 // The maintenance page: its claim set large beside its text, the line "יש גורם אחד..." standing out
-// under "ניהול לפני ביצוע", the models' sentence laid out as three stops under dots that light in turn (StepTrack), and the closing
+// under "ניהול לפני ביצוע", the models' sentence laid out as three stops under dots that light in turn, joined by one line
+// as on the home page (StepTrack `line`), and the closing
 // sentence large before the form. Each part is cut from the converted HTML, word for word; a part
 // that is not found stops the build rather than going missing.
 const MAINT = "תחזוקה-כוללת1";
@@ -367,7 +384,7 @@ function maintenanceBand(block: string, page: Page, key: string): Band | null {
       node: (
         <div className="reveal">
           <div className="prose" dangerouslySetInnerHTML={{ __html: `${m[1]}<p>${m[2]}</p>` }} />
-          <StepTrack className="dot-steps dot-steps--3">
+          <StepTrack className="dot-steps dot-steps--3 dot-steps--line" line>
             <ol className="why-steps">
               {stops.map(([link, name], i) => (
                 <li key={name} className="why-step" style={{ "--i": i } as React.CSSProperties}>
@@ -838,8 +855,8 @@ export default function PageSections({ page }: { page: Page }) {
     }
     // On the maintenance page the sentence before the form closes the page, large and alone
     if (body.trim()) add(`${i}-body`, body, page.slug === MAINT ? "maint-close" : undefined);
-    // The pages in CONTACT_STAGE (the company page among them) close on the form with the office
-    // phone and email under its heading, for those who would rather call or write, laid out like the client's reference
+    // The pages in CONTACT_STAGE (the company page among them) close on the form with WhatsApp
+    // ("צרו קשר") and the email under its heading, for those who would rather write, laid out like the client's reference
     // (gscapital.co.il/contact): the text on the light page, the form as a glass card on a field
     // photo cut on a slant.
     const withLines = !!stage;
@@ -849,16 +866,21 @@ export default function PageSections({ page }: { page: Page }) {
           <div className="form-band-side">
             <div className="prose" dangerouslySetInnerHTML={{ __html: side }} />
             <ul className="contact-lines">
-              {[office, email].map((l) =>
-                l ? (
-                  <li key={l.href}>
-                    <a href={l.href}>
-                      <bdi className="contact-line-value" dir="ltr">
-                        {l.text}
-                      </bdi>
-                    </a>
-                  </li>
-                ) : null,
+              {whatsapp && (
+                <li>
+                  <a href={whatsappFor(page.slug)} target="_blank" rel="noopener noreferrer">
+                    <span className="contact-line-value">צרו קשר</span>
+                  </a>
+                </li>
+              )}
+              {email && (
+                <li>
+                  <a href={email.href}>
+                    <bdi className="contact-line-value" dir="ltr">
+                      {email.text}
+                    </bdi>
+                  </a>
+                </li>
               )}
             </ul>
           </div>
