@@ -1414,7 +1414,7 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 .service-intro .prose .service-lead { margin-block-end: clamp(1.25rem, 3vw, 1.75rem); font-family: var(--font-display), sans-serif; font-size: var(--text-claim); line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: var(--navy-950); text-wrap: balance; }
 .service-intro-photo { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-tile); overflow: hidden; background: var(--tile-bg); }
 @media (min-width: 62rem) { .service-intro-photo { aspect-ratio: 4 / 5; max-height: 34rem; } }
-.service-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
+.service-intro-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; display: block; } /* the crew stands low in the photo: the wide phone frame keeps them whole */
 
 .inner:not(.inner--plain) > .page-section.statement { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); margin-inline: max(var(--gutter), (100% - 1600px) / 2); }
 .statement .prose { display: grid; column-gap: clamp(1.25rem, 4vw, 4rem); align-items: start; grid-template-columns: 1fr; }

@@ -111,11 +111,12 @@ const FEATURED_PROJECT: GalleryLead = {
   before: yesodot("before", "המערכת הסולארית הצפה במאגר יסודות לפני השטיפה, הפאנלים מאובקים"),
   after: yesodot("after", "המערכת הסולארית הצפה במאגר יסודות אחרי השטיפה, הפאנלים נקיים"),
 };
-// The photo beside the opening text: two of the crew washing a rooftop system
+// The photo beside the opening text: two of the crew washing a rooftop system, seen from straight
+// above, one spraying and one brushing (supplied by the client, 07.12.2026)
 const INTRO_PHOTO = {
-  src: "/media/crew-spraying-1122.jpg",
-  srcSet: "/media/crew-spraying-640.jpg 640w, /media/crew-spraying-1122.jpg 1122w",
-  alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות שוטפים פאנלים סולאריים על גג",
+  src: "/media/crew-overhead-1122.jpg",
+  srcSet: "/media/crew-overhead-640.jpg 640w, /media/crew-overhead-1122.jpg 1122w",
+  alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות על גג, אחד מרסס מים על הפאנלים הסולאריים והשני מקרצף אותם במברשת, צילום מלמעלה",
 };
 // The company page: its sections are laid out as an editorial page (globals.css, .inner--about).
 const ABOUT = "אודות-החברה-1";
