@@ -30,8 +30,9 @@ const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
     // A man following the systems on two monitoring screens (supplied by the client, 07.12.2026)
     "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 1200, "50% 35%"),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
-    // A weekly washing report in the client portal (supplied by the client, 07.12.2026)
-    "מערך ניהולי ללקוח": media("client-report", "jpg", 640, 858),
+    // A weekly washing report in the client portal (supplied by the client, 07.12.2026); held to its
+    // right side, where the Hebrew title and the table start
+    "מערך ניהולי ללקוח": media("client-report", "jpg", 640, 1200, "100% 50%"),
     // A broken panel beside the identical ones that replace it, from the panel-replacement animation
     // (supplied by the client, 07.12.2026); framed low, on the two panels and their caption
     "תחזוקת שבר": media("panel-swap", "jpg", 640, 1200, "50% 88%"),
