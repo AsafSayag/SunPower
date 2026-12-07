@@ -1122,15 +1122,15 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .dev-models-grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 56rem) { .dev-models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dev-model { display: flex; flex-direction: column; padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: var(--radius-tile); background: var(--tile-bg); border: 1px solid var(--tone-line); }
-.dev-model .h3 { margin: 0; font-size: var(--text-claim); color: var(--tone-ink); }
-.dev-model-what { margin: 0.75rem 0 0; font-size: var(--text-lead); line-height: 1.7; color: var(--ink-700); }
-.dev-model-fit { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--tone-line); line-height: 1.6; color: var(--ink-700); }
+.dev-model .h3 { margin: 0; font-size: var(--text-claim); color: var(--navy-900); } /* both names in the same navy; the tone stays in the ticks and lines */
+.dev-model-what { margin: 0.75rem 0 0; font-size: clamp(1.25rem, 1.75vw, 1.4rem); line-height: 1.7; color: var(--ink-700); }
+.dev-model-fit { margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--tone-line); font-size: clamp(1.2rem, 1.6vw, 1.3rem); line-height: 1.6; color: var(--ink-700); }
 .dev-model-fit strong { color: var(--tone-ink); }
-.dev-model-label { margin: 1.5rem 0 0; font-weight: 700; color: var(--navy-900); }
+.dev-model-label { margin: 1.5rem 0 0; font-size: clamp(1.2rem, 1.6vw, 1.3rem); font-weight: 700; color: var(--navy-900); }
 .dev-model-points { list-style: none; margin: 0.75rem 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
-.dev-model-points li { display: flex; align-items: center; gap: 0.7rem; font-size: var(--text-lead); color: var(--navy-900); }
+.dev-model-points li { display: flex; align-items: center; gap: 0.7rem; font-size: clamp(1.25rem, 1.75vw, 1.4rem); color: var(--navy-900); }
 .dev-model-points li::before { content: ""; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--tone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center / 0.95rem; }
-.dev-model-foot { margin: auto 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--tone-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--tone-ink); }
+.dev-model-foot { margin: auto 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--tone-line); font-family: var(--font-display), sans-serif; font-weight: 700; font-size: clamp(1.3rem, 1.8vw, 1.45rem); color: var(--tone-ink); }
 /* The calculator right under the two ways, close to them */
 .dev-calc { padding-block-start: 0; }
 /* The one break in the light page: a solid tile in the site's blue (the blue of its buttons and the
