@@ -20,6 +20,7 @@ const H = Math.ceil(y(29.45)) + 14;
 const LAND = smooth(OUTLINE, x, y) + smooth(KINNERET, x, y);
 // Back from the drawing to the globe, for the 3D map's relief (israelMapGl.ts)
 const lonLat = (px: number, py: number): [number, number] => [34.2 + (px - 14) / (0.853 * S), 33.38 - (py - 14) / S];
+const EDGE = sampled(OUTLINE, x, y); // the country's outline, as points
 const PINS = mapProjects.map((pr): [number, number] => [x(pr.lon), y(pr.lat)]);
 // The country as a raised relief: the face lifted off the page by DEPTH map units, its side walls
 // built from copies of the shape stepped down and to the east (the light comes from the north-west).
@@ -61,6 +62,7 @@ export default function ProjectsMap() {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const country = useRef<HTMLDivElement>(null);
+  const model = useRef<MapGl | null>(null); // the 3D model, once it is up
   const finger = useRef(false); // the last press on the map was a finger (or a pen), not a mouse
 
   /* The country in 3D (israelMapGl.ts), once the page is up and the map is near the screen: the
@@ -86,9 +88,10 @@ export default function ProjectsMap() {
     const upgrade = async () => {
       try {
         const { createMapGl } = await import("@/components/home/israelMapGl");
-        const made = await createMapGl(host, { W, H, outline: sampled(OUTLINE, x, y), hole: sampled(KINNERET, x, y, 6), smoothUpTo: 27, lonLat, onFrame: place });
+        const made = await createMapGl(host, { W, H, outline: EDGE, hole: sampled(KINNERET, x, y, 6), smoothUpTo: 27, lonLat, onFrame: place });
         if (gone) return made.dispose();
         gl = made;
+        model.current = made;
         place();
         host.classList.add("is-gl");
       } catch {
@@ -109,6 +112,7 @@ export default function ProjectsMap() {
       gone = true;
       near.disconnect();
       gl?.dispose();
+      model.current = null;
       host.classList.remove("is-gl");
     };
   }, []);
@@ -136,28 +140,59 @@ export default function ProjectsMap() {
     setOpen((o) => (near === null || o === near ? null : near));
   };
 
-  // Place the card by its point. Where there is room beside the country, level with the point on
-  // that side, west of the country first (away from the text beside the map), so it covers no other
-  // point; otherwise centred over the point within the map's panel, under it in the upper half of
-  // the country and above it in the lower.
+  // Place the card by its point, where it hides the fewest other points. In order, the first that
+  // hides none: beside the country, level with the point (west first, away from the text beside the
+  // map; east only while the text is above it); beside the point itself, west then east (east may
+  // lie over the text beside the map, rather than over other points), level with it, then hanging
+  // down from it, then rising to it; centred
+  // on the point within the map's panel, under it in the upper half of the country and above it in
+  // the lower. If every place hides some, the one that hides fewest.
   useEffect(() => {
     if (open === null || !stage.current || !card.current) return setPlace(null);
     const s = stage.current.getBoundingClientRect();
     const point = stage.current.querySelector<HTMLElement>(`[data-pin="${open}"]`)!.getBoundingClientRect();
-    const map = stage.current.querySelector<HTMLElement>(".pmap-country")!.getBoundingClientRect();
+    // The country as drawn: the 3D model's outline on screen, which fills only part of its frame;
+    // the frame itself while the flat drawing shows (it is cut to the country's shape).
+    const frame = stage.current.querySelector<HTMLElement>(".pmap-country")!.getBoundingClientRect();
+    const edge = model.current?.project(EDGE.map((e): [number, number] => [e.x, e.y]));
+    const map = edge
+      ? { left: frame.left + Math.min(...edge.map((e) => e.x)), right: frame.left + Math.max(...edge.map((e) => e.x)) }
+      : frame;
     const [cw, ch] = [card.current.offsetWidth, card.current.offsetHeight];
     const cy = point.top + point.height / 2 - s.top;
     const top = Math.min(Math.max(cy - ch / 2, 8), s.height - ch - 8);
-    // (the room counts up to the window's edge: the card may run out of the stage into the margin)
-    if (map.left > cw + 40) return setPlace({ left: map.left - s.left - 24 - cw, top, mode: "side" });
-    // East of the country only while the text is above the map, not beside it on that side.
     const head = stage.current.parentElement!.querySelector<HTMLElement>(".section-head")!.getBoundingClientRect();
     const textBeside = head.bottom > s.top + 1;
-    if (!textBeside && document.documentElement.clientWidth - map.right > cw + 40) return setPlace({ left: map.right - s.left + 24, top, mode: "side" });
+    // (a card may run out of the stage into the margin, up to the window's edges)
+    const [minLeft, maxLeft] = [8 - s.left, document.documentElement.clientWidth - s.left - cw - 8];
     const cx = point.left + point.width / 2 - s.left;
-    const left = Math.min(Math.max(cx - cw / 2, 8), s.width - cw - 8);
     const below = cy < s.height * 0.5;
-    setPlace({ left, top: below ? point.bottom - s.top + 12 : point.top - s.top - 12, mode: below ? "below" : "above" });
+    type Place = { left: number; top: number; mode: "side" | "above" | "below" };
+    const places: Place[] = [];
+    if (map.left > cw + 40) places.push({ left: map.left - s.left - 24 - cw, top, mode: "side" });
+    if (!textBeside && document.documentElement.clientWidth - map.right > cw + 40) places.push({ left: map.right - s.left + 24, top, mode: "side" });
+    // Beside the point: level with it, then hanging down from it, then rising up to it (the card's
+    // top or foot at the point), each within the map's panel.
+    const clampTop = (t: number) => Math.min(Math.max(t, 8), s.height - ch - 8);
+    const levels = [top, clampTop(cy - 24), clampTop(cy - ch + 24)];
+    const west = point.left - s.left - 16 - cw;
+    const east = point.right - s.left + 16;
+    for (const t of levels) {
+      if (west >= minLeft) places.push({ left: west, top: t, mode: "side" });
+      if (east <= maxLeft) places.push({ left: east, top: t, mode: "side" }); // (over the text for a moment, rather than over points)
+    }
+    const left = Math.min(Math.max(cx - cw / 2, 8), s.width - cw - 8);
+    places.push({ left, top: below ? point.bottom - s.top + 12 : point.top - s.top - 12, mode: below ? "below" : "above" });
+    // How many other points a place hides (an "above" card hangs up from its top)
+    const others = [...stage.current.querySelectorAll<HTMLElement>(".pmap-pin")]
+      .filter((el) => el.dataset.pin !== String(open))
+      .map((el) => el.getBoundingClientRect())
+      .map((r) => [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top]);
+    const hides = (p: Place) => {
+      const t = p.mode === "above" ? p.top - ch : p.top;
+      return others.filter(([x, y]) => x > p.left && x < p.left + cw && y > t && y < t + ch).length;
+    };
+    setPlace(places.reduce((best, p) => (hides(p) < hides(best) ? p : best)));
   }, [open]);
 
   // A tap anywhere but on a point or the card, or Escape, closes the card.
