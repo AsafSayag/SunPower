@@ -206,6 +206,10 @@ const CONTACT_STAGE: Record<string, { src: string; srcSet: string; width: number
 };
 // WhatsApp, named "צרו קשר", in place of the office phone beside the forms (client's request, 07.12.2026)
 const whatsapp = headerContact.find((l) => l.href.includes("wa.me"));
+// On the development page it reaches Orian's number instead, with the same opening message (client's
+// request, 07.12.2026)
+const DEV_WHATSAPP = "972545622992";
+const whatsappFor = (slug: string) => (whatsapp && slug === DEV ? whatsapp.href.replace(/wa\.me\/\d+/, `wa.me/${DEV_WHATSAPP}`) : whatsapp?.href);
 const email = footerGroups[0]?.links.find((l) => l.href.startsWith("mailto:"));
 const CONTACT = "צרו-קשר-1";
 // The automatic washing page has its own layout (AutoWash.tsx).
@@ -860,7 +864,7 @@ export default function PageSections({ page }: { page: Page }) {
             <ul className="contact-lines">
               {whatsapp && (
                 <li>
-                  <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">
+                  <a href={whatsappFor(page.slug)} target="_blank" rel="noopener noreferrer">
                     <span className="contact-line-value">צרו קשר</span>
                   </a>
                 </li>
