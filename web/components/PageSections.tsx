@@ -187,7 +187,8 @@ const HERO: Record<string, HeroImage> = {
   "צרו-קשר-1": { name: "dev-rooftop-park", jpg: 1672, alt: "מבנה תעשייה עם מערכת סולארית רחבת היקף על הגג, בפארק תעשייה בין גבעות, צילום אווירי", focus: "40% 50%" },
   "דרושים1": { name: "office-team", alt: "צוות סאן פאוור משוחח ועובד יחד במשרד", focus: "50% 30%", shade: "black" },
   "צוות-שטיפת-מערכות-סולאריות1": { name: "roof-team", alt: "צוות שטיפה של סאן פאוור על גג סולארי", focus: "40% 35%" },
-  "מנטר-מערכות-סולאריות": { name: "panels-close", alt: "שורות של פאנלים סולאריים, צילום אווירי מקרוב" },
+  // A member of the team in a hi-vis vest checking the system's output on a tablet, on a rooftop (supplied by the client, 07.12.2026)
+  "מנטר-מערכות-סולאריות": { name: "monitor-tablet", jpg: 1672, alt: "איש צוות סאן פאוור באפוד זוהר בודק בטאבלט את נתוני הייצור ליד שורות פאנלים סולאריים על גג", focus: "70% 35%" },
   "מנהלת-משרד1": { name: "reservoir-horizon", alt: "מערכת סולארית צפה על מאגר מים, צילום אווירי", focus: "50% 60%" },
 };
 // The about page shows the company's four figures, as the home page does, on a white card that rises
