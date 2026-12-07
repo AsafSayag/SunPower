@@ -1109,6 +1109,17 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .gallery-row-track { list-style: none; margin: 0; padding: 0.5rem 0 0.75rem; display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 21rem); gap: clamp(1rem, 2vw, 1.25rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gallery-row-track::-webkit-scrollbar { display: none; }
 .gallery-row-track > li { scroll-snap-align: start; }
+/* The row never ends on a card cut in half at the column's edge. From a tablet up, whole cards fill
+   the column (three, then four from 62rem) and the arrows move it a card at a time. On a phone the
+   row runs out to the screen's edges, its first card still lined up with the column, so the next
+   card is cut only by the screen's edge, as in the drifting rows. */
+@media (min-width: 48rem) {
+  .gallery-row-track { --cols: 3; grid-auto-columns: calc((100% - (var(--cols) - 1) * clamp(1rem, 2vw, 1.25rem)) / var(--cols)); }
+}
+@media (min-width: 62rem) { .gallery-row-track { --cols: 4; } }
+@media (max-width: 47.99rem) {
+  .gallery-row-track { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); } /* (the column's margin on a phone is the gutter) */
+}
 .gallery-row-nav { display: flex; justify-content: flex-end; gap: 0.75rem; margin-block-start: 0.5rem; }
 /* On a touch screen a sideways swipe on a card moves its comparison (BeforeAfter), not the row;
    the row moves with the arrows under it, or with a swipe on the captions and the gaps. */
