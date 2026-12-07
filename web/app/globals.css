@@ -1800,6 +1800,9 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
   .contact-card .lead-form { grid-template-columns: 1fr 1fr; }
   .contact-card .lead-form > :is(.accept, button, [role="status"]) { grid-column: 1 / -1; }
 }
+/* On the contact page the business name has a row of its own, between the name and the phone and
+   email pair, so that pair stays side by side and its placeholder is never cut. */
+.contact-page .contact-card .lead-form > label:has(> input[name="field:שם העסק"]) { grid-column: 1 / -1; }
 
 /* ============================================================
    Automatic washing page (AutoWash.tsx), laid out as a product page: the film of the sprinklers at
