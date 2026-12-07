@@ -1,6 +1,8 @@
 /* The home page's opening animation: one of four short loops of the SunPower worker (asked for on
    7.12.2026), shown full-screen for 1.9 seconds while the rest of the page loads behind it. The page
-   cannot be scrolled until it has faded away.
+   cannot be scrolled while it shows, and can again the moment it starts to fade: on a phone, a swipe
+   that begins while scrolling is stopped stays stopped until the finger lifts, so the lock must not
+   outlast what the visitor sees.
    The files in public/media/loader are the supplied ones trimmed to the worker, without the three
    loading dots under him, sped up to play once in 1.9 seconds and hold the last frame.
 
@@ -18,7 +20,7 @@
 const ANIMATIONS = ["brush", "drone", "meter", "panel"];
 const SHOW_MS = 1900;
 const WAIT_MS = 3000;
-const FADE_MS = 500;
+const FADE_MS = 350;
 const LAST_KEY = "sunpower-opening";
 /** Fired on window when the animation is on screen, or when it was given up. */
 export const OPENING_EVENT = "sp-opening";
@@ -38,8 +40,8 @@ function keys(e){if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.
 addEventListener("wheel",block,o);addEventListener("touchmove",block,o);addEventListener("keydown",keys,true);
 function free(){removeEventListener("wheel",block,o);removeEventListener("touchmove",block,o);removeEventListener("keydown",keys,true)}
 function ready(){r.setAttribute("data-opening","on");window.dispatchEvent(new Event("${OPENING_EVENT}"))}
-function leave(){if(done)return;done=1;clearTimeout(t);ready();r.classList.remove("sp-loading");r.classList.add("sp-leaving");
-setTimeout(function(){r.classList.remove("sp-leaving");r.style.removeProperty("--sp-loader");free()},${FADE_MS + 100})}
+function leave(){if(done)return;done=1;clearTimeout(t);free();ready();r.classList.remove("sp-loading");r.classList.add("sp-leaving");
+setTimeout(function(){r.classList.remove("sp-leaving");r.style.removeProperty("--sp-loader")},${FADE_MS + 100})}
 function show(){if(done)return;clearTimeout(t);r.style.setProperty("--sp-loader",'url("'+src+'")');ready();t=setTimeout(leave,${SHOW_MS})}
 img.onload=function(){img.decode?img.decode().then(show,show):show()};
 img.onerror=leave;t=setTimeout(leave,${WAIT_MS});

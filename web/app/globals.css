@@ -357,15 +357,17 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 @keyframes hintBounce { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
 
 /* The home page's opening animation (lib/loader.ts): a pale-sky screen over everything, with the
-   chosen animation in its middle once it has arrived. The page cannot scroll until it has faded
-   (the script also stops the wheel, touch and keys); the scrollbar's place is kept, so nothing
-   shifts when it comes back. The film's logo and slogan wait to rise until it starts to fade. */
-html:is(.sp-loading, .sp-leaving) { overflow: hidden; scrollbar-gutter: stable; }
+   chosen animation in its middle once it has arrived. The page cannot scroll while it shows (the
+   script also stops the wheel, touch and keys) and can again as soon as it starts to fade; the
+   scrollbar's place is kept until it is gone, so nothing shifts. The film's logo and slogan wait to
+   rise until it starts to fade. */
+html.sp-loading { overflow: hidden; }
+html:is(.sp-loading, .sp-leaving) { scrollbar-gutter: stable; }
 html.sp-loading::after, html.sp-leaving::after {
   content: ""; position: fixed; inset: 0; z-index: 2147483000;
   background: var(--sp-loader, none) 50% 50% / min(76vw, 54svh, 31rem) auto no-repeat,radial-gradient(ellipse 80% 70% at 50% 45%, var(--white), var(--ice-050) 55%, var(--ice-100));
 }
-html.sp-leaving::after { opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-brand); }
+html.sp-leaving::after { opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease-brand); }
 html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-state: paused; }
 
 /* ---------- Hero ---------- */
