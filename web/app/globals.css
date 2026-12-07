@@ -1734,6 +1734,19 @@ body:has(.footer-overlap) .site-footer .footer-grid { padding-block-start: calc(
 /* phones: the fill follows the scroll; a step lights (and dims back) as the reading line passes it */
 .why-track[data-mode="scroll"] .why-line span { transform: scaleY(var(--p, 0)); }
 .why-track[data-mode="scroll"] :is(.why-dot, .h3, p) { transition: background 0.35s, box-shadow 0.6s var(--ease-brand), color 0.4s, opacity 0.5s; }
+/* The maintenance page's three models with the same line (.dot-steps--line). On phones the dots move to
+   the side of the text as on the home page, so the line runs down beside the words, not through them;
+   on wide screens it runs across from the first dot to the third (half a column in from each side of
+   three columns), filling in two beats, one per gap. */
+@media (max-width: 61.99rem) {
+  .dot-steps--line .why-step { padding-block-start: 0; padding-inline-start: 2.75rem; text-align: start; }
+  .dot-steps--line .why-dot { top: 0.35rem; left: auto; right: auto; inset-inline-start: 0; translate: none; }
+  .dot-steps--line .why-step p { max-width: none; margin-inline: 0; }
+}
+@media (min-width: 62rem) {
+  .dot-steps--line .why-line { inset-inline: calc((100% - 2 * 1.75rem) / 6); }
+  .dot-steps--line[data-state="go"] .why-line span { transition-duration: calc(var(--beat) * 2); }
+}
 
 /* ============================================================
    Inner-page hero on a photo from the field (PageHero with `image`): the photo settles slowly

@@ -331,7 +331,8 @@ function serviceBands(html: string, page: Page): Band[] {
 }
 
 // The maintenance page: its claim set large beside its text, the line "יש גורם אחד..." standing out
-// under "ניהול לפני ביצוע", the models' sentence laid out as three stops under dots that light in turn (StepTrack), and the closing
+// under "ניהול לפני ביצוע", the models' sentence laid out as three stops under dots that light in turn, joined by one line
+// as on the home page (StepTrack `line`), and the closing
 // sentence large before the form. Each part is cut from the converted HTML, word for word; a part
 // that is not found stops the build rather than going missing.
 const MAINT = "תחזוקה-כוללת1";
@@ -373,7 +374,7 @@ function maintenanceBand(block: string, page: Page, key: string): Band | null {
       node: (
         <div className="reveal">
           <div className="prose" dangerouslySetInnerHTML={{ __html: `${m[1]}<p>${m[2]}</p>` }} />
-          <StepTrack className="dot-steps dot-steps--3">
+          <StepTrack className="dot-steps dot-steps--3 dot-steps--line" line>
             <ol className="why-steps">
               {stops.map(([link, name], i) => (
                 <li key={name} className="why-step" style={{ "--i": i } as React.CSSProperties}>
