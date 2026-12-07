@@ -28,7 +28,7 @@ const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
   "תחזוקה-כוללת1": {
     // A man following the systems on two monitoring screens (supplied by the client, 07.12.2026)
-    "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 774),
+    "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 1200, "50% 35%"),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
     // A weekly washing report in the client portal (supplied by the client, 07.12.2026)
     "מערך ניהולי ללקוח": media("client-report", "jpg", 640, 858),
