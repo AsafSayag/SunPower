@@ -13,11 +13,11 @@ const PHOTOS: Record<string, { src: string; srcSet: string; avif?: string; focus
     srcSet: "/media/crew-brushing-640.jpg 640w, /media/crew-brushing-1122.jpg 1122w",
     avif: "/media/crew-brushing-640.avif 640w, /media/crew-brushing-900.avif 900w, /media/crew-brushing-1122.avif 1122w",
     focus: "50% 28%",
-    // Played while the column is open, on desktop (supplied by the client, 06.12.2026; the
-    // original file as it came, 640×368, shown upright: it fills the tall column (as far out as it
-    // goes without bands above and below), keeping the worker holding the hose and the spray)
-    film: "/video/wash-hover-640.mp4",
-    filmFocus: "20% 50%",
+    // Played while the column is open, on desktop: the same two spraying and brushing (supplied by
+    // the client, 07.12.2026). At its full 1080×1350 and bit rate, without sound; cut at 4.4s, before
+    // one of them turns to put a hand on the other's shoulder.
+    film: "/video/wash-hover-1080.mp4",
+    filmFocus: "55% 50%",
   },
   // A sprinkler of the system spraying the panels (supplied by the client, 02.12.2026)
   "מערכת-שטיפה-אוטומטית": {
