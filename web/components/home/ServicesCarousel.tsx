@@ -156,7 +156,7 @@ export default function ServicesCarousel({ before, after }: { before: Img; after
     [release, repin],
   );
 
-  /* Touch: a sideways swipe moves the carousel (the mouse scrubs the picture instead). Moving the
+  /* Touch: a sideways swipe moves the carousel (the picture itself follows only the scroll). Moving the
      finger to the right brings the slide on the left, the next one. */
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
