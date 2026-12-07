@@ -1224,7 +1224,7 @@ main:has(> .page-hero--arc) { --lift: clamp(2.25rem, 4.5vw, 3.5rem); --arc: clam
 .page-hero.page-hero--arc { border-bottom-left-radius: 50% var(--arc); border-bottom-right-radius: 50% var(--arc); }
 .page-hero.page-hero--arc.page-hero--banner:has(+ .hero-lift) { padding-block-end: calc(max(1.75rem, 5vw) + var(--lift)); }
 main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-block-start: calc(-1 * var(--lift)); padding-block: 0 var(--section-y); }
-.hero-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--line); border-radius: var(--radius-tile); box-shadow: var(--shadow-lift); padding: clamp(1.5rem, 4vw, 3.25rem); }
+.hero-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-tile); box-shadow: var(--shadow-lift); padding: clamp(1.5rem, 4vw, 3.25rem); }
 .knowledge-hub .section-intro { margin-inline: auto; text-align: center; }
 .knowledge-hub .question-list { margin-inline: auto; }
 .knowledge-hub .term-chips { justify-content: center; max-width: 60rem; margin-inline: auto; }
