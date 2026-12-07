@@ -1566,6 +1566,8 @@ main > .page-hero--arc + .hero-lift { position: relative; z-index: 1; margin-blo
 @media (min-width: 36rem) {
   .service-contact .lead-form { grid-template-columns: 1fr 1fr; }
   .service-contact .lead-form > :is(.accept, button, [role="status"], label:has(> :is(input[type="email"], input[type="file"], select, textarea))) { grid-column: 1 / -1; }
+  /* With the business name beside the full name, phone and email make the second pair. */
+  .service-contact .lead-form:has(input[name="field:שם העסק"]) > label:has(> input[type="email"]) { grid-column: auto; }
 }
 @media (min-width: 56rem) {
   /* the photo is placed by the section: from the slant to the edge of the screen, the band's full height */
@@ -1801,6 +1803,8 @@ body:has(.page-hero--black) .site-header:not([data-scrolled="true"]):not(:has(.n
 @media (min-width: 36rem) {
   .contact-card .lead-form { grid-template-columns: 1fr 1fr; }
   .contact-card .lead-form > :is(.accept, button, [role="status"]) { grid-column: 1 / -1; }
+  /* The auto-wash form (five fields with the business name): its last one, the phone, spans the row. */
+  .contact-card .lead-form:has(select):has(input[name="field:שם העסק"]) > label:has(> input[type="tel"]) { grid-column: 1 / -1; }
 }
 /* On the contact page the business name has a row of its own, between the name and the phone and
    email pair, so that pair stays side by side and its placeholder is never cut. */
