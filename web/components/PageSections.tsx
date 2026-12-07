@@ -167,8 +167,8 @@ const FOUNDERS: Founder[] = [
 // (the legal documents) keep the drawn field of panels; the washing page opens on the home page's
 // safety film (PageHero `film`).
 const HERO: Record<string, HeroImage> = {
-  // Two of the team washing a rooftop system, one spraying and one brushing (supplied by the client, 03.12.2026)
-  "אודות-החברה-1": { name: "about-wash-team", jpg: 1672, alt: "שני אנשי צוות סאן פאוור בקסדות ורתמות בטיחות שוטפים פאנלים סולאריים על גג", focus: "27% 30%" },
+  // Three of the team walking along a rooftop system, one with a brush and one with a hose (supplied by the client, 07.12.2026)
+  "אודות-החברה-1": { name: "about-crew-walk", jpg: 1672, alt: "שלושה אנשי צוות סאן פאוור בקסדות ורתמות בטיחות הולכים על גג בין שורות פאנלים סולאריים, עם מברשת וצינור", focus: "18% 50%" },
   // Close on two technicians' hands, testing and fastening a rooftop system (supplied by the client, 02.12.2026)
   "תחזוקה-כוללת1": { name: "maintenance-hands", jpg: 1672, alt: "טכנאי סאן פאוור בודק במכשיר מדידה ושני מהדק פאנל סולארי על גג", focus: "50% 40%" },
   "פרויקטים-נבחרים1": { name: "reservoir-wide", alt: "מערכת סולארית צפה על מאגר מים בין שדות, צילום אווירי" },
