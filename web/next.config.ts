@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The dev server answers only pages opened at localhost; these let a phone on the same Wi-Fi open
+  // it by the computer's address (http://10.0.0.x:3000) to test on a real device. Development only:
+  // the built site ignores it.
+  allowedDevOrigins: ["10.*.*.*", "192.168.*.*"],
   poweredByHeader: false,
   async headers() {
     const security = [

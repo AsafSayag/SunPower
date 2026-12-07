@@ -497,7 +497,7 @@ function developmentBands(block: string, blocks: string[]): Band[] | null {
             <div className="prose">
               <p dangerouslySetInnerHTML={{ __html: textHtml }} />
               <p className="dev-open-cta">
-                <a href={href} className="btn btn--primary btn--arrow">
+                <a href={href} className="btn btn--primary">
                   {button.trim()}
                 </a>
               </p>
@@ -767,7 +767,7 @@ export default function PageSections({ page }: { page: Page }) {
             </div>
             <Founders people={FOUNDERS} />
             <p className="section-foot founders-foot">
-              <a href={`#${FORM_ID}`} className="btn btn--primary btn--arrow">
+              <a href={`#${FORM_ID}`} className="btn btn--primary">
                 מוזמנים להתייעץ איתנו
               </a>
             </p>

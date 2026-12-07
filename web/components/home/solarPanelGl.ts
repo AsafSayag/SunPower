@@ -12,6 +12,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 const W = 3.4;
 const H = 2.1;
 const DEPTH = 0.12;
+const ROOM = 1.5; // the canvas, as a multiple of the scene box it is drawn over (see fit)
 const BAR = 0.075; // width of the frame, seen from the front
 const COLS = 10;
 const ROWS = 6;
@@ -86,10 +87,11 @@ function paintSide(side: Side, fonts: { figure: string; label: string }) {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d")!;
-  // A soft shade under the text quiets the cell lines behind it.
+  // A soft, borderless shade under the text darkens the cells and quiets their lines, so the white
+  // text reads clearly on the panel itself.
   const shade = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.5);
-  shade.addColorStop(0, "rgba(3, 9, 22, 0.72)");
-  shade.addColorStop(0.6, "rgba(3, 9, 22, 0.4)");
+  shade.addColorStop(0, "rgba(3, 9, 22, 0.86)");
+  shade.addColorStop(0.6, "rgba(3, 9, 22, 0.55)");
   shade.addColorStop(1, "rgba(3, 9, 22, 0)");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, w, h);
@@ -111,16 +113,16 @@ function paintSide(side: Side, fonts: { figure: string; label: string }) {
   }
   const left = (w - (figureW + unitW + gap())) / 2;
   const base = 540;
-  ctx.shadowColor = "rgba(2, 8, 20, 0.7)";
+  ctx.shadowColor = "rgba(2, 8, 20, 0.85)";
   ctx.shadowBlur = 14;
   ctx.shadowOffsetY = 8;
   if (side.unit) {
     ctx.font = `700 ${px * 0.34}px ${fonts.figure}`;
-    ctx.fillStyle = "#c3d3e6";
+    ctx.fillStyle = "#8fc1ef"; // --accent-400
     ctx.fillText(side.unit, left, base);
   }
   ctx.font = `800 ${px}px ${fonts.figure}`;
-  ctx.fillStyle = "#b9dbfa";
+  ctx.fillStyle = "#ffffff";
   ctx.fillText(side.figure, left + unitW + gap(), base);
 
   // The label, on one line or balanced over two.
@@ -240,14 +242,18 @@ export async function createPanelGl(host: HTMLElement, sides: Side[], fonts: { f
   rim.position.set(3.5, 2.5, -4.5);
   scene.add(rim);
 
+  /* The canvas reaches past the scene's box on every side (globals.css, .sp-canvas, by ROOM), so a
+     corner swinging toward the visitor as the panel turns is never cut at the box's edge. The camera
+     sees that much more around the panel, so the panel keeps the size it has in the box. */
   const fit = () => {
     const w = host.clientWidth;
     const h = host.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w * ROOM, h * ROOM, false);
     camera.aspect = w / h;
     // Far enough back for the whole panel, whichever of the column's sides is the tight one.
     const half = Math.tan(rad(fov / 2));
+    camera.fov = 2 * Math.atan(half * ROOM) * (180 / Math.PI);
     const distance = Math.max((W * 1.16) / (2 * half * camera.aspect), (H * 1.5) / (2 * half));
     camera.position.set(0, distance * 0.17, distance);
     camera.lookAt(0, -0.04, 0);
