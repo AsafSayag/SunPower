@@ -5,11 +5,21 @@ import Picture from "@/components/Picture";
 import type { Img } from "@/lib/site";
 
 /** Comparison slider: the dirty panel underneath, the washed one revealed from the right. The home
-    page's featured comparison, scrubbed clean as the visitor scrolls, is ScrubFrame below. */
+    page's featured comparison, scrubbed clean as the visitor scrolls, is ScrubFrame below.
+    The mouse and the keyboard use the range input laid over it. A finger moves the line to where it
+    is on the picture as it slides sideways: the input is not used for touch, as a phone only moves a
+    range by its small thumb. The card allows only vertical panning (globals.css, touch-action), so a
+    sideways swipe compares rather than scrolling a row the card sits in, and an upward or downward
+    swipe still scrolls the page (the browser then cancels the pointer). */
 export default function BeforeAfter({ before, after, sizes = "(max-width: 48rem) 100vw, 50vw" }: { before: Img; after: Img; sizes?: string }) {
   const [pos, setPos] = useState(50);
+  const touchAt = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setPos(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)));
+  };
   return (
-    <div className="ba" style={{ "--pos": `${pos}%` } as React.CSSProperties}>
+    <div className="ba" style={{ "--pos": `${pos}%` } as React.CSSProperties} onPointerMove={touchAt}>
       <Picture image={before} sizes={sizes} />
       <Picture image={after} sizes={sizes} className="ba-after" />
       <span className="ba-line" aria-hidden="true" />

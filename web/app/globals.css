@@ -1097,11 +1097,10 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
 .gallery-row-track::-webkit-scrollbar { display: none; }
 .gallery-row-track > li { scroll-snap-align: start; }
 .gallery-row-nav { display: flex; justify-content: flex-end; gap: 0.75rem; margin-block-start: 0.5rem; }
-/* On a touch screen a swipe across a card scrolls the row; the card's comparison stays at its middle */
+/* On a touch screen a sideways swipe on a card moves its comparison (BeforeAfter), not the row;
+   the row moves with the arrows under it, or with a swipe on the captions and the gaps. */
 @media (pointer: coarse) {
-  .gallery-row .ba { touch-action: pan-x pan-y; }
-  .gallery-row .ba input { pointer-events: none; }
-  .gallery-row-nav { display: none; }
+  .ba:not(.ba--scrub) input { pointer-events: none; }
 }
 
 .form-band { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; grid-template-columns: 1fr; background: var(--navy-900); border-radius: 28px; padding: clamp(1.5rem, 4vw, 3rem); position: relative; isolation: isolate; overflow: hidden; }
