@@ -21,6 +21,10 @@ const JOBS: Record<string, string | undefined> = {
   "מנטר-מערכות-סולאריות": undefined,
 };
 
+// The partnership page is about one thing, so its leads are marked with it (option text as in Airtable).
+const INTEREST: Record<string, string> = { "יזמות-משותפת1": "שותפות " };
+const TEAMMATE_Q = "העבודה מתבצעת בזוגות, האם יש לך חבר נוסף?";
+
 type Lead = { page: string; fields: [string, string][]; file?: { name: string; data: Buffer } };
 type Values = Record<string, unknown>;
 
@@ -52,10 +56,16 @@ function read(fields: [string, string][]) {
   return { name, phone, email, city, age, rest };
 }
 
+/* Each record comes in three layers, tried in turn when Airtable refuses one (422):
+   values + extras, then values alone, then the contact details alone. Extras are the columns added
+   after Orian's first mapping, so a name that does not match in Airtable costs only those. */
 function record(lead: Lead) {
   const f = read(lead.fields);
   const job = lead.page in JOBS;
   if (job) {
+    const teammate = lead.fields.find(([k]) => label(k) === TEAMMATE_Q)?.[1];
+    const notes = [`משרה: ${pageName(lead.page)}`, ...f.rest.filter((l) => !l.startsWith(`${TEAMMATE_Q}:`))].join("\n");
+    const extras: Values = { "יש חבר לצוות?": teammate, הערות: notes };
     const values: Values = {
       "שם מלא": f.name,
       טלפון: f.phone,
@@ -67,7 +77,7 @@ function record(lead: Lead) {
     };
     const id = JOBS[lead.page];
     if (id) values["משרה"] = [id];
-    return { table: CANDIDATES, values, core: { "שם מלא": f.name, טלפון: f.phone } };
+    return { table: CANDIDATES, values, extras, core: { "שם מלא": f.name, טלפון: f.phone } };
   }
   const notes = [`עמוד באתר: ${pageName(lead.page)}`, ...f.rest].join("\n");
   const values: Values = {
@@ -81,7 +91,9 @@ function record(lead: Lead) {
     שלב: "1. ליד חדש",
     סטטוס: "לפני שיחה",
   };
-  return { table: LEADS, values, core: { שם: f.name, "שם איש הקשר": f.name, טלפון: f.phone, אימייל: f.email, הערות: notes } };
+  const interest = INTEREST[lead.page];
+  const extras: Values = { "במה מעוניין ?": interest ? [interest] : undefined };
+  return { table: LEADS, values, extras, core: { שם: f.name, "שם איש הקשר": f.name, טלפון: f.phone, אימייל: f.email, הערות: notes } };
 }
 
 const drop = (v: Values) => Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined && x !== ""));
@@ -99,14 +111,16 @@ async function call(url: string, body: unknown) {
 
 /** Creates the record, then attaches the CV. Throws only when no record was created. */
 export async function saveLead(lead: Lead) {
-  const { table, values, core } = record(lead);
+  const { table, values, extras, core } = record(lead);
   const url = `https://api.airtable.com/v0/${BASE}/${table}`;
-  let res = await call(url, { fields: drop(values), typecast: true });
-  // A column renamed in Airtable or an option it refuses must not lose the lead: retry with the
-  // contact details alone, and log why, so the mapping can be fixed.
-  if (res.status === 422) {
-    console.error("airtable rejected the full record", JSON.stringify(res.json.error));
-    res = await call(url, { fields: drop(core), typecast: true });
+  // A column renamed in Airtable or an option it refuses must not lose the lead: each refusal is
+  // logged, so the mapping can be fixed, and the next, smaller layer is sent.
+  const layers = [{ ...values, ...extras }, values, core].map(drop);
+  let res = await call(url, { fields: layers[0], typecast: true });
+  for (const layer of layers.slice(1)) {
+    if (res.status !== 422) break;
+    console.error("airtable rejected a record layer", JSON.stringify(res.json.error));
+    res = await call(url, { fields: layer, typecast: true });
   }
   if (!res.ok || !res.json.id) throw new Error(`airtable ${res.status} ${JSON.stringify(res.json.error ?? "")}`);
 
