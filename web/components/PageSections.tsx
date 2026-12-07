@@ -37,7 +37,9 @@ const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
     // (supplied by the client, 07.12.2026); framed low, on the two panels and their caption
     "תחזוקת שבר": media("panel-swap", "jpg", 640, 1200, "50% 88%"),
     "גיזום שדות קרקעיים ומאגרי מים": media("reservoir-wide", "webp", 960, 1920),
-    "איתור תקלות בצילום תרמי": media("panels-close", "webp", 960, 1920),
+    // The same field in plain sight and through a thermal camera, a drone between them (supplied by the client, 07.12.2026);
+    // framed low, so the caption at its foot stays whole on a phone
+    "איתור תקלות בצילום תרמי": media("thermal-scan", "jpg", 640, 1200, "50% 85%"),
     "תיקון ליקויי בטיחות": media("crew-washing", "jpg", 640, 960),
   },
 };
