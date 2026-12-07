@@ -16,7 +16,7 @@ type Film = { key: string; title: string; scene: "t2" | "r1"; poster: string; al
 type Slide = { key: "anot"; title: string } | Film;
 
 const SLIDES: Slide[] = [
-  { key: "anot", title: "שטיפת מאגר ענות" },
+  { key: "anot", title: "שטיפת מערכת על מאגר צף" }, // renamed at the client's request, 07.12.2026
   { key: "drone", title: "סריקה תרמית ברחפן", scene: "t2", poster: "/embeds/poster-drone.jpg", alt: "רחפן עם מצלמה תרמית סורק שולחן פאנלים סולאריים" },
   { key: "panel", title: "החלפת פאנל שבור", scene: "r1", poster: "/embeds/poster-panel.jpg", alt: "פאנל סולארי שבור מוחלף בפאנל זהה בשדה סולארי" },
 ];
