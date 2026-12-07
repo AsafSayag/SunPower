@@ -152,13 +152,10 @@ body:not(:has(.footer-overlap)) .site-footer { margin-block-start: var(--section
 }
 .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.6s var(--ease-brand); }
 .btn--primary { background: var(--navy-900); border-color: var(--navy-900); color: #fff; box-shadow: 0 12px 28px -14px rgba(14, 31, 56, 0.7); }
-/* An arrow after the label for buttons that lead on to another page; it steps forward on hover */
-.btn--arrow::before { content: "←"; order: 1; transition: translate 0.3s var(--ease-brand); }
 .btn:active { transform: scale(0.97); }
 @media (hover: hover) {
   .btn:hover { transform: translateY(-2px); border-color: var(--accent-500); }
   .btn--primary:hover { background: var(--navy-950); border-color: var(--navy-950); box-shadow: 0 18px 34px -14px rgba(14, 31, 56, 0.75); }
-  .btn--arrow:hover::before { translate: -4px 0; }
   .btn:hover::after { transform: translateX(120%); }
 }
 .link-arrow { font-weight: 700; color: var(--navy-900); text-decoration: none; border-block-end: 2px solid var(--accent-500); padding-block-end: 0.15rem; transition: color 0.3s; }
