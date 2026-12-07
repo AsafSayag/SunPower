@@ -811,8 +811,19 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .contact-line-value { grid-column: 2; grid-row: 1 / 3; justify-self: start; font-weight: 700; font-size: 1.12rem; line-height: 1.3; }
 .contact-line-name + .contact-line-value { grid-row: 2; }
 @media (hover: hover) { .contact-lines a:hover::before { transform: translateY(-2px); background-color: var(--accent-700); } }
+/* Home: the side of the form reads like the service pages' contact band (.service-contact): a large
+   "צור קשר" set to the start side, the line under it, then the phone and the email side by side.
+   On wide screens the block stands in the middle of the form card's height (the card runs down
+   onto the footer, so the side runs down as far as it does). */
+#contact .contact-side { text-align: start; }
+#contact .contact-title { margin: 0 0 clamp(0.85rem, 2vw, 1.25rem); font-family: var(--font-display), sans-serif; font-weight: 700; color: var(--navy-950); font-size: var(--text-statement); line-height: 1.15; letter-spacing: -0.015em; }
+#contact .contact-lead { margin: 0; color: var(--ink-700); font-size: var(--text-lead); }
+#contact .contact-lines { justify-content: flex-start; gap: 1rem 2.5rem; margin-block: clamp(1.5rem, 3vw, 2.25rem) 0; }
+@media (min-width: 56rem) {
+  body:has(.hero-film) #contact .contact-side { align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin-block-end: calc(-1 * var(--overlap)); }
+}
 /* Home, on a phone: the phone and the email one under the other, their icons in one straight column */
-@media (max-width: 47.99rem) { #contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; } }
+@media (max-width: 47.99rem) { #contact .contact-lines { flex-direction: column; align-items: flex-start; } }
 .form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow-card); }
 .lead-form { display: grid; gap: 0.9rem; }
 .lead-form label { display: grid; gap: 0.3rem; font-weight: 700; font-size: var(--text-small); color: var(--navy-900); }

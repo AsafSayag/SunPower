@@ -176,7 +176,8 @@ export default function Home({ fields }: { fields: FormField[] }) {
       <section className="section surface-alt footer-overlap" id="contact">
         <div className="container-x contact-grid">
           <div className="contact-side reveal">
-            <h2 className="h2 heading-accent heading-accent--center">צור קשר</h2>
+            <h2 className="contact-title">צור קשר</h2>
+            <p className="contact-lead">השאירו פרטים ונחזור אליכם בהקדם</p>
             <ul className="contact-lines">
               {lines.map((l) => (
                 <li key={l.href}>
