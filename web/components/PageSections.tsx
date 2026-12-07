@@ -27,10 +27,14 @@ const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 // field footage in /public/media, chosen by the card's title.
 const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
   "תחזוקה-כוללת1": {
-    "ניטור וקבלת החלטות": media("roof-long", "jpg", 960, 1440),
+    // A man following the systems on two monitoring screens (supplied by the client, 07.12.2026)
+    "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 774),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
-    "מערך ניהולי ללקוח": media("roof-wide", "webp", 960, 1920),
-    "תחזוקת שבר": media("crew-rooftop", "jpg", 640, 960),
+    // A weekly washing report in the client portal (supplied by the client, 07.12.2026)
+    "מערך ניהולי ללקוח": media("client-report", "jpg", 640, 858),
+    // A broken panel beside the identical ones that replace it, from the panel-replacement animation
+    // (supplied by the client, 07.12.2026); framed low, on the two panels and their caption
+    "תחזוקת שבר": media("panel-swap", "jpg", 640, 1200, "50% 88%"),
     "גיזום שדות קרקעיים ומאגרי מים": media("reservoir-wide", "webp", 960, 1920),
     "איתור תקלות בצילום תרמי": media("panels-close", "webp", 960, 1920),
     "תיקון ליקויי בטיחות": media("crew-washing", "jpg", 640, 960),
@@ -39,8 +43,8 @@ const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
 const FEATURE_GRID = /<div class="feature-grid">([\s\S]*?<\/article>)<\/div>/;
 const FEATURE = /<h3 class="feature-title">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g;
 
-function media(name: string, ext: string, small: number, large: number): ServiceItem["photo"] {
-  return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w` };
+function media(name: string, ext: string, small: number, large: number, focus?: string): ServiceItem["photo"] {
+  return { src: `/media/${name}-${small}.${ext}`, srcSet: `/media/${name}-${small}.${ext} ${small}w, /media/${name}-${large}.${ext} ${large}w`, focus };
 }
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
