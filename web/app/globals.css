@@ -426,6 +426,9 @@ html.sp-loading :is(.hero-film-logo, .hero-film-slogan span) { animation-play-st
 .sp-panel-media { position: absolute; inset: 0; z-index: -2; }
 /* <picture> wrappers that only offer an AVIF copy take no box, so the image keeps its own layout. */
 .media-picture, .sp-panel-media picture, .page-hero-media picture, .contact-photo picture, .safety-media picture { display: contents; }
+/* With the <picture> taking no box, its <source> must take none either: a stylesheet reset shows it as a
+   block, and inside a grid it would claim a cell of its own (an empty row that shifted the testimonial logos) */
+.media-picture > source { display: none; }
 .sp-panel-media img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 1.2s var(--ease-brand); }
 /* Two shades, as two layers so the change between them can fade: a light corner-to-corner one at
    rest, a deep even one when the column opens. */
@@ -674,22 +677,23 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 /* The testimonials as an endless row (CardCarousel), three to a screen on a wide one */
 .quote-carousel { margin-block: 0; }
 .quote-carousel .card-carousel-unit > li { display: flex; }
-/* Each card lies wide, like the client-logo cards: the logo on the start side, the words and the name beside it
+/* Each card lies wide: the words across the whole card, and under them, on one line held to the card's
+   foot, the client's logo on the start side (right, in Hebrew) with the name and role beside it. So the
+   logo sits in exactly the same place in every card, however long the words or the role.
    (two classes, to win over the narrow upright cards of .card-carousel further down; right to left, as the row itself runs left to right) */
 /* Small and all one size: no review is longer than Hezi's, so one card size holds every one of them. */
-.card-carousel.quote-carousel .card { direction: rtl; width: clamp(18rem, 86vw, 28rem); padding: 1.15rem 1.25rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 1rem; row-gap: 0.7rem; }
+.card-carousel.quote-carousel .card { direction: rtl; width: clamp(18rem, 86vw, 28rem); padding: 1.15rem 1.25rem; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 0.85rem; row-gap: 0.9rem; }
 .quote-carousel .quote figcaption { display: contents; }
-.quote-carousel .quote figcaption > :is(img, span) { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 3.25rem; height: 3.25rem; }
-.quote-carousel .quote blockquote { grid-column: 2; grid-row: 1; margin: 0; font-size: var(--text-small); line-height: 1.6; }
-.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; border-block-start: 1px solid var(--line); padding-block-start: 0.6rem; }
+.quote-carousel .quote blockquote { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: var(--text-small); line-height: 1.6; }
+/* The logo: a logo from /media comes inside a <picture> (display: contents, MediaImg), so it is matched
+   as a descendant, not only as a direct child */
+.quote-carousel .quote figcaption :is(img, .quote-logo--initials) { grid-column: 1; grid-row: 2; align-self: end; width: 3rem; height: 3rem; }
+.quote-carousel .quote figcaption > div { grid-column: 2; grid-row: 2; align-self: center; }
 .quote-carousel .quote-name { font-size: var(--text-small); }
 .quote-carousel .quote-role { font-size: var(--text-xs); }
-/* On a phone the words take the whole width of the card, with the logo beside the name under them */
 @media (max-width: 36rem) {
   .card-carousel.quote-carousel .card { column-gap: 0.75rem; padding: 1.1rem; }
-  .quote-carousel .quote blockquote { grid-column: 1 / -1; }
-  .quote-carousel .quote figcaption > :is(img, span) { grid-row: 2; align-self: center; width: 2.75rem; height: 2.75rem; }
-  .quote-carousel .quote figcaption > div { align-self: center; border: 0; padding: 0; }
+  .quote-carousel .quote figcaption :is(img, .quote-logo--initials) { width: 2.75rem; height: 2.75rem; }
 }
 
 /* ---------- Home: the country with the company's systems (ProjectsMap.tsx) ----------
