@@ -27,8 +27,8 @@ const FORM_INTRO = /((?:<(p|h3)>(?:(?!<\/\2>)[\s\S])*<\/\2>\s*){1,3})$/;
 // field footage in /public/media, chosen by the card's title.
 const SERVICE_PHOTOS: Record<string, Record<string, ServiceItem["photo"]>> = {
   "תחזוקה-כוללת1": {
-    // A man following the systems on two monitoring screens (supplied by the client, 07.12.2026)
-    "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 1200, "50% 35%"),
+    // A man following the systems on two monitoring screens, the wide version (supplied by the client, 07.12.2026)
+    "ניטור וקבלת החלטות": media("monitoring-desk", "jpg", 640, 1200, "50% 40%"),
     "תחזוקה מונעת": media("roof-team", "webp", 960, 1920),
     // A weekly washing report in the client portal (supplied by the client, 07.12.2026); held to its
     // right side, where the Hebrew title and the table start
