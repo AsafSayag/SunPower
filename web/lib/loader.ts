@@ -17,12 +17,16 @@
    home page later, or reaching it from another page of the site, opens it at once. Besides that it
    is skipped when the address has a #section to jump to, when the
    visitor asked for less motion (system setting or the site's accessibility menu) or less data, and
-   in a tab that opens in the background. If the animation has not arrived within 3 seconds, the page
-   is shown without it. */
+   in a tab that opens in the background.
+
+   On a slow connection the visitor gets the page, not the animation (08.12.2026): it is not asked
+   for at all where the browser reports a connection slower than 4G, and if it has not arrived
+   within a second the page is shown without it and its download is dropped, so it does not hold
+   back the page's own pictures. */
 
 const ANIMATIONS = ["brush", "drone", "meter", "panel"];
 const SHOW_MS = 1400;
-const WAIT_MS = 3000;
+const WAIT_MS = 1000;
 const FADE_MS = 350;
 const LAST_KEY = "sunpower-opening";
 const VISIT_KEY = "sunpower-visit";
@@ -32,12 +36,12 @@ export const OPENING_EVENT = "sp-opening";
 export const OPENING_BOOT = `(function(){try{
 var r=document.documentElement,l=location,c=navigator.connection,seen=0;
 try{seen=sessionStorage.getItem("${VISIT_KEY}");sessionStorage.setItem("${VISIT_KEY}","1")}catch(e){}
-if(seen||l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData))return;
+if(seen||l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=="4g"))))return;
 var a=${JSON.stringify(ANIMATIONS)},n=a.length,last=-1,i;
 try{var s=localStorage.getItem("${LAST_KEY}");if(s!==null)last=+s}catch(e){}
 if(last>=0&&last<n){i=Math.floor(Math.random()*(n-1));if(i>=last)i++}else i=Math.floor(Math.random()*n);
 try{localStorage.setItem("${LAST_KEY}",i)}catch(e){}
-var src="/media/loader/"+a[i]+".webp",img=new Image(),done=0,t;
+var src="/media/loader/"+a[i]+".webp",img=new Image(),done=0,shown=0,t;
 r.classList.add("sp-loading");r.setAttribute("data-opening","wait");
 var o={passive:false,capture:true};
 function block(e){e.preventDefault()}
@@ -45,9 +49,9 @@ function keys(e){if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.
 addEventListener("wheel",block,o);addEventListener("touchmove",block,o);addEventListener("keydown",keys,true);
 function free(){removeEventListener("wheel",block,o);removeEventListener("touchmove",block,o);removeEventListener("keydown",keys,true)}
 function ready(){r.setAttribute("data-opening","on");window.dispatchEvent(new Event("${OPENING_EVENT}"))}
-function leave(){if(done)return;done=1;clearTimeout(t);free();ready();r.classList.remove("sp-loading");r.classList.add("sp-leaving");
+function leave(){if(done)return;done=1;clearTimeout(t);if(!shown){img.onload=img.onerror=null;img.src=""}free();ready();r.classList.remove("sp-loading");r.classList.add("sp-leaving");
 setTimeout(function(){r.classList.remove("sp-leaving");r.style.removeProperty("--sp-loader")},${FADE_MS + 100})}
-function show(){if(done)return;clearTimeout(t);r.style.setProperty("--sp-loader",'url("'+src+'")');ready();t=setTimeout(leave,${SHOW_MS})}
+function show(){if(done)return;shown=1;clearTimeout(t);r.style.setProperty("--sp-loader",'url("'+src+'")');ready();t=setTimeout(leave,${SHOW_MS})}
 img.onload=function(){img.decode?img.decode().then(show,show):show()};
 img.onerror=leave;t=setTimeout(leave,${WAIT_MS});
 img.fetchPriority="high";img.src=src;

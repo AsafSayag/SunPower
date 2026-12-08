@@ -4,7 +4,7 @@ Usage:
   python3 -I launch_check.py https://sunpower-git-asaf-asafsayags-projects.vercel.app   # test environment
   python3 -I launch_check.py https://sun-power.co.il --live               # launch day
 
---live additionally expects: search engines allowed, Analytics loaded, www and http
+--live additionally expects: search engines allowed, the Analytics id set, www and http
 redirecting to the bare https domain, and the business's mail records untouched.
 Exit code is 0 only when every check passes.
 """
@@ -141,11 +141,17 @@ check("no x-powered-by header", "x-powered-by" not in low)
 
 section("Tracking and verification")
 check("Search Console verification tag present", "google-site-verification" in home)
+# The site's own accessibility menu (AccessibilityWidget.tsx). The Enable plugin it replaced was
+# removed on 06.12.2026 and must not come back.
+check("accessibility menu present", "a11y-fab" in home)
+check("no third-party accessibility plugin", "cdn.enable.co.il" not in home)
+# Analytics is loaded by the cookie notice only after the visitor agrees, so its script is never in
+# the page as served; what the page carries is the measurement id handed to the notice.
+ga_id = re.search(r"\bG-[A-Z0-9]{8,}\b", home)
 if LIVE:
-    check("Google Analytics loaded", "googletagmanager.com/gtag/js" in home)
-    check("accessibility widget loaded", "cdn.enable.co.il" in home)
+    check("Google Analytics id set (it loads after cookie consent)", bool(ga_id))
 else:
-    check("Google Analytics not loaded on the test environment", "googletagmanager.com/gtag/js" not in home)
+    check("Google Analytics not set on the test environment", not ga_id and "googletagmanager.com/gtag/js" not in home, ga_id.group(0) if ga_id else "")
 
 if LIVE:
     section("Domain")
