@@ -2,39 +2,23 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { mapProjects } from "@/content/projectsMap";
-import { KINNERET, OUTLINE, sampled, smooth } from "@/lib/israelMap";
-import type { MapGl } from "@/components/home/israelMapGl";
+import { RELIEF, place as onRelief, spread } from "@/lib/israelRelief";
 import MediaImg from "@/components/MediaImg";
-import { afterOpening } from "@/lib/loader";
 
 const COVERAGE_TITLE = "פריסה ארצית: מהגליל ועד אילת";
 const COVERAGE_TEXT =
   "צוותי סאן פאוור פועלים בכל הארץ. אנחנו מנהלים, מתחזקים ושוטפים מערכות סולאריות על גגות, על הקרקע, על מאגרי מים ועל דפנות מאגרים, בכל אזור שבו הלקוחות שלנו מחזיקים מערכות.";
 
-// The map's own projection: the country alone, with a little room round it.
-const S = 150;
-const x = (lon: number) => 14 + (lon - 34.2) * 0.853 * S;
-const y = (lat: number) => 14 + (33.38 - lat) * S;
-const W = Math.ceil(x(35.95)) + 14;
-const H = Math.ceil(y(29.45)) + 14;
-// (the Sea of Galilee cut out of it)
-const LAND = smooth(OUTLINE, x, y) + smooth(KINNERET, x, y);
-// Back from the drawing to the globe, for the 3D map's relief (israelMapGl.ts)
-const lonLat = (px: number, py: number): [number, number] => [34.2 + (px - 14) / (0.853 * S), 33.38 - (py - 14) / S];
-const EDGE = sampled(OUTLINE, x, y); // the country's outline, as points
-const PINS = mapProjects.map((pr): [number, number] => [x(pr.lon), y(pr.lat)]);
-// The country as a raised relief: the face lifted off the page by DEPTH map units, its side walls
-// built from copies of the shape stepped down and to the east (the light comes from the north-west).
-const DEPTH = 10;
-const WALL = Array.from({ length: DEPTH }, (_, k) => k + 1);
+// The country is a picture of a relief model (lib/israelRelief.ts). Each system stands where the
+// picture shows its place, and points closer than GAP of the picture's pixels are moved a little
+// apart, so every one can be seen and pressed on its own.
+const GAP = 50;
+const { w: W, h: H, img: IMG } = RELIEF;
+const PINS = spread(mapProjects.map((pr) => onRelief(pr.lon, pr.lat)), GAP);
 // How far each point's button may reach, as a share of the map's width: the distance to its nearest
 // neighbour, so where two systems stand close together (Haifa and Yagur) each keeps its own point.
-const REACH = mapProjects.map((a) =>
-  Math.min(...mapProjects.filter((b) => b !== a).map((b) => Math.hypot(x(a.lon) - x(b.lon), y(a.lat) - y(b.lat)))) / W * 100,
-);
-// The northernmost and southernmost points
-const SOUTH = PINS.reduce((m, p, i) => (p[1] > PINS[m][1] ? i : m), 0);
-const NORTH = PINS.reduce((m, p, i) => (p[1] < PINS[m][1] ? i : m), 0);
+const REACH = PINS.map((a) => (Math.min(...PINS.filter((b) => b !== a).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))) / W) * 100);
+const pct = (n: number) => `${n.toFixed(2)}%`;
 // How far from a point a finger's tap still opens it, in screen pixels (half of 44px, the size
 // Apple and WCAG's AAA level set for a finger's target)
 const SNAP = 22;
@@ -47,13 +31,14 @@ const size = (kw: number) => `${kwFmt.format(kw)} קילוואט`;
    place, until photos of named projects are supplied. */
 const KINDS: { src: string; alt: string; caption: string; focus?: string }[] = [
   { src: "/media/roof-long-960.jpg", alt: "מערכת סולארית על גג מבנה חקלאי", caption: "גגות" },
-  { src: "/media/reservoir-sunny-960.webp", alt: "מערכת סולארית צפה על מאגר מים", caption: "מאגרי מים" },
+  { src: "/media/reservoir-panels-960.jpg", alt: "מערכת סולארית צפה על מאגר מים", caption: "מאגרי מים", focus: "50% 62%" },
   { src: "/media/roof-wide-960.webp", alt: "צוות סאן פאוור שוטף פאנלים על גג", caption: "צוותים בשטח", focus: "12% 50%" },
 ];
 
 /** The coverage section of the home page and the knowledge centre: on navy, the heading, the text and three photos of the kinds of
-    system; beside them on the light page (under them on a phone), the country as a raised blue
-    relief, lit from the north-west, with the company's systems marked on it by small points. Pointing at a point on a
+    system; beside them on the light page (under them on a phone), the country as a relief model cut
+    from a slab of sky blue, with the company's systems marked on it by small points, each with a
+    soft ring that beats outward to show it can be pressed. Pointing at a point on a
     computer, or tapping it on a phone, opens a card with the system's photo, its place and
     its size; another tap, a tap elsewhere or Escape closes it. The points are buttons, so the
     cards open from the keyboard too. The points are in content/projectsMap.ts. */
@@ -63,63 +48,9 @@ export default function ProjectsMap() {
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const country = useRef<HTMLDivElement>(null);
-  const model = useRef<MapGl | null>(null); // the 3D model, once it is up
   const finger = useRef(false); // the last press on the map was a finger (or a pen), not a mouse
 
-  /* The country in 3D (israelMapGl.ts), once the page is up and the map is near the screen: the
-     points then stand where the model shows each place. If WebGL fails, the drawing below stays. */
-  useEffect(() => {
-    const host = country.current;
-    if (!host) return;
-    let gl: MapGl | null = null;
-    let gone = false;
-    let cancelOpening = () => {};
-    const place = () => {
-      if (!gl) return;
-      const at = gl.project(PINS);
-      // How wide the drawing now shows on screen, for the points' reach (globals.css, .pmap-pin):
-      // measured along the two points farthest apart from north to south, where the tilted model
-      // is the most foreshortened, so two neighbours' buttons never overlap.
-      const [a, b] = [SOUTH, NORTH];
-      if (a !== b) host.style.setProperty("--map-w", `${((Math.hypot(at[a].x - at[b].x, at[a].y - at[b].y) / Math.hypot(PINS[a][0] - PINS[b][0], PINS[a][1] - PINS[b][1])) * W * 0.9).toFixed(1)}px`); // with a tenth to spare for the perspective
-      host.querySelectorAll<HTMLElement>(".pmap-pins > li").forEach((li, i) => {
-        li.style.left = `${at[i].x}px`;
-        li.style.top = `${at[i].y}px`;
-      });
-    };
-    const upgrade = async () => {
-      try {
-        const { createMapGl } = await import("@/components/home/israelMapGl");
-        const made = await createMapGl(host, { W, H, outline: EDGE, hole: sampled(KINNERET, x, y, 6), smoothUpTo: 27, lonLat, onFrame: place });
-        if (gone) return made.dispose();
-        gl = made;
-        model.current = made;
-        place();
-        host.classList.add("is-gl");
-      } catch {
-        gl = null;
-      }
-    };
-    const near = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        near.disconnect();
-        cancelOpening = afterOpening(() => void upgrade());
-      },
-      { rootMargin: "800px 0px" },
-    );
-    near.observe(host);
-    return () => {
-      gone = true;
-      near.disconnect();
-      cancelOpening();
-      gl?.dispose();
-      model.current = null;
-      host.classList.remove("is-gl");
-    };
-  }, []);
   const id = useId();
-  const uid = `pm${id.replace(/[^a-zA-Z0-9]/g, "")}`; // for the SVG's own gradients and filters
 
   const hovers = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const show = useCallback((i: number) => setOpen(i), []);
@@ -153,13 +84,7 @@ export default function ProjectsMap() {
     if (open === null || !stage.current || !card.current) return setPlace(null);
     const s = stage.current.getBoundingClientRect();
     const point = stage.current.querySelector<HTMLElement>(`[data-pin="${open}"]`)!.getBoundingClientRect();
-    // The country as drawn: the 3D model's outline on screen, which fills only part of its frame;
-    // the frame itself while the flat drawing shows (it is cut to the country's shape).
-    const frame = stage.current.querySelector<HTMLElement>(".pmap-country")!.getBoundingClientRect();
-    const edge = model.current?.project(EDGE.map((e): [number, number] => [e.x, e.y]));
-    const map = edge
-      ? { left: frame.left + Math.min(...edge.map((e) => e.x)), right: frame.left + Math.max(...edge.map((e) => e.x)) }
-      : frame;
+    const map = stage.current.querySelector<HTMLElement>(".pmap-country")!.getBoundingClientRect(); // the box round the country
     const [cw, ch] = [card.current.offsetWidth, card.current.offsetHeight];
     const cy = point.top + point.height / 2 - s.top;
     const top = Math.min(Math.max(cy - ch / 2, 8), s.height - ch - 8);
@@ -243,42 +168,13 @@ export default function ProjectsMap() {
 
       <div className="pmap-stage reveal" ref={stage}>
         <div className="pmap-country" ref={country} style={{ "--map-ratio": `${W} / ${H}` } as React.CSSProperties} onPointerDown={(e) => (finger.current = e.pointerType !== "mouse")} onClick={tap}>
-          <svg className="pmap-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-            <defs>
-              {/* the face: turquoise on the coastal plain in the south-west, deeper blue to the north-east */}
-              <linearGradient id={`${uid}-face`} x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0" stopColor="#5ee6fb" />
-                <stop offset="0.5" stopColor="#4ccaf4" />
-                <stop offset="1" stopColor="#4cb0ea" />
-              </linearGradient>
-              <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#38acdf" />
-                <stop offset="1" stopColor="#2493d2" />
-              </linearGradient>
-              {/* hills and ridges: fractal noise lit from the north-west, laid over the face's colour */}
-              <filter id={`${uid}-relief`} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
-                <feTurbulence type="fractalNoise" baseFrequency="0.07 0.05" numOctaves="5" seed="11" result="noise" />
-                <feDiffuseLighting in="noise" surfaceScale="1.7" lightingColor="#ffffff" result="light">
-                  <feDistantLight azimuth="225" elevation="58" />
-                </feDiffuseLighting>
-                <feComposite in="light" in2="SourceGraphic" operator="arithmetic" k1="0.32" k2="0" k3="0.8" k4="0" />
-              </filter>
-              <filter id={`${uid}-shadow`} x="-30%" y="-10%" width="160%" height="125%">
-                <feGaussianBlur stdDeviation="9" />
-              </filter>
-            </defs>
-            {/* its soft shadow on the page, then the side walls, then the face with a light rim */}
-            <path fillRule="evenodd" d={LAND} className="pmap-shadow" transform={`translate(${DEPTH * 0.9} ${DEPTH * 1.8})`} filter={`url(#${uid}-shadow)`} />
-            {WALL.map((k) => (
-              <path fillRule="evenodd" key={k} d={LAND} fill={`url(#${uid}-wall)`} transform={`translate(${(k * 0.4).toFixed(1)} ${k})`} />
-            ))}
-            <path fillRule="evenodd" d={LAND} fill={`url(#${uid}-face)`} filter={`url(#${uid}-relief)`} />
-            <path fillRule="evenodd" d={LAND} className="pmap-land" />
-          </svg>
+          {/* the picture runs past the box, by its shadow */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="pmap-relief" src={IMG.src} alt="" width={IMG.w} height={IMG.h} loading="lazy" decoding="async" draggable={false} style={{ left: pct((IMG.x / W) * 100), top: pct((IMG.y / H) * 100), width: pct((IMG.w / W) * 100), height: pct((IMG.h / H) * 100) }} />
 
           <ul className="pmap-pins">
             {mapProjects.map((pr, i) => (
-              <li key={`${pr.place}-${i}`} style={{ left: `${(x(pr.lon) / W) * 100}%`, top: `${(y(pr.lat) / H) * 100}%`, "--i": i, "--reach": REACH[i].toFixed(2) } as React.CSSProperties}>
+              <li key={`${pr.place}-${i}`} style={{ left: pct((PINS[i][0] / W) * 100), top: pct((PINS[i][1] / H) * 100), "--i": i, "--reach": REACH[i].toFixed(2) } as React.CSSProperties}>
                 <button
                   type="button"
                   className="pmap-pin"
