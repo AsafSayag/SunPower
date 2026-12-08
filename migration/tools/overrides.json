@@ -519,8 +519,10 @@
     "telephone": "+972-54-562-2992",
     "email": "office@sun-power.co.il",
     "sameAs": [
-      "https://www.facebook.com/yisunpower1/"
+      "https://www.facebook.com/yisunpower1/",
+      "https://www.google.com/maps?cid=9709895241056518186"
     ],
+    "_sameAs_note": "The Google Business profile, from the link Asaf gave on 2026-12-08 (maps.app.goo.gl/xij14nrc7TVJamYr7), written by the profile's own id.",
     "address": {
       "streetAddress": "ניר דוד 49",
       "addressLocality": "ראשון לציון"

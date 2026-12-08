@@ -1192,7 +1192,7 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
   :is(.inner--maint, .inner--dev, .inner--about) .service-contact .form-band-side .prose { text-align: center; }
   :is(.inner--maint, .inner--dev, .inner--about) .service-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
 }
-#related-articles.heading-accent--center { display: block; text-align: center; }
+#related-articles.heading-accent--center, #page-questions.heading-accent--center { display: block; text-align: center; }
 #related-articles.heading-accent--center ~ .card-list { grid-template-columns: repeat(auto-fit, minmax(17rem, 24rem)); justify-content: center; }
 /* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
    about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
@@ -1339,6 +1339,8 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .qa-panel p + p { margin-block-start: 0.6rem; }
 .qa-panel p:last-child { padding-block-end: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .qa-panel, .qa-panel > div { transition: none; } }
+/* On a service page whose headings are centred, the questions sit in the middle too (PageQuestions.tsx). */
+.page-questions--center .question-list { margin-inline: auto; }
 .section-intro { color: var(--ink-700); max-width: 46rem; }
 /* The knowledge centre's front page (/knowledge/) is centred throughout: each heading, the intro
    line, the list of questions and the chips of terms; the articles drift across the grid's width
