@@ -1,10 +1,10 @@
 /* The home page's opening animation: one of four short loops of the SunPower worker (asked for on
-   7.12.2026), shown full-screen for 1.9 seconds while the rest of the page loads behind it. The page
+   7.12.2026), shown full-screen for 1.4 seconds while the rest of the page loads behind it. The page
    cannot be scrolled while it shows, and can again the moment it starts to fade: on a phone, a swipe
    that begins while scrolling is stopped stays stopped until the finger lifts, so the lock must not
    outlast what the visitor sees.
    The files in public/media/loader are the supplied ones trimmed to the worker, without the three
-   loading dots under him, sped up to play once in 1.9 seconds and hold the last frame.
+   loading dots under him, sped up to play once in 1.4 seconds and hold the last frame.
 
    It is drawn by CSS on <html> (html.sp-loading::after in globals.css), so it is on screen from the
    first paint and React never sees it. OPENING_BOOT, in the layout's <head>, decides whether to show
@@ -12,22 +12,27 @@
    page still needs. Heavier media (the opening film, the 3D panel, the map) wait for it through
    afterOpening(), so they do not compete with it for the connection.
 
-   It is skipped on any page but the home page, when the address has a #section to jump to, when the
+   It shows once a visit, and only when the visit starts on the home page: the first page a tab
+   loads marks the visit (VISIT_KEY, kept for as long as the tab is open), so coming back to the
+   home page later, or reaching it from another page of the site, opens it at once. Besides that it
+   is skipped when the address has a #section to jump to, when the
    visitor asked for less motion (system setting or the site's accessibility menu) or less data, and
    in a tab that opens in the background. If the animation has not arrived within 3 seconds, the page
    is shown without it. */
 
 const ANIMATIONS = ["brush", "drone", "meter", "panel"];
-const SHOW_MS = 1900;
+const SHOW_MS = 1400;
 const WAIT_MS = 3000;
 const FADE_MS = 350;
 const LAST_KEY = "sunpower-opening";
+const VISIT_KEY = "sunpower-visit";
 /** Fired on window when the animation is on screen, or when it was given up. */
 export const OPENING_EVENT = "sp-opening";
 
 export const OPENING_BOOT = `(function(){try{
-var r=document.documentElement,l=location,c=navigator.connection;
-if(l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData))return;
+var r=document.documentElement,l=location,c=navigator.connection,seen=0;
+try{seen=sessionStorage.getItem("${VISIT_KEY}");sessionStorage.setItem("${VISIT_KEY}","1")}catch(e){}
+if(seen||l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData))return;
 var a=${JSON.stringify(ANIMATIONS)},n=a.length,last=-1,i;
 try{var s=localStorage.getItem("${LAST_KEY}");if(s!==null)last=+s}catch(e){}
 if(last>=0&&last<n){i=Math.floor(Math.random()*(n-1));if(i>=last)i++}else i=Math.floor(Math.random()*n);
