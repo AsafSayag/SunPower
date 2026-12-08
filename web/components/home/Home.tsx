@@ -14,7 +14,7 @@ import SafetyPoints,{ type SafetyPoint } from "@/components/home/SafetyPoints";
 import SolarPanel3d from "@/components/home/SolarPanel3d";
 import WhySteps from "@/components/home/WhySteps";
 import { clientLogos } from "@/content/clients";
-import { moreTestimonials, type Testimonial } from "@/content/testimonials";
+import { logoCrop, moreTestimonials, type Testimonial } from "@/content/testimonials";
 import type { FormField } from "@/lib/forms";
 import { footerGroups, headerContact, home as data, type Img } from "@/lib/site";
 
@@ -151,7 +151,14 @@ export default function Home({ fields }: { fields: FormField[] }) {
                   <blockquote>{unquote(t.quote)}</blockquote>
                   <figcaption>
                     {t.image ? (
-                      <Picture image={{ ...t.image, alt: "" }} sizes="52px" className={t.image.width > t.image.height ? "quote-logo--wide" : undefined} />
+                      // The frame shows the logo's mark alone, without the empty margins of its file
+                      <span className="quote-logo">
+                        <span className="quote-logo-box">
+                          <span className="quote-logo-mark" style={{ "--ratio": logoCrop(t.image).ratio, "--w": logoCrop(t.image).width, "--x": logoCrop(t.image).left, "--y": logoCrop(t.image).top } as React.CSSProperties}>
+                            <Picture image={{ ...t.image, alt: "" }} sizes="200px" />
+                          </span>
+                        </span>
+                      </span>
                     ) : (
                       <span className="quote-logo--initials" aria-hidden="true" lang="en">
                         {t.initials}
