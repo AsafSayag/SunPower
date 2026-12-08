@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { articles, AUTHOR } from "@/content/knowledge";
+import { articles, AUTHOR, SHARE_IMAGE } from "@/content/knowledge";
 import PageHero from "@/components/PageHero";
 import JsonLd from "@/components/JsonLd";
 import RichText from "@/components/RichText";
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: article.title,
     description: article.description,
     path: articlePath(article.slug),
-    image: article.image,
+    image: SHARE_IMAGE[article.image] ?? article.image,
     type: "article",
     published: article.published,
     modified: article.updated,

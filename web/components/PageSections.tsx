@@ -6,6 +6,7 @@ import ServiceBento, { type ServiceItem } from "@/components/ServiceBento";
 import Founders, { type Founder } from "@/components/Founders";
 import Gallery, { type GalleryItem, type GalleryLead } from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
+import PageQuestions from "@/components/PageQuestions";
 import PageHero, { HeroPicture, type HeroImage } from "@/components/PageHero";
 import StatsBand, { type Stat } from "@/components/StatsBand";
 import StepTrack from "@/components/StepTrack";
@@ -739,7 +740,7 @@ export default function PageSections({ page }: { page: Page }) {
   const forms = page.forms as FormField[][];
 
   if (page.slug === AUTO_WASH) {
-    return <AutoWash page={page} forms={forms} related={<RelatedArticles slug={page.slug} />} formId={FORM_ID} />;
+    return <AutoWash page={page} forms={forms} related={<><PageQuestions page={page} /><RelatedArticles slug={page.slug} /></>} formId={FORM_ID} />;
   }
   if (page.slug === CONTACT) {
     return <ContactStage page={page} titleHtml={h1?.[1] ?? page.crumb} blocks={blocks} forms={forms} />;
@@ -930,6 +931,7 @@ export default function PageSections({ page }: { page: Page }) {
         );
       })}
       {/* On the maintenance and development pages, centred like the rest of the page */}
+      <PageQuestions page={page} center={page.slug === MAINT || page.slug === DEV} />
       <RelatedArticles slug={page.slug} center={page.slug === MAINT || page.slug === DEV} />
       {service && forms.length > 0 && <FormJump target={FORM_ID} label={FORM_CTA} />}
     </main>

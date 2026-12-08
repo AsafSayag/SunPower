@@ -271,7 +271,8 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
 .sub-nav a[aria-current="page"] { background: var(--ice-050); color: var(--accent-700); font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 0.75rem; }
 .header-actions .btn { padding: 0.75rem 1.4rem; font-size: 1.125rem; }
-.nav-toggle-input { position: absolute; opacity: 0; pointer-events: none; }
+/* Out of the Tab order where the menu button is not shown (desktop); the phone rules bring it back. */
+.nav-toggle-input { position: absolute; opacity: 0; pointer-events: none; visibility: hidden; }
 .nav-toggle { display: none; }
 @media (max-width: 62rem) {
   .nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; margin-inline-start: auto; background: #fff; }
@@ -280,6 +281,7 @@ body:has(.hero-film) .site-header:not([data-scrolled="true"]):not(:has(.nav-togg
   .nav-toggle span::before, .nav-toggle span::after { content: ""; position: absolute; inset-inline: 0; }
   .nav-toggle span::before { top: -6px; }
   .nav-toggle span::after { top: 6px; }
+  .nav-toggle-input { visibility: visible; }
   .nav-toggle-input:focus-visible + .nav-toggle { outline: 2px solid var(--blue-500); outline-offset: 3px; }
   /* Padding instead of a centred minimum height: the logo and the button sit 1rem from the top
      whether the menu is closed (one line) or open (the row wraps onto more lines below them). */
@@ -645,9 +647,13 @@ body:has(.hero-film) .ba-pin[data-pin] .ba-stage { justify-content: flex-start; 
 .svc-arrow:active { scale: 0.94; }
 .svc-now { min-width: 14rem; text-align: center; }
 .svc-title { margin: 0; font-size: var(--text-title); font-weight: 700; color: var(--navy-900); }
-.svc-dots { display: flex; justify-content: center; gap: 0.5rem; margin-block-start: 0.55rem; }
-.svc-dots button { width: 0.55rem; height: 0.55rem; padding: 0; border: 0; border-radius: 999px; background: var(--steel-300); cursor: pointer; transition: width 0.4s var(--ease-brand), background-color 0.3s; }
-.svc-dots button[aria-current] { width: 1.6rem; background: var(--accent-500); }
+/* Each dot is drawn inside a button of 24px, the smallest target a finger can hit reliably (WCAG
+   2.5.8, found in the pre-launch accessibility scan on 08.12.2026): the dot keeps its size, the
+   buttons touch, and the row is pulled up by the padding it gained. */
+.svc-dots { display: flex; justify-content: center; margin-block: 0.075rem -0.475rem; }
+.svc-dots button { box-sizing: content-box; padding: 0.475rem; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.svc-dots button::before { content: ""; display: block; width: 0.55rem; height: 0.55rem; border-radius: 999px; background: var(--steel-300); transition: width 0.4s var(--ease-brand), background-color 0.3s; }
+.svc-dots button[aria-current]::before { width: 1.6rem; background: var(--accent-500); }
 @media (max-width: 47.99rem) {
   .svc-car { --w: 80vw; }
   .svc-track { aspect-ratio: 4 / 3; }
@@ -1192,7 +1198,7 @@ html.a11y-plain-font body, html.a11y-plain-font body * { font-family: Arial, "He
   :is(.inner--maint, .inner--dev, .inner--about) .service-contact .form-band-side .prose { text-align: center; }
   :is(.inner--maint, .inner--dev, .inner--about) .service-contact .contact-lines { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
 }
-#related-articles.heading-accent--center { display: block; text-align: center; }
+#related-articles.heading-accent--center, #page-questions.heading-accent--center { display: block; text-align: center; }
 #related-articles.heading-accent--center ~ .card-list { grid-template-columns: repeat(auto-fit, minmax(17rem, 24rem)); justify-content: center; }
 /* The knowledge centre's articles as an endless row (CardCarousel.tsx), across the grid's width:
    about four cards in view on a wide screen, one and a bit on a phone so the row reads as moving. */
@@ -1339,6 +1345,8 @@ li[data-open] .qa-panel > div { opacity: 1; transition-delay: 0.08s; }
 .qa-panel p + p { margin-block-start: 0.6rem; }
 .qa-panel p:last-child { padding-block-end: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .qa-panel, .qa-panel > div { transition: none; } }
+/* On a service page whose headings are centred, the questions sit in the middle too (PageQuestions.tsx). */
+.page-questions--center .question-list { margin-inline: auto; }
 .section-intro { color: var(--ink-700); max-width: 46rem; }
 /* The knowledge centre's front page (/knowledge/) is centred throughout: each heading, the intro
    line, the list of questions and the chips of terms; the articles drift across the grid's width
