@@ -33,6 +33,16 @@ const PHOTO_PANELS = "/wp-content/uploads/2026/05/2-6.webp";
 const PHOTO_DUSTY = "/wp-content/uploads/2026/05/5-00.webp";
 const PHOTO_RESERVOIR = "/wp-content/uploads/2026/03/DJI_20260311084440_0059_D-scaled.jpg";
 
+/** The picture shown when an article's link is shared (WhatsApp, Facebook): the article's own photo
+    cut to 1200x630 as a JPG in /public/share, since some apps do not show a WebP preview. */
+export const SHARE_IMAGE: Record<string, string> = {
+  [PHOTO_AFTER]: "/share/kc-after.jpg",
+  [PHOTO_BEFORE]: "/share/kc-before.jpg",
+  [PHOTO_PANELS]: "/share/kc-panels.jpg",
+  [PHOTO_DUSTY]: "/share/kc-dusty.jpg",
+  [PHOTO_RESERVOIR]: "/share/kc-reservoir.jpg",
+};
+
 export const articles: Article[] = [
   {
     slug: "כל-כמה-זמן-לשטוף-מערכת-סולארית",

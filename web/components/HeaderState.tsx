@@ -38,11 +38,19 @@ export default function HeaderState() {
         sub.addEventListener("mouseleave", () => delete sub.dataset.closed, { once: true });
       }
     };
+    // Escape closes the open menu and hands the keyboard back to its button.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !toggle?.checked) return;
+      closeMenu();
+      toggle.focus();
+    };
     closeMenu(); // covers back/forward navigation while the menu was open
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     header.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
     return () => {
+      document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", schedule);
       header.removeEventListener("click", onClick);
       if (frame) window.cancelAnimationFrame(frame);
