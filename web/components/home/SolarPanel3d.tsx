@@ -44,7 +44,7 @@ function Figures({ sides, hidden }: { sides: Stat[]; hidden?: boolean }) {
    the mouse; a mouse moving near it tilts it evenly toward the pointer, on top of the turn. It can
    also be dragged or turned with the arrow keys.
    This component draws a simple CSS panel, which is also where the figures live as ordinary text;
-   once the page is up it is redrawn in WebGL (solarPanelGl.ts). */
+   once the page is up and the panel comes on screen, it is redrawn in WebGL (solarPanelGl.ts). */
 export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
   const sides = stats.slice(0, 4);
   const count = sides.length;
@@ -153,6 +153,7 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
     let visible = true;
     const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.15 }) : null;
     io?.observe(el);
+    let near: IntersectionObserver | null = null;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - (s.last || now)) / 1000);
@@ -205,12 +206,27 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
         gl = null;
       }
     };
-    const idle = () => void upgrade();
-    // The WebGL panel waits for the page and the opening animation (lib/loader.ts).
+    /* The WebGL panel waits for the page and the opening animation (lib/loader.ts), and then for the
+       panel to come on screen (10.12.2026). Building it holds the browser for a moment (close to two
+       seconds in Google's speed test of a slow phone), and the panel sits just below the opening
+       film, so the first screen is up and usable before that work starts. No margin on purpose: on
+       a phone the panel begins a few pixels under the fold. */
+    const arrive = () => {
+      if (!("IntersectionObserver" in window)) return void upgrade();
+      near = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          near?.disconnect();
+          void upgrade();
+        },
+        { threshold: 0.01 },
+      );
+      near.observe(el);
+    };
     let cancelOpening = () => {};
     if (still) paint(YAW, TILT, 0);
     else {
-      cancelOpening = afterOpening(idle);
+      cancelOpening = afterOpening(arrive);
       frame = requestAnimationFrame(tick);
     }
 
@@ -221,6 +237,7 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       (gl as PanelGl | null)?.dispose();
       el.classList.remove("is-gl");
       io?.disconnect();
+      near?.disconnect();
       window.removeEventListener("pointermove", look);
       document.removeEventListener("pointerout", away);
       el.removeEventListener("pointerdown", down);

@@ -22,12 +22,18 @@
    On a slow connection the visitor gets the page, not the animation (08.12.2026): it is not asked
    for at all where the browser reports a connection slower than 4G, and if it has not arrived
    within a second the page is shown without it and its download is dropped, so it does not hold
-   back the page's own pictures. */
+   back the page's own pictures.
+
+   On a phone it is not shown at all (10.12.2026): Google's speed test of the live site showed the
+   opening picture of the film arriving in half a second and appearing only 5.7 seconds in, behind
+   the animation, and the phone score rose from 44 to 74 without it. PHONE is the site's phone
+   breakpoint (globals.css). */
 
 const ANIMATIONS = ["brush", "drone", "meter", "panel"];
 const SHOW_MS = 1400;
 const WAIT_MS = 1000;
 const FADE_MS = 350;
+const PHONE = "(max-width: 47.99rem)";
 const LAST_KEY = "sunpower-opening";
 const VISIT_KEY = "sunpower-visit";
 /** Fired on window when the animation is on screen, or when it was given up. */
@@ -36,7 +42,7 @@ export const OPENING_EVENT = "sp-opening";
 export const OPENING_BOOT = `(function(){try{
 var r=document.documentElement,l=location,c=navigator.connection,seen=0;
 try{seen=sessionStorage.getItem("${VISIT_KEY}");sessionStorage.setItem("${VISIT_KEY}","1")}catch(e){}
-if(seen||l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=="4g"))))return;
+if(seen||l.pathname!=="/"||l.hash||document.visibilityState==="hidden"||r.classList.contains("a11y-still")||matchMedia("${PHONE}").matches||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=="4g"))))return;
 var a=${JSON.stringify(ANIMATIONS)},n=a.length,last=-1,i;
 try{var s=localStorage.getItem("${LAST_KEY}");if(s!==null)last=+s}catch(e){}
 if(last>=0&&last<n){i=Math.floor(Math.random()*(n-1));if(i>=last)i++}else i=Math.floor(Math.random()*n);
