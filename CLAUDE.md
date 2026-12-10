@@ -2,8 +2,8 @@
 
 The company site for SunPower (solar systems: washing, maintenance, installation), in Hebrew and
 right-to-left. It was moved from WordPress to Next.js on Vercel, keeping every address, text and
-SEO tag of the old site. The new site is on a preview address and has not launched yet; the launch steps
-are in `LAUNCH_PLAN.md`.
+SEO tag of the old site. The new site went live on `sun-power.co.il` on 10.12.2026; how the domain
+is set up, what was checked and what is still open are in `LAUNCH_PLAN.md`.
 
 Two people work on this repository, each from their own computer with their own Claude.
 
@@ -31,7 +31,7 @@ There is one Vercel project, `sunpower`, with `web` as its root directory.
 
 | Environment | Builds from | Address |
 | --- | --- | --- |
-| Production | branch `main` | `sun-power.co.il`, after the DNS change |
+| Production | branch `main` | `sun-power.co.il` (live since 10.12.2026) |
 | Preview (the test site) | branch `asaf`, and any other branch | `asaf`: `sunpower-git-asaf-asafsayags-projects.vercel.app`. Other branches: shown on their deployment in Vercel |
 
 Preview addresses open only for people logged in to Vercel as members of the team (Vercel
@@ -52,7 +52,7 @@ Authentication is on). The separate `sunpower-staging` project was deleted on 25
 | `web/public/` | Images and the web versions of the videos |
 | `migration/raw/` | Copy of the old site, the source for the conversion |
 | `migration/tools/` | Conversion, approved overrides, launch check, site comparison |
-| `LAUNCH_PLAN.md`, `AUDIT.md` | Launch steps and the pre-launch audit (Hebrew) |
+| `LAUNCH_PLAN.md`, `AUDIT.md` | The launch record with what is still open, and the pre-launch audit (Hebrew) |
 
 Next.js 16 differs from older versions. Before writing Next.js code, read the relevant guide in
 `web/node_modules/next/dist/docs/`, as `web/AGENTS.md` says.
@@ -89,8 +89,8 @@ npm --prefix web run lint
 - Everything is Hebrew and right-to-left. Check every visual change at phone width as well as
   desktop.
 - `SITE_INDEXABLE` and `NEXT_PUBLIC_GA_ID` are set only for the Production environment of the
-  Vercel project, on launch day. Never set them for Preview or local work: the test site would
-  then be open to search engines.
+  Vercel project. Never set them for Preview or local work: the test site would then be open to
+  search engines.
 
 ## What is not in the repository
 
