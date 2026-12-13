@@ -48,6 +48,11 @@ export default function HeroVideo() {
           smaller than the screen is stretched, and the browser then counts the film, which arrives
           seconds later, as the page's main content (LCP) in its place. AVIF for current browsers,
           JPEG for the rest (this Mac's encoder cannot write WebP). */}
+      {/* The poster is asked for from the <head> (React moves these links there), ahead of the scripts:
+          Safari gives a picture in the page a low place in the queue, and on a phone the hero stayed
+          empty until it came. Browsers without AVIF skip the links by their type. */}
+      <link rel="preload" as="image" type="image/avif" href="/video/hero-poster-mobile.avif" media="(max-width: 48rem)" fetchPriority="high" />
+      <link rel="preload" as="image" type="image/avif" href="/video/hero-poster-1920.avif" media="(min-width: 48.01rem)" fetchPriority="high" />
       <picture>
         <source media="(max-width: 48rem)" type="image/avif" srcSet="/video/hero-poster-mobile.avif" />
         <source media="(max-width: 48rem)" srcSet="/video/hero-poster-mobile.jpg" />
