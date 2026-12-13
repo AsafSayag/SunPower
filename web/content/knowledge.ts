@@ -5,6 +5,8 @@
 //   page:<slug>      an existing site page      article:<slug>   another article
 //   term:<id>        a glossary term            /path/           any other path
 
+import { articles2027 } from "./articles2027";
+
 export type Section = { heading: string; paragraphs?: string[]; list?: string[]; after?: string[] };
 
 export type Article = {
@@ -19,8 +21,38 @@ export type Article = {
   sections: Section[];
   takeaway: string;
   relatedPages: string[];
-  sources?: { title: string; url: string }[];
+  /** With `publisher`, the sources show as cards (who published, what, one line about it). */
+  sources?: { title: string; url: string; publisher?: string; note?: string }[];
+  /** Who wrote it, when it is not the team (AUTHOR). */
+  author?: string;
+  readMinutes?: number;
+  /** "In short": the article in two or three sentences, in a tile under the opening. */
+  summary?: string;
+  /** A laid-out article: charts, tables, tiles and checklists between the paragraphs. When given, it is
+      the article's whole body, in place of `sections` and `takeaway`. */
+  body?: Block[];
+  /** Questions under the article, also given to search engines as FAQ data. */
+  faq?: Question[];
+  /** What comes after the questions and before the sources (a link to a sister article, the call to get in touch). */
+  after?: Block[];
+  /** A closing line of small print (what the article is based on). */
+  disclaimer?: string;
 };
+
+/** A part of a laid-out article. Text takes [label](target) links, **bold** and __underline__. */
+export type Block =
+  | { type: "h2"; text: string }
+  | { type: "p"; text: string }
+  | { type: "list"; items: string[] }
+  /** good: reassuring news, with a heading. note: a caveat. punch: the bottom line, in large type. */
+  | { type: "callout"; tone: "good" | "note" | "punch"; title?: string; text: string }
+  | { type: "table"; head: string[]; rows: string[][] }
+  /** A small chart. columns: upright bars side by side (values over the years). rows: one bar per line. */
+  | { type: "bars"; layout: "columns" | "rows"; title: string; max: number; caption: string; bars: { label: string; value: number; text: string; now?: boolean }[] }
+  | { type: "tiles"; items: { value: string; label: string }[] }
+  | { type: "checklists"; groups: { title: string; items: string[] }[] }
+  /** The call to get in touch: WhatsApp and the contact page. */
+  | { type: "cta"; title: string; text: string };
 
 export type Question = { id: string; question: string; answer: string[] };
 export type Term = { id: string; term: string; alias?: string; definition: string };
@@ -41,9 +73,13 @@ export const SHARE_IMAGE: Record<string, string> = {
   [PHOTO_PANELS]: "/share/kc-panels.jpg",
   [PHOTO_DUSTY]: "/share/kc-dusty.jpg",
   [PHOTO_RESERVOIR]: "/share/kc-reservoir.jpg",
+  "/media/dev-rooftop-park-1672.jpg": "/share/kc-roof-commercial.jpg",
+  "/media/auto-rooftop-1122.webp": "/share/kc-roof-home.jpg",
 };
 
 export const articles: Article[] = [
+  // The 2027 tariff change, written by Orian (10.12.2026): content/articles2027.ts
+  ...articles2027,
   {
     slug: "כל-כמה-זמן-לשטוף-מערכת-סולארית",
     title: "כל כמה זמן צריך לשטוף מערכת סולארית?",

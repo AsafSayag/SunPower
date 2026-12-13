@@ -1,5 +1,6 @@
 import { airtableConfigured, saveLead } from "@/lib/airtable";
 import { MAX_UPLOAD_MB, UPLOAD_TYPES } from "@/lib/forms";
+import { CAMPAIGN_PAGES } from "@/lib/campaign";
 import { mailConfigured, sendLead } from "@/lib/mail";
 import { pages } from "@/lib/site";
 import { fileMatchesType } from "@/lib/upload";
@@ -16,8 +17,8 @@ function tooMany(ip: string) {
   return hits.length > 5;
 }
 
-// Only the site's own page names reach the email subject.
-const PAGE_NAMES = new Set(pages.map((p) => p.slug || "דף הבית"));
+// Only the site's own page names, and those of its campaign pages, reach the email subject.
+const PAGE_NAMES = new Set([...pages.map((p) => p.slug || "דף הבית"), ...CAMPAIGN_PAGES]);
 const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
 
 // Browsers send Origin with every form post. A post from another site, or a script that leaves it

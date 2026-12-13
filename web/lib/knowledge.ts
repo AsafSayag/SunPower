@@ -41,6 +41,8 @@ export const absolute = (path: string) => SITE_URL + decodeURIComponent(path);
 export const robots = INDEXABLE ? "index, follow, max-image-preview:large" : "noindex, nofollow";
 
 export const stripLinks = (text: string) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+/** Plain text: without links, **bold** or __underline__ marks. */
+export const stripMarks = (text: string) => stripLinks(text).replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, "$1$2");
 
 const ORG = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "SunPower", alternateName: ["סאן פאוור"], url: `${SITE_URL}/` };
 
@@ -67,9 +69,22 @@ export function articleLd(a: Article) {
     datePublished: a.published,
     dateModified: a.updated,
     inLanguage: "he-IL",
-    author: { ...ORG, name: AUTHOR },
+    author: a.author ? { "@type": "Person", name: a.author, worksFor: ORG } : { ...ORG, name: AUTHOR },
     publisher: ORG,
     mainEntityOfPage: url,
+  };
+}
+
+/** The questions under an article, as FAQ data. */
+export function faqLd(a: Article) {
+  return {
+    "@type": "FAQPage",
+    "@id": `${absolute(articlePath(a.slug))}#faq`,
+    mainEntity: (a.faq ?? []).map((q) => ({
+      "@type": "Question",
+      name: q.question,
+      acceptedAnswer: { "@type": "Answer", text: q.answer.map(stripMarks).join(" ") },
+    })),
   };
 }
 
