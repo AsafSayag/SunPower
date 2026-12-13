@@ -6,7 +6,9 @@ import { articles, AUTHOR, SHARE_IMAGE } from "@/content/knowledge";
 import PageHero from "@/components/PageHero";
 import JsonLd from "@/components/JsonLd";
 import RichText from "@/components/RichText";
-import { articleLd, articlePath, breadcrumbLd, getArticle, graph, KNOWLEDGE, pagePath } from "@/lib/knowledge";
+import ArticleBlocks, { SourceCards } from "@/components/ArticleBlocks";
+import QuestionAccordion from "@/components/QuestionAccordion";
+import { articleLd, articlePath, breadcrumbLd, faqLd, getArticle, graph, KNOWLEDGE, pagePath } from "@/lib/knowledge";
 import { knowledgeMetadata } from "@/lib/knowledgeMeta";
 import { pages } from "@/lib/site";
 
@@ -47,6 +49,7 @@ export default async function ArticlePage({ params }: Props) {
       <JsonLd
         data={graph(
           articleLd(article),
+          ...(article.faq ? [faqLd(article)] : []),
           breadcrumbLd([
             { name: "מרכז הידע", path: KNOWLEDGE },
             { name: article.title, path: articlePath(article.slug) },
@@ -57,13 +60,14 @@ export default async function ArticlePage({ params }: Props) {
         title={article.title}
         meta={
           <>
-            {AUTHOR} · עודכן ב־<time dateTime={article.updated}>{dateFmt.format(new Date(article.updated))}</time>
+            {article.author ?? AUTHOR} · עודכן ב־<time dateTime={article.updated}>{dateFmt.format(new Date(article.updated))}</time>
+            {article.readMinutes && <> · זמן קריאה: {article.readMinutes} דקות</>}
           </>
         }
       />
       <div className="page-section">
       <div className="container-x article-layout">
-      <article className="prose article-body">
+      <article className={article.body ? "prose article-body kb-article" : "prose article-body"}>
         <Image
           src={article.image}
           alt={article.imageAlt}
@@ -77,44 +81,81 @@ export default async function ArticlePage({ params }: Props) {
             <RichText text={p} />
           </p>
         ))}
-        {article.sections.map((s) => (
-          <section key={s.heading}>
-            <h2>{s.heading}</h2>
-            {s.paragraphs?.map((p, i) => (
-              <p key={i}>
-                <RichText text={p} />
-              </p>
-            ))}
-            {s.list && (
+        {article.summary && (
+          <p className="kb-summary">
+            <strong>בקצרה:</strong> <RichText text={article.summary} />
+          </p>
+        )}
+        {article.body ? (
+          <>
+            <ArticleBlocks blocks={article.body} />
+            {article.faq && (
+              <>
+                <h2>שאלות ותשובות</h2>
+                <QuestionAccordion
+                  items={article.faq.map((q) => ({
+                    id: q.id,
+                    question: q.question,
+                    answer: q.answer.map((p, i) => (
+                      <p key={i}>
+                        <RichText text={p} />
+                      </p>
+                    )),
+                  }))}
+                />
+              </>
+            )}
+            {article.after && <ArticleBlocks blocks={article.after} />}
+            {article.sources && (
+              <>
+                <h2>רוצים לקרוא בעצמכם? המקורות</h2>
+                <SourceCards sources={article.sources} />
+              </>
+            )}
+            {article.disclaimer && <p className="kb-disclaimer">{article.disclaimer}</p>}
+          </>
+        ) : (
+          <>
+          {article.sections.map((s) => (
+            <section key={s.heading}>
+              <h2>{s.heading}</h2>
+              {s.paragraphs?.map((p, i) => (
+                <p key={i}>
+                  <RichText text={p} />
+                </p>
+              ))}
+              {s.list && (
+                <ul>
+                  {s.list.map((item, i) => (
+                    <li key={i}>
+                      <RichText text={item} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+          <section className="takeaway">
+            <h2>בשורה התחתונה</h2>
+            <p>
+              <RichText text={article.takeaway} />
+            </p>
+          </section>
+          {article.sources && (
+            <section>
+              <h2>מקורות</h2>
               <ul>
-                {s.list.map((item, i) => (
-                  <li key={i}>
-                    <RichText text={item} />
+                {article.sources.map((s) => (
+                  <li key={s.url}>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">
+                      {s.title}
+                    </a>
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
-        ))}
-        <section className="takeaway">
-          <h2>בשורה התחתונה</h2>
-          <p>
-            <RichText text={article.takeaway} />
-          </p>
-        </section>
-        {article.sources && (
-          <section>
-            <h2>מקורות</h2>
-            <ul>
-              {article.sources.map((s) => (
-                <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {s.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+            </section>
+          )}
+          </>
         )}
       </article>
 

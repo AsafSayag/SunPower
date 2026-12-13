@@ -1983,7 +1983,7 @@ body:has(.page-hero--black) .site-header::after { background-image: linear-gradi
 .wash-contact-title { margin: 0 auto; max-width: 40rem; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-statement); line-height: 1.15; color: #fff; text-wrap: balance; }
 .wash-contact-sub { margin: 0; color: #d7e3f1; font-size: var(--text-lead); }
 /* The browser's own arrow sits against the rounded edge; a drawn chevron keeps the same inset as the text. */
-.contact-card .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
+.contact-card .lead-form select, .lp-lead .lead-form select { font-size: 1rem; border-radius: 999px; padding-inline: 1.15rem 2.9rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.1rem; background-position: left 1.15rem center; }
 /* The forms on a photo band (the contact page and the washing page) in the colours of the other
    contact sections (.service-contact): the photo shows through a lighter shade, and the card is
    frosted blue glass with white-edged pills, a white button and white text. Below the photo the
@@ -2003,3 +2003,126 @@ body:has(.page-hero--black) .site-header::after { background-image: linear-gradi
 @media (hover: hover) { .contact-stage .lead-form .btn:hover { background: var(--accent-400); border-color: var(--accent-400); } }
 
 
+
+/* ---------- Knowledge: laid-out articles (components/ArticleBlocks.tsx) ---------- */
+/* Charts, tables, tiles and checklists between an article's paragraphs, all on the light page: the
+   site's tiles (--tile-bg), white cards and navy type. No script and no animation. */
+.kb-article > h2 { margin-block-start: 2.25rem; }
+.kb-article > :is(.kb-tiles, .kb-sources, .question-list) { max-width: none; list-style: none; padding: 0; }
+.kb-article :is(.kb-tiles, .kb-sources, .kb-chart ul, .question-list) > li { padding-inline-start: 0; }
+.kb-article :is(.kb-tiles, .kb-sources, .kb-chart ul, .question-list) > li::before { content: none; }
+.kb-article :is(.kb-callout, .kb-chart, .kb-cta) h2 { font-size: var(--text-h3); line-height: 1.3; margin: 0 0 0.5rem; padding: 0; max-width: none; }
+.kb-article :is(.kb-callout, .kb-chart, .kb-cta) h2::after { content: none; }
+.kb-article .question-list { max-width: 52rem; margin-block-start: 1rem; }
+
+.kb-summary { max-width: 48rem; background: var(--tile-bg); border: 1px solid var(--tile-line); border-inline-start: 4px solid var(--accent-500); border-radius: var(--radius-card); padding: 1.1rem 1.35rem; color: var(--ink-950); }
+.prose > .kb-summary { max-width: 48rem; color: var(--ink-950); }
+
+.kb-callout { max-width: 48rem; margin-block: 1.5rem; border: 1px solid var(--tile-line); border-radius: var(--radius-card); padding: 1.15rem 1.4rem; background: var(--tile-bg); }
+.kb-callout p { margin: 0; max-width: none; }
+.kb-callout--good { background: color-mix(in srgb, var(--leaf-500) 9%, #fff); border-color: color-mix(in srgb, var(--leaf-500) 35%, #fff); }
+.kb-callout--note { background: color-mix(in srgb, var(--sun-400) 16%, #fff); border-color: color-mix(in srgb, var(--sun-400) 55%, #fff); }
+.kb-callout--punch { border-inline-start: 4px solid var(--accent-500); }
+.kb-callout--punch p { font-family: var(--font-display), sans-serif; font-size: var(--text-h3); font-weight: 700; line-height: 1.4; color: var(--navy-900); text-wrap: balance; }
+
+.kb-table { margin-block: 1.5rem; }
+.kb-table table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; font-size: var(--text-body-sm); line-height: 1.5; }
+.kb-table :is(th, td) { padding: 0.8rem 1rem; text-align: start; vertical-align: top; border-block-end: 1px solid var(--line); color: var(--ink-700); font-weight: 400; }
+.kb-table thead th { background: var(--navy-900); color: #fff; font-weight: 700; border: 0; }
+.kb-table tbody th { width: 24%; color: var(--navy-900); font-weight: 700; }
+.kb-table tbody tr:last-child :is(th, td) { border-block-end: 0; }
+/* Phones: each row becomes a small card, the column's name before each cell */
+@media (max-width: 40rem) {
+  .kb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .kb-table :is(table, tbody, tr, th, td) { display: block; }
+  .kb-table tbody th { width: auto; padding-block-end: 0.25rem; border: 0; font-size: var(--text-title); }
+  .kb-table td { padding-block: 0.3rem; border: 0; }
+  .kb-table td::before { content: attr(data-label) ": "; font-weight: 700; color: var(--navy-900); }
+  .kb-table tr { padding-block: 0.5rem 0.7rem; border-block-end: 1px solid var(--line); }
+  .kb-table tr:last-child { border-block-end: 0; }
+}
+
+.kb-chart { margin: 1.75rem 0; background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); padding: clamp(1.15rem, 3vw, 1.9rem); }
+.kb-article .kb-chart h2 { margin-block-end: 1.15rem; }
+.kb-chart ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.kb-chart figcaption { margin-block-start: 1rem; font-size: var(--text-xs); line-height: 1.55; color: var(--ink-700); }
+.kb-bar { background: var(--accent-500); color: #fff; font-weight: 700; }
+.kb-chart li[data-now] .kb-bar { background: var(--navy-900); }
+.kb-bar-label { font-size: var(--text-small); font-weight: 700; color: var(--navy-900); }
+/* rows: the year, then a bar as long as its share */
+.kb-chart--rows li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+.kb-chart--rows .kb-bar-label { order: -1; }
+.kb-chart--rows .kb-bar { display: block; width: max(calc(var(--n) * 100%), 9.5rem); border-radius: 999px; padding: 0.6rem 1rem; white-space: nowrap; line-height: 1.2; }
+/* columns: upright bars side by side, the value at the top of each and the year under it */
+.kb-chart--columns ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(0.4rem, 2vw, 1rem); }
+.kb-chart--columns li { position: relative; height: clamp(11rem, 40vw, 15rem); }
+.kb-chart--columns .kb-bar { position: absolute; inset-inline: 0; inset-block-end: 2.4rem; height: calc((100% - 2.4rem) * var(--n)); border-radius: 10px 10px 0 0; display: flex; justify-content: center; padding-block-start: 0.5rem; font-size: clamp(0.95rem, 2.6vw, 1.15rem); line-height: 1; }
+.kb-chart--columns .kb-bar-label { position: absolute; inset-inline: 0; inset-block-end: 0; height: 2.1rem; text-align: center; font-size: clamp(0.78rem, 2.4vw, 0.95rem); line-height: 1.15; }
+
+.kb-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin-block: 1.25rem; }
+.kb-tiles > li { background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-card); padding: 1rem 0.75rem; text-align: center; display: grid; gap: 0.2rem; }
+.kb-tiles strong { font-family: var(--font-display), sans-serif; font-size: var(--text-h4); line-height: 1.2; color: var(--navy-900); }
+.kb-tiles span { font-size: var(--text-small); color: var(--ink-700); }
+
+.kb-checklists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+.kb-checklists > div { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 1.25rem 1.4rem; box-shadow: var(--shadow-card); }
+.prose .kb-checklists h3 { margin: 0 0 0.7rem; }
+.kb-checklists ol { list-style: decimal; margin: 0; padding-inline-start: 1.3rem; display: grid; gap: 0.5rem; color: var(--ink-700); }
+.kb-checklists ol > li::marker { font-weight: 700; color: var(--accent-700); }
+
+.kb-cta { margin-block: 2.5rem 0.5rem; text-align: center; background: linear-gradient(170deg, #fff, var(--tile-bg) 60%); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); padding: clamp(1.5rem, 4vw, 2.5rem); box-shadow: var(--shadow-card); }
+.kb-article .kb-cta h2 { font-size: var(--text-h4); text-wrap: balance; }
+.kb-cta p { max-width: 40rem; margin-inline: auto; }
+.kb-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-block: 1.25rem 0.9rem; }
+.prose .kb-cta-contact { margin: 0 auto; font-size: var(--text-small); }
+
+.kb-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-block: 1rem; }
+.kb-sources a { display: grid; align-content: start; gap: 0.25rem; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 1rem 1.15rem; color: var(--ink-700); font-size: var(--text-small); line-height: 1.5; text-decoration: none; transition: border-color 0.3s, box-shadow 0.3s; }
+.kb-sources a:is(:hover, :focus-visible) { border-color: var(--accent-500); box-shadow: var(--shadow-card); text-decoration: none; }
+.kb-sources small { font-size: var(--text-xs); font-weight: 700; color: var(--accent-700); }
+.kb-sources b { font-size: var(--text-body-sm); color: var(--navy-900); }
+.prose .kb-disclaimer { max-width: 48rem; font-size: var(--text-xs); color: var(--ink-700); margin-block-start: 1.25rem; }
+
+/* ---------- Campaign landing page (app/lp/2027) ---------- */
+/* A light page of the site's own parts: the photo hero, white cards, the lead form's card. */
+.lp-tag { display: block; width: fit-content; margin-block-end: 0.6rem; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; font-weight: 700; }
+.lp .page-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+.lp-clock { margin: 0; display: flex; align-items: baseline; gap: 0.5rem; color: #fff; }
+.lp-clock b { font-family: var(--font-display), sans-serif; font-size: var(--text-h2); line-height: 1; }
+.lp-clock span { font-size: var(--text-small); color: #d7e3f1; }
+.lp .h2 { color: var(--navy-900); margin-block-end: 1.5rem; }
+.lp .card > .h3, .lp .card > h2.h3 { color: var(--navy-900); margin: 0; }
+.lp .card:hover { transform: none; }
+
+.lp-three { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.lp-who { margin: 0.2rem 0 0; font-size: var(--text-small); color: var(--ink-700); }
+.lp-figure { margin: 0.9rem 0; font-family: var(--font-display), sans-serif; font-size: var(--text-h4); font-weight: 700; line-height: 1.2; color: var(--accent-700); }
+.lp-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; color: var(--ink-700); }
+.lp-checks > li { position: relative; padding-inline-start: 1.6rem; }
+.lp-checks > li::before { content: ""; position: absolute; inset-inline-start: 0.15rem; top: 0.45em; width: 0.8rem; height: 0.45rem; border-inline-start: 2px solid var(--leaf-500); border-block-end: 2px solid var(--leaf-500); rotate: -45deg; }
+
+.lp-do { display: grid; gap: 1rem; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 56rem) { .lp-do { grid-template-columns: 1.15fr 1fr; align-items: stretch; } }
+.lp-do ol { list-style: decimal; margin: 1rem 0 0; padding-inline-start: 1.3rem; display: grid; gap: 0.6rem; color: var(--ink-700); }
+.lp-do ol > li::marker { font-weight: 700; color: var(--accent-700); }
+.lp-alt { background: var(--tile-bg); border-color: var(--tile-line); box-shadow: none; }
+.lp-alt p { margin: 0.75rem 0 1rem; color: var(--ink-700); }
+.lp-models { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.lp-models > li { display: grid; gap: 0.15rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0.85rem 1rem; }
+.lp-models b { color: var(--navy-900); }
+.lp-models span { font-size: var(--text-small); color: var(--ink-700); }
+
+.lp-lead { display: grid; gap: clamp(1.5rem, 4vw, 3rem); grid-template-columns: 1fr; align-items: center; background: var(--tile-bg); border: 1px solid var(--tile-line); border-radius: var(--radius-tile); padding: clamp(1.25rem, 4vw, 2.75rem); }
+@media (min-width: 56rem) { .lp-lead { grid-template-columns: 1fr 1.1fr; } }
+.lp #lead { scroll-margin-top: 5.5rem; }
+@media (min-width: 40rem) {
+  .lp-lead .lead-form { grid-template-columns: 1fr 1fr; }
+  .lp-lead .lead-form > :is(.accept, button, [role="status"]), .lp-lead .lead-form > label:has(select[name="field:מה מעניין אתכם?"]) { grid-column: 1 / -1; }
+}
+
+.lp-sources { list-style: none; margin: 1.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lp-sources a { display: inline-block; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy-900); font-size: var(--text-small); font-weight: 600; text-decoration: none; transition: border-color 0.3s; }
+.lp-sources a:is(:hover, :focus-visible) { border-color: var(--accent-500); }
+.lp-disclaimer { max-width: 48rem; margin: 1rem 0 0; font-size: var(--text-xs); color: var(--ink-700); }
+.lp-lead .lp-whatsapp { color: var(--navy-900); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.lp-whatsapp span { white-space: nowrap; }

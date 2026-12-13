@@ -30,6 +30,8 @@ const REQUEST_TYPES: Record<string, string> = {
   "שטיפת-מערכות-סולאריות": "שטיפות",
   "מערכת-שטיפה-אוטומטית": "מערכת שטיפה אוטומטית",
   "יזמות-משותפת1": "יזמות",
+  // The 2027 campaign page (app/lp/2027): roof rental, partnership or building on the new tariff
+  "קמפיין-2027": "יזמות",
 };
 
 // The partnership page is about one thing, so its leads are marked with it (option text as in Airtable).

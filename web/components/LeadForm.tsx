@@ -81,7 +81,8 @@ export default function LeadForm({ fields, page }: Props) {
             <label key={i} className="accept">
               <input type="checkbox" name="accepted" value="yes" required />
               <span>
-                אני מאשר/ת שקראתי את <a href={PRIVACY_PATH}>מדיניות הפרטיות</a> של האתר
+                {f.consent ? `${f.consent}, ושקראתי את ` : "אני מאשר/ת שקראתי את "}
+                <a href={PRIVACY_PATH}>מדיניות הפרטיות</a> של האתר
               </span>
             </label>
           );
