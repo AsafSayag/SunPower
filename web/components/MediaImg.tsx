@@ -7,6 +7,9 @@ import type { ImgHTMLAttributes } from "react";
 /** The AVIF copies of a src or srcset in /media. */
 export const avifOf = (set: string) => set.replace(/\.(jpe?g|png|webp)(?=\s|,|$)/gi, ".avif");
 
+/** Runs in <head>: an image whose AVIF srcset cannot be shown drops it and loads its `src` instead. */
+export const AVIF_FALLBACK = `document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&/\\.avif/.test(t.srcset))t.removeAttribute("srcset")},true);`;
+
 const inMedia = (set: string) => set.split(",").every((s) => s.trim().startsWith("/media/"));
 
 type Props = ImgHTMLAttributes<HTMLImageElement> & {
@@ -15,16 +18,24 @@ type Props = ImgHTMLAttributes<HTMLImageElement> & {
   avif?: string;
 };
 
-/** An <img>, offered first as AVIF when it comes from /media. The <picture> around it takes no box
-    (.media-picture in globals.css), so the image is laid out exactly as a bare <img>. */
+/** An <img> that takes the AVIF copy when it comes from /media.
+    A page's main image (fetchPriority "high") is offered it through a <picture>, which takes no box
+    (.media-picture in globals.css). Every other image names the AVIF in its own srcset: Safari asks for
+    a <picture>'s <source> the moment the page opens, loading="lazy" or not, so on an iPhone every photo
+    of the page used to come down together with the hero (16.12.2026). A browser without AVIF fails on
+    the srcset and falls back to `src` (AVIF_FALLBACK, in the layout's <head>). */
 export default function MediaImg({ avif, srcSet, sizes, ...img }: Props) {
   const set = srcSet || img.src;
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
   const el = <img srcSet={srcSet || undefined} sizes={srcSet ? sizes : undefined} {...img} />;
   if (!avif && !inMedia(set)) return el;
+  const copies = avif ?? avifOf(set);
+  const copySizes = avif || srcSet ? sizes : undefined;
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  if (img.fetchPriority !== "high") return <img sizes={copySizes} {...img} srcSet={copies} />;
   return (
     <picture className="media-picture">
-      <source type="image/avif" srcSet={avif ?? avifOf(set)} sizes={avif || srcSet ? sizes : undefined} />
+      <source type="image/avif" srcSet={copies} sizes={copySizes} />
       {el}
     </picture>
   );
