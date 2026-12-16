@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { stillMotion } from "@/lib/a11y";
-import { afterOpening } from "@/lib/loader";
+import { afterLoad } from "@/lib/afterLoad";
 
-/* Full-screen opening film. The poster is plain HTML and paints at once; the video is added
-   only after the page has loaded and the opening animation, if there was one, is over
-   (lib/loader.ts), and never for visitors who asked for less motion or data. */
+/* Full-screen opening film. The poster, the film's first frame, is plain HTML and paints at once. The
+   film is added only after the page has loaded, and takes the poster's place only once enough of it
+   has arrived to play through without stopping, so on a slow connection the visitor sees a still
+   picture and never a film that freezes. Never for visitors who asked for less motion or data. */
 export default function HeroVideo() {
   const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -18,28 +19,14 @@ export default function HeroVideo() {
     if (reduced || saveData) return;
     /* Phones get a 4:5 crop of the film at full source height (864x1080), matching the 4:5 hero
        set in globals.css, so the frame is not zoomed in as a 16:9 film would be on a tall screen. */
-    const pick = () => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-mobile.mp4" : "/video/hero-1080.mp4");
-    /* The film is asked for only once the opening animation has left the screen and the poster
-       shows: megabytes of film coming down while the animation plays would hold back what the
-       page needs first, and the poster (the page's main content, LCP) with it. */
-    const root = document.documentElement;
-    let watch: MutationObserver | null = null;
-    let timer = 0;
-    const cancel = afterOpening(() => {
-      if (!root.classList.contains("sp-loading")) return pick();
-      watch = new MutationObserver(() => {
-        if (root.classList.contains("sp-loading")) return;
-        watch?.disconnect();
-        timer = window.setTimeout(pick, 600); // the animation's fade is over and the poster is painted
-      });
-      watch.observe(root, { attributes: true, attributeFilter: ["class"] });
-    });
-    return () => {
-      cancel();
-      watch?.disconnect();
-      window.clearTimeout(timer);
-    };
+    return afterLoad(() => setSrc(window.matchMedia("(max-width: 48rem)").matches ? "/video/hero-mobile.mp4" : "/video/hero-1080.mp4"));
   }, []);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!src || !v) return;
+    return playWhenReady(v, () => setPlaying(true));
+  }, [src]);
 
   return (
     <section className="hero-film" aria-label="צילומי אוויר של מערכות סולאריות">
@@ -73,12 +60,10 @@ export default function HeroVideo() {
           muted
           loop
           playsInline
-          autoPlay
           preload="auto"
           aria-hidden="true"
           tabIndex={-1}
           className={playing ? "is-playing" : undefined}
-          onPlaying={() => setPlaying(true)}
         />
       )}
       {/* Over the film: the logo and the slogan rising in one after the other (globals.css, .hero-film-*). */}
@@ -94,4 +79,52 @@ export default function HeroVideo() {
       </a>
     </section>
   );
+}
+
+/** Starts the film from its first frame, and calls `show`, once the rest of it will arrive faster than
+    it plays. It is first started unseen and held at once: an iPhone loads no film it was not asked to
+    play. If the browser stops loading early (an iPhone may), the film starts with what there is; if it
+    refuses to play (an iPhone's low power mode), the poster simply stays. */
+function playWhenReady(v: HTMLVideoElement, show: () => void): () => void {
+  const asked = performance.now();
+  let started = false;
+  let off = false;
+  let had = 0;
+  let grew = asked;
+  v.muted = true;
+
+  const enough = () => {
+    const length = v.duration;
+    if (!length || v.readyState < HTMLMediaElement.HAVE_FUTURE_DATA || !v.buffered.length) return false;
+    const now = performance.now();
+    const got = v.buffered.end(v.buffered.length - 1);
+    if (got > had) {
+      had = got;
+      grew = now;
+    }
+    const left = length - got;
+    if (left < 0.2 || now - grew > 3000) return true;
+    const perSecond = (now - asked) / 1000 / got; // seconds of waiting for each second of film
+    return got > 1 && left * perSecond < length * 0.7;
+  };
+  const check = () => {
+    if (started || off || !enough()) return;
+    started = true;
+    window.clearInterval(timer);
+    if (v.currentTime > 0) v.currentTime = 0;
+    v.play().then(() => !off && show(), () => {});
+  };
+  const hold = () => {
+    check();
+    if (!started) v.pause();
+  };
+  const timer = window.setInterval(check, 200);
+  v.addEventListener("playing", hold);
+  v.play().catch(() => {});
+
+  return () => {
+    off = true;
+    window.clearInterval(timer);
+    v.removeEventListener("playing", hold);
+  };
 }

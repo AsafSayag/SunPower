@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { PanelGl } from "@/components/home/solarPanelGl";
 import { stillMotion } from "@/lib/a11y";
-import { afterOpening } from "@/lib/loader";
+import { afterLoad } from "@/lib/afterLoad";
 
 type Stat = { label: string; value: string; suffix?: string; unit?: string };
 
@@ -206,7 +206,7 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
         gl = null;
       }
     };
-    /* The WebGL panel waits for the page and the opening animation (lib/loader.ts), and then for the
+    /* The WebGL panel waits for the page to load (lib/afterLoad.ts), and then for the
        panel to come on screen (10.12.2026). Building it holds the browser for a moment (close to two
        seconds in Google's speed test of a slow phone), and the panel sits just below the opening
        film, so the first screen is up and usable before that work starts. No margin on purpose: on
@@ -223,17 +223,17 @@ export default function SolarPanel3d({ stats }: { stats: Stat[] }) {
       );
       near.observe(el);
     };
-    let cancelOpening = () => {};
+    let cancelWait = () => {};
     if (still) paint(YAW, TILT, 0);
     else {
-      cancelOpening = afterOpening(arrive);
+      cancelWait = afterLoad(arrive);
       frame = requestAnimationFrame(tick);
     }
 
     return () => {
       cancelAnimationFrame(frame);
       gone = true;
-      cancelOpening();
+      cancelWait();
       (gl as PanelGl | null)?.dispose();
       el.classList.remove("is-gl");
       io?.disconnect();
