@@ -40,6 +40,8 @@ export default function HeroVideo() {
           empty until it came. Browsers without AVIF skip the links by their type. */}
       <link rel="preload" as="image" type="image/avif" href="/video/hero-poster-mobile.avif" media="(max-width: 48rem)" fetchPriority="high" />
       <link rel="preload" as="image" type="image/avif" href="/video/hero-poster-1920.avif" media="(min-width: 48.01rem)" fetchPriority="high" />
+      {/* decoding="sync": the page's first paint carries the poster with it. With "async" Safari painted the
+          page without it and added it on its next turn, which on a busy iPhone came 1.6 seconds later. */}
       <picture>
         <source media="(max-width: 48rem)" type="image/avif" srcSet="/video/hero-poster-mobile.avif" />
         <source media="(max-width: 48rem)" srcSet="/video/hero-poster-mobile.jpg" />
@@ -50,7 +52,7 @@ export default function HeroVideo() {
           width={1920}
           height={1080}
           fetchPriority="high"
-          decoding="async"
+          decoding="sync"
         />
       </picture>
       {src && (
@@ -69,7 +71,7 @@ export default function HeroVideo() {
       {/* Over the film: the logo and the slogan rising in one after the other (globals.css, .hero-film-*). */}
       <div className="hero-film-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light-520.webp" alt="SunPower" width={766} height={246} fetchPriority="high" />
+        <img className="hero-film-logo" src="/media/brand/sunpower-logo-light-520.webp" alt="SunPower" width={766} height={246} fetchPriority="high" decoding="sync" />
         <p className="hero-film-slogan" lang="en" dir="ltr">
           <span>We keep the sun working</span> <span>for you</span>
         </p>

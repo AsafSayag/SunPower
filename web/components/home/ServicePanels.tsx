@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { footerGroups, getPage } from "@/lib/site";
+import MediaImg from "@/components/MediaImg";
 import PanelFilm from "./PanelFilm";
 
 /** Photo for each service, from the company's own field footage in /public/media
@@ -78,20 +79,18 @@ export default function ServicePanels() {
             <Link href={s.href}>
               {s.photo && (
                 <span className="sp-panel-media" aria-hidden="true">
-                  <picture>
-                    {s.photo.avif && <source type="image/avif" srcSet={s.photo.avif} sizes="(min-width: 62rem) 50vw, 100vw" />}
-                    <img
-                      src={s.photo.src}
-                      srcSet={s.photo.srcSet}
-                      sizes="(min-width: 62rem) 50vw, 100vw"
-                      alt=""
-                      width={1920}
-                      height={1080}
-                      loading="lazy"
-                      decoding="async"
-                      style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
-                    />
-                  </picture>
+                  <MediaImg
+                    src={s.photo.src}
+                    srcSet={s.photo.srcSet}
+                    avif={s.photo.avif}
+                    sizes="(min-width: 62rem) 50vw, 100vw"
+                    alt=""
+                    width={1920}
+                    height={1080}
+                    loading="lazy"
+                    decoding="async"
+                    style={s.photo.focus ? { objectPosition: s.photo.focus } : undefined}
+                  />
                   {s.photo.film && <PanelFilm src={s.photo.film} focus={s.photo.filmFocus} />}
                 </span>
               )}

@@ -4,6 +4,7 @@ import AccessibilityWidget from "@/components/AccessibilityWidget";
 import AnalyticsEvents from "@/components/AnalyticsEvents";
 import CookieNotice from "@/components/CookieNotice";
 import HeaderState from "@/components/HeaderState";
+import { AVIF_FALLBACK } from "@/components/MediaImg";
 import Motion from "@/components/Motion";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -74,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="he-IL" dir="rtl" className={`${googleSans.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies the visitor's accessibility choices before the page draws (lib/a11y.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT + AVIF_FALLBACK }} />
       </head>
       <body>
         {/* The backdrop of every light section: a very pale sky with slow drifting light. */}
