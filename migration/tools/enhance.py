@@ -380,7 +380,11 @@ ft = d["footer"]
 d["footerGroups"] = [{"title": text(t), "links": links(b)} for t, b in re.findall(r"<h6>(.*?)</h6>\s*<ul>(.*?)</ul>", ft, re.S)]
 d["footerLegal"] = links(ft[ft.rindex("<ul>"):])
 print("nav:", [(n["text"], len(n.get("children", []))) for n in d["nav"]], "| footer:", [(g["title"], len(g["links"])) for g in d["footerGroups"]], len(d["footerLegal"]))
-json.dump(d, open(path, "w"), ensure_ascii=False, indent=1)
+out = json.dumps(d, ensure_ascii=False, indent=1)
+# Outside addresses that moved (overrides.json "external_links"), in links and structured data alike.
+for old, new in OV.get("external_links", {}).items():
+    if not old.startswith("_"): out = out.replace(old, new)
+open(path, "w").write(out)
 json.dump(report, open(f"{raw}/../enhance-report.json", "w"), ensure_ascii=False, indent=1)
 print("links added:", len(report["links_added"]), "missing:", report["links_missing"], "| outlines fixed:", len(report["headings"]))
 print("h1 changes:", len(report["h1"]), "| images kept:", report["images"], "| dropped:", len(report["dropped_images"]))

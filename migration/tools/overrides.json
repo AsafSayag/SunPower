@@ -519,7 +519,7 @@
     "telephone": "+972-54-562-2992",
     "email": "office@sun-power.co.il",
     "sameAs": [
-      "https://www.facebook.com/yisunpower1/",
+      "https://www.facebook.com/1Sunpower",
       "https://www.google.com/maps?cid=9709895241056518186"
     ],
     "_sameAs_note": "The Google Business profile, from the link Asaf gave on 2026-12-08 (maps.app.goo.gl/xij14nrc7TVJamYr7), written by the profile's own id.",
@@ -534,6 +534,10 @@
   "menu_names": {
     "_note": "Display names for a page in the menus, footer and visible breadcrumb. The page's address, <title> and structured data are not changed.",
     "יזמות-משותפת1": "יזמות פיתוח והקמה"
+  },
+  "external_links": {
+    "_note": "Outside addresses replaced everywhere: links, menus and structured data. The old Facebook page shows 'content not available'; the active page was checked by its phone, email and site link, and approved by Asaf on 2026-12-17.",
+    "https://www.facebook.com/yisunpower1/": "https://www.facebook.com/1Sunpower"
   },
   "link_retarget": {
     "_note": "Links to a page are pointed elsewhere on every page. The old page itself stays at its address.",
