@@ -32,14 +32,15 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-      // Scripts only from the site itself and from Google Analytics (loaded after cookie consent).
+      // Scripts only from the site itself, Google Analytics and Microsoft Clarity (both loaded after cookie
+      // consent). Clarity's tag on www.clarity.ms loads its collector from scripts.clarity.ms; both are needed.
       // Inline scripts stay allowed: Next.js writes its page data inline, and nonces would make every
       // page dynamic (see node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md).
       // The dev server also needs eval. Framing, plugins, base tags and form targets are limited too.
       {
         key: "Content-Security-Policy",
         value: [
-          `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://*.googletagmanager.com https://*.google-analytics.com`,
+          `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://*.googletagmanager.com https://*.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms`,
           "frame-ancestors 'self'",
           "object-src 'none'",
           "base-uri 'self'",

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { PRIVACY_PATH } from "@/lib/forms";
+import { startClarity, stopClarity } from "@/lib/clarity";
 
 const KEY = "cookie-choice";
 const CHANGED = "cookie-choice-changed";
@@ -31,13 +32,14 @@ function subscribe(onChange: () => void) {
 
 let sessionChoice: Choice | null = null;
 
-/* Google Analytics cookies (_ga, _ga_<id>, _gid, _gat...) left from an earlier consent. GA writes them
-   on the widest domain it can (.sun-power.co.il), so each one is expired on this host and every parent. */
+/* Measurement cookies left from an earlier consent: Google Analytics (_ga, _ga_<id>, _gid, _gat...) and
+   Microsoft Clarity (_clck, _clsk). They are written on the widest domain possible (.sun-power.co.il),
+   so each one is expired on this host and every parent. */
 function clearAnalyticsCookies() {
   const names = document.cookie
     .split(";")
     .map((c) => c.split("=")[0].trim())
-    .filter((n) => /^(_ga|_gid|_gat)/.test(n));
+    .filter((n) => /^(_ga|_gid|_gat|_clck|_clsk)/.test(n));
   const parts = window.location.hostname.split(".");
   const domains = [""];
   for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join(".")}`);
@@ -55,6 +57,7 @@ function choose(choice: "accepted" | "declined") {
     // Kept for this visit only.
   }
   window.dispatchEvent(new Event(CHANGED));
+  if (withdrawn) stopClarity();
   if (choice === "declined") clearAnalyticsCookies();
   if (withdrawn) window.location.reload();
 }
@@ -68,7 +71,7 @@ export function CookieSettingsButton() {
   );
 }
 
-/* Cookie notice. Google Analytics is loaded only after the visitor agrees,
+/* Cookie notice. Google Analytics and Microsoft Clarity are loaded only after the visitor agrees,
    so nothing is measured before a choice is made or after a refusal. */
 export default function CookieNotice({ gaId }: { gaId?: string }) {
   const choice = useSyncExternalStore<Choice>(
@@ -76,6 +79,10 @@ export default function CookieNotice({ gaId }: { gaId?: string }) {
     () => sessionChoice ?? read(),
     () => "unknown",
   );
+
+  useEffect(() => {
+    if (choice === "accepted") startClarity();
+  }, [choice]);
 
   // Shown again from the footer's "cookie settings" link, until a choice is made.
   const [reopened, setReopened] = useState(false);
