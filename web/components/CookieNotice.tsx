@@ -108,7 +108,7 @@ export default function CookieNotice({ gaId }: { gaId?: string }) {
       {(choice === "unset" || (reopened && choice !== "unknown")) && (
         <section ref={notice} tabIndex={-1} className="cookie-notice" aria-label="הודעה על עוגיות">
           <p>
-            האתר משתמש בעוגיות של Google Analytics ו-Microsoft Clarity כדי להבין איך גולשים משתמשים בו ולשפר אותו. פרטים נוספים ב
+            האתר משתמש בעוגיות של Google Analytics כדי להבין איך גולשים משתמשים בו ולשפר אותו. פרטים נוספים ב
             <a href={PRIVACY_PATH}>מדיניות הפרטיות</a>.
           </p>
           <div className="cookie-actions">
