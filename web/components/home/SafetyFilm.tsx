@@ -7,7 +7,9 @@ import { useLazyFilm } from "@/components/useLazyFilm";
    - "crew" (the home page's safety section): two of the company's technicians in helmets and
      harnesses washing panels on a roof (the client's film, 03.12.2026, its closing drone shot cut
      short), then a technician meeting the client in his warehouse (from "בדיקת מבנה
-     פנימי", 0:02-0:07). 15.5 seconds in full 1080p: 19 MB on wide screens, 10 MB on phones.
+     פנימי", 0:02-0:07). 15.5 seconds: 1080p at 3.5 Mbit/s on wide screens (6 MB), 720p at 2 Mbit/s on
+     phones (3 MB). Re-encoded 19.12.2026 from 10 and 5 Mbit/s (19 MB and 10 MB): no visible loss, and the
+     "שירותים נוספים" photos right under it no longer wait behind it.
    - "aerial" (the washing page's opening, PageHero `film`): the team washing a roof, filmed from the
      air (1.8 MB, one file for every screen).
    The still paints with the page; the film comes in over it as useLazyFilm allows. On the washing
